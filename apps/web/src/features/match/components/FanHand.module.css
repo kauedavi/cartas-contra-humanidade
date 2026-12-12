@@ -13,7 +13,7 @@
      (o mesmo número do `transform-origin` de .slot). */
   --fan-pivot: 4;
   /* Quanto da queda das cartas inclinadas é desfeita (1 = todas na mesma altura; menos = arco). */
-  --fan-flatten: 0.8;
+  --fan-flatten: 0.5;
 
   position: relative;
   height: calc(var(--fan-card-height) - var(--fan-card-sink));

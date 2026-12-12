@@ -1,6 +1,9 @@
 import type { PhaseView } from '@cah/engine';
 import { describe, expect, it } from 'vitest';
-import { cinematicFor, shotFor, showsOwnPawn } from './cinematics';
+import { cinematicsFor, shotFor, showsOwnPawn } from './cinematics';
+
+/** Primeira cena da fase (a que toca primeiro). */
+const cinematicFor = (phase: PhaseView) => cinematicsFor(phase)[0] ?? null;
 
 const blackCard = { id: 'b1', text: 'Eu gosto de ___.', pick: 1 } as const;
 
@@ -26,6 +29,10 @@ const result = {
 describe('cinematicFor', () => {
   it('a primeira rodada abre com o passeio pela sala', () => {
     expect(cinematicFor(playing(1))?.kind).toBe('opening');
+  });
+
+  it('depois do passeio, a primeira rodada também mostra a carta preta', () => {
+    expect(cinematicsFor(playing(1)).map((scene) => scene.kind)).toEqual(['opening', 'blackCard']);
   });
 
   it('as rodadas seguintes mostram a carta preta', () => {

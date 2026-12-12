@@ -1,7 +1,7 @@
 import { DEFAULT_SETTINGS, type PhaseView, type PlayerView, type PublicPlayer } from '@cah/engine';
 import { describe, expect, it } from 'vitest';
 import { captionFor } from './cinematicCaption';
-import { cinematicFor } from './cinematics';
+import { cinematicsFor } from './cinematics';
 
 const player = (id: string): PublicPlayer => ({
   id,
@@ -25,7 +25,7 @@ function viewOf(playerId: string, phase: PhaseView): PlayerView {
 }
 
 function captionOf(playerId: string, phase: PhaseView) {
-  return captionFor(cinematicFor(phase)!, viewOf(playerId, phase));
+  return captionFor(cinematicsFor(phase)[0]!, viewOf(playerId, phase));
 }
 
 const playing: PhaseView = {

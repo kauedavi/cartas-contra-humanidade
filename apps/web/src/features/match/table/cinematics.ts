@@ -4,8 +4,8 @@ import { EYE_HEIGHT, SEAT_GAP, TABLE_HEIGHT, pointOnCircle, type CameraShot } fr
 /**
  * Momentos cinematográficos (RV-02): a câmera sai do lugar do jogador para mostrar
  * algo importante e depois volta. Todos podem ser pulados.
- * - `opening`: passeio pela sala no começo da partida;
- * - `blackCard`: close na carta preta de cada rodada nova;
+ * - `opening`: passeio pela sala no começo da partida (seguido do close na carta preta);
+ * - `blackCard`: close na carta preta de cada rodada;
  * - `answers`: vista de cima das respostas enquanto o Czar revela e julga;
  * - `winner`: close no boneco de quem ganhou a rodada;
  * - `victory`: volta em torno de quem venceu a partida.
@@ -33,27 +33,34 @@ export const CINEMATIC_DURATION_MS = {
   winner: 4500,
 } as const;
 
-/** Qual cena cinematográfica combina com a fase atual (ou `null`, sem cena). */
-export function cinematicFor(phase: PhaseView): Cinematic | null {
+/**
+ * Cenas que combinam com a fase atual, na ordem em que tocam (vazio = sem cena).
+ * Na primeira rodada, o passeio pela sala vem antes do close na carta preta.
+ */
+export function cinematicsFor(phase: PhaseView): readonly Cinematic[] {
   switch (phase.kind) {
-    case 'playing':
+    case 'playing': {
+      const blackCard = scene('blackCard', phase.roundNumber, CINEMATIC_DURATION_MS.blackCard);
       return phase.roundNumber === 1
-        ? scene('opening', phase.roundNumber, CINEMATIC_DURATION_MS.opening)
-        : scene('blackCard', phase.roundNumber, CINEMATIC_DURATION_MS.blackCard);
+        ? [scene('opening', phase.roundNumber, CINEMATIC_DURATION_MS.opening), blackCard]
+        : [blackCard];
+    }
     case 'judging':
-      return scene('answers', phase.roundNumber, null);
+      return [scene('answers', phase.roundNumber, null)];
     case 'roundOver':
-      return scene(
-        'winner',
-        phase.result.roundNumber,
-        CINEMATIC_DURATION_MS.winner,
-        phase.result.winnerId,
-      );
+      return [
+        scene(
+          'winner',
+          phase.result.roundNumber,
+          CINEMATIC_DURATION_MS.winner,
+          phase.result.winnerId,
+        ),
+      ];
     case 'gameOver':
-      return scene('victory', phase.result.roundNumber, null, phase.result.winnerId);
+      return [scene('victory', phase.result.roundNumber, null, phase.result.winnerId)];
     case 'lobby':
     case 'waitingForPlayers':
-      return null;
+      return [];
   }
 }
 
