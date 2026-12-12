@@ -83,6 +83,11 @@ export default tseslint.config(
     files: ['**/scripts/**', '**/*.test.ts', '**/*.test.tsx'],
     rules: { 'no-console': 'off' },
   },
+  // Nos testes, `valor!` é aceitável: se a premissa falhar, o teste quebra na hora (o que queremos).
+  {
+    files: ['**/*.test.ts', '**/*.test.tsx', '**/testing/**'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
 
   // Desliga regras de formatação (quem cuida disso é o Prettier).
   prettier,

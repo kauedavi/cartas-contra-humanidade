@@ -1,3 +1,10 @@
+export * from './actions';
 export * from './cards';
+export { applyAction } from './game';
+export * from './pile';
+export * from './players';
 export * from './random';
+export * from './result';
 export * from './settings';
+export * from './state';
+export * from './views';

@@ -23,6 +23,39 @@ export interface HouseRules {
   readonly godIsDead: boolean;
 }
 
+export const CZAR_ROTATIONS: readonly CzarRotation[] = [
+  'clockwise',
+  'counterclockwise',
+  'roundWinner',
+  'random',
+];
+
+/** Limites aceitos para cada configuração (a interface usa os mesmos valores nos controles). */
+export const SETTINGS_LIMITS = {
+  pointsToWin: { min: 1, max: 30 },
+  timeLimitSec: { min: 15, max: 300 },
+} as const;
+
+const isIntegerBetween = (value: number, range: { min: number; max: number }) =>
+  Number.isInteger(value) && value >= range.min && value <= range.max;
+
+const isValidTimeLimit = (value: number | null) =>
+  value === null || isIntegerBetween(value, SETTINGS_LIMITS.timeLimitSec);
+
+export function isValidSettings(settings: GameSettings): boolean {
+  return (
+    isIntegerBetween(settings.pointsToWin, SETTINGS_LIMITS.pointsToWin) &&
+    isValidTimeLimit(settings.playTimeLimitSec) &&
+    isValidTimeLimit(settings.judgeTimeLimitSec) &&
+    CZAR_ROTATIONS.includes(settings.czarRotation)
+  );
+}
+
+/** Converte um limite em segundos no horário-limite absoluto (ou `null` = sem limite). */
+export function deadlineFrom(now: number, limitSec: number | null): number | null {
+  return limitSec === null ? null : now + limitSec * 1000;
+}
+
 export const DEFAULT_SETTINGS: GameSettings = {
   pointsToWin: 7,
   playTimeLimitSec: 60,

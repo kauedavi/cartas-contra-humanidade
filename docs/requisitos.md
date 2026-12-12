@@ -216,8 +216,8 @@ Cada etapa termina com algo **jogável ou testável**.
 
 | #   | Etapa                         | Entregável                                                                                                         |
 | --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 0   | **Fundação**                  | Projeto Vite + TS + React, repositório no GitHub, deploy automático no Pages, script que gera `cartas.json`.       |
-| 1   | **Motor de regras**           | Regras base + "Escolha 2/3" + tempo-limite, em TS puro com testes. Sem rede e sem gráficos.                        |
+| 0   | ✅ **Fundação**               | Projeto Vite + TS + React, repositório no GitHub, deploy automático no Pages, script que gera `cartas.json`.       |
+| 1   | ✅ **Motor de regras**        | Regras base + "Escolha 2/3" + tempo-limite, em TS puro com testes. Sem rede e sem gráficos.                        |
 | 2   | **Rede**                      | Criar e entrar em sala por código, anfitrião autoritativo, reconexão, entrada no meio da partida.                  |
 | 3   | **Protótipo 2D** ⭐           | **Partida completa jogável em 2D** (cartas na tela, sem 3D). Primeiro teste real com os amigos na mesma rede.      |
 | 4   | **Mesa 3D**                   | Mesa, lugares de 3 a 10, cartas 3D animadas, câmera em primeira pessoa e momentos cinematográficos. Peões simples. |

@@ -151,12 +151,15 @@ Tipos: `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `chore`, `perf`.
 
 ## 7. Testes
 
-- **engine:** toda regra nova vem com teste. Use `createSeededRandom(seed)` para resultados determinísticos.
+- **engine:** toda regra nova vem com teste. Use `createSeededRandom(seed)` para resultados determinísticos
+  e os utilitários de `packages/engine/src/testing/fixtures.ts` (`startedGame`, `playAll`, `playRound`, `act`, `expectError`...).
+  Regra nova que mexe em cartas ou pontos: inclua o evento na simulação (`game.simulation.test.ts`), que confere as invariantes.
 - **protocol / customization:** teste o que é aceito **e** o que é rejeitado.
 - **cards:** o teste de integridade do baralho precisa passar após cada importação.
 - **web:** teste hooks e lógica de apresentação. Não teste detalhes de implementação de componentes.
 - Nomes de teste em português, descrevendo o comportamento: `it('passa o Czar no sentido horário')`.
 - Testes não dependem de rede, de relógio real nem de ordem de execução.
+- Em testes, `valor!` é permitido (o lint libera): se a premissa falhar, o teste quebra, que é o que queremos. No código de produção, continua proibido.
 
 ---
 

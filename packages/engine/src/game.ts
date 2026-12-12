@@ -1,0 +1,45 @@
+import type { GameAction } from './actions';
+import { fail, ok, type ActionResult } from './result';
+import { chooseWinner, revealNext } from './rules/judge';
+import { addPlayer, resetToLobby, startGame, updateSettings } from './rules/lobby';
+import { playCards } from './rules/play';
+import { removePlayer, setConnected } from './rules/connection';
+import { beginRound } from './rules/round';
+import { timeout } from './rules/timeout';
+import type { ActionContext, GameState } from './state';
+
+/**
+ * Ponto de entrada único do motor: aplica uma ação ao estado.
+ *
+ * Nunca altera `state`; devolve um novo estado (`ok`) ou o motivo da recusa (`error`).
+ */
+export function applyAction(
+  state: GameState,
+  action: GameAction,
+  ctx: ActionContext,
+): ActionResult {
+  switch (action.type) {
+    case 'addPlayer':
+      return addPlayer(state, action.playerId, action.name, ctx);
+    case 'removePlayer':
+      return removePlayer(state, action.playerId, ctx);
+    case 'setConnected':
+      return setConnected(state, action.playerId, action.connected, ctx);
+    case 'updateSettings':
+      return updateSettings(state, action.settings);
+    case 'startGame':
+      return startGame(state, ctx);
+    case 'playCards':
+      return playCards(state, action.playerId, action.cardIds, ctx);
+    case 'revealNext':
+      return revealNext(state, action.playerId);
+    case 'chooseWinner':
+      return chooseWinner(state, action.playerId, action.answerIndex, ctx);
+    case 'timeout':
+      return timeout(state, ctx);
+    case 'startNextRound':
+      return state.phase.kind === 'roundOver' ? ok(beginRound(state, ctx)) : fail('wrong-phase');
+    case 'resetToLobby':
+      return resetToLobby(state);
+  }
+}
