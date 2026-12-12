@@ -1,7 +1,7 @@
 import type { GameSession } from '@cah/protocol';
 import { HomeScreen } from '@/features/home';
 import { LobbyScreen } from '@/features/lobby';
-import { MatchDebugScreen } from '@/features/match-debug';
+import { MatchScreen } from '@/features/match';
 import { SessionProvider, useLeaveWarning, useSessionControl, useSnapshot } from '@/shared/session';
 import { CLOSE_TEXT, REJECTION_TEXT } from '@/shared/text/messages';
 import { StatusScreen } from './StatusScreen';
@@ -54,7 +54,7 @@ function ActiveSession({ session }: { session: GameSession }) {
       {view.phase.kind === 'lobby' ? (
         <LobbyScreen session={session} view={view} roomCode={roomCode} />
       ) : (
-        <MatchDebugScreen
+        <MatchScreen
           session={session}
           view={view}
           clockOffsetMs={snapshot.clockOffsetMs}

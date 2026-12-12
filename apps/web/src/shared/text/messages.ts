@@ -1,4 +1,4 @@
-import type { GameError } from '@cah/engine';
+import type { CzarRotation, GameError } from '@cah/engine';
 import type { JoinRejection, SessionCloseReason } from '@cah/protocol';
 
 /** Textos exibidos ao jogador. Um `Record` obriga a ter texto para todo código. */
@@ -21,6 +21,13 @@ export const CLOSE_TEXT: Record<SessionCloseReason, string> = {
   left: 'Você saiu da sala.',
   unsupported:
     'Seu navegador não suporta o jogo (WebRTC). Use Chrome, Edge ou Firefox atualizados.',
+};
+
+export const CZAR_ROTATION_TEXT: Record<CzarRotation, string> = {
+  clockwise: 'Sentido horário',
+  counterclockwise: 'Sentido anti-horário',
+  roundWinner: 'Vencedor da rodada',
+  random: 'Aleatória',
 };
 
 export const GAME_ERROR_TEXT: Record<GameError, string> = {

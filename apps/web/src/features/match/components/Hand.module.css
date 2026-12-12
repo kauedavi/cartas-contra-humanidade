@@ -1,0 +1,69 @@
+.hand {
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  background: var(--color-surface);
+  overflow-x: auto;
+}
+
+.cards {
+  list-style: none;
+  padding: var(--space-3) 0 0;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+/* As cartas encolhem para as 10 caberem lado a lado; em telas estreitas, a mão rola para o lado. */
+.cards > li {
+  flex: 1 1 0;
+  min-width: 6.5rem;
+  max-width: 9.5rem;
+}
+
+.card,
+.selected {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  padding: var(--space-3);
+  border: 3px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-card-white);
+  color: var(--color-card-white-text);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-card);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  vertical-align: top;
+  display: flex;
+  align-items: flex-start;
+  transition: transform var(--transition-fast);
+}
+
+.card:hover:not(:disabled) {
+  transform: translateY(calc(-1 * var(--space-2)));
+}
+
+.card:disabled {
+  cursor: default;
+}
+
+.selected {
+  border-color: var(--color-accent);
+  transform: translateY(calc(-1 * var(--space-3)));
+}
+
+.order {
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  right: calc(-1 * var(--space-2));
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-body);
+}

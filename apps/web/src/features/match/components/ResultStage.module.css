@@ -1,0 +1,19 @@
+.answers {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ranking {
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  display: grid;
+  gap: var(--space-1);
+  font-size: 1.1rem;
+}
+
+.hint {
+  color: var(--color-text-muted);
+}

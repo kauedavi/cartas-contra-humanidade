@@ -1,0 +1,19 @@
+.stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.content {
+  flex: 1 1 20rem;
+  max-width: 40rem;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.status {
+  font-size: 1.25rem;
+  font-weight: 700;
+}

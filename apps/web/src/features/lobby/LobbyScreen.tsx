@@ -3,6 +3,7 @@ import { MIN_PLAYERS, type PlayerView } from '@cah/engine';
 import { isHostSession, type GameSession } from '@cah/protocol';
 import { inviteLink, useSessionControl } from '@/shared/session';
 import { Button } from '@/shared/ui';
+import { SettingsPanel } from './SettingsPanel';
 import styles from './LobbyScreen.module.css';
 
 interface LobbyScreenProps {
@@ -44,34 +45,43 @@ export function LobbyScreen({ session, view, roomCode }: LobbyScreenProps) {
         </Button>
       </section>
 
-      <section className={styles.players} aria-label="Jogadores na sala">
-        <h2>Jogadores ({view.players.length}/10)</h2>
-        <ul className={styles.list}>
-          {view.players.map((player) => (
-            <li key={player.id} className={styles.player}>
-              <span
-                className={player.connected ? styles.online : styles.offline}
-                aria-label={player.connected ? 'conectado' : 'desconectado'}
-              />
-              <span className={styles.name}>
-                {player.name}
-                {player.id === view.playerId && <small> (você)</small>}
-                {player.id === hostPlayerId && <small> 👑 anfitrião</small>}
-              </span>
-              {host && player.id !== view.playerId && (
-                <button
-                  type="button"
-                  className={styles.kick}
-                  aria-label={`Remover ${player.name}`}
-                  onClick={() => host.command({ type: 'kick', playerId: player.id })}
-                >
-                  ✕
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className={styles.columns}>
+        <section className={styles.players} aria-label="Jogadores na sala">
+          <h2>Jogadores ({view.players.length}/10)</h2>
+          <ul className={styles.list}>
+            {view.players.map((player) => (
+              <li key={player.id} className={styles.player}>
+                <span
+                  className={player.connected ? styles.online : styles.offline}
+                  aria-label={player.connected ? 'conectado' : 'desconectado'}
+                />
+                <span className={styles.name}>
+                  {player.name}
+                  {player.id === view.playerId && <small> (você)</small>}
+                  {player.id === hostPlayerId && <small> 👑 anfitrião</small>}
+                </span>
+                {host && player.id !== view.playerId && (
+                  <button
+                    type="button"
+                    className={styles.kick}
+                    aria-label={`Remover ${player.name}`}
+                    onClick={() => host.command({ type: 'kick', playerId: player.id })}
+                  >
+                    ✕
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <SettingsPanel
+          settings={view.settings}
+          onChange={
+            host ? (settings) => host.command({ type: 'updateSettings', settings }) : undefined
+          }
+        />
+      </div>
 
       <footer className={styles.footer}>
         {host ? (

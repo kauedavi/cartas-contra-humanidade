@@ -1,0 +1,42 @@
+.layout {
+  min-height: 100dvh;
+  display: grid;
+  grid-template:
+    'top top' auto
+    'stage board' 1fr
+    'hand hand' auto
+    / 1fr minmax(12rem, 16rem);
+}
+
+.layout > header {
+  grid-area: top;
+}
+
+.stage {
+  grid-area: stage;
+  padding: var(--space-6);
+  overflow-y: auto;
+}
+
+.layout > aside {
+  grid-area: board;
+  margin: var(--space-6) var(--space-6) var(--space-6) 0;
+}
+
+.hand {
+  grid-area: hand;
+  min-width: 0;
+}
+
+.waiting {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-8);
+  text-align: center;
+  font-size: 1.15rem;
+}
+
+.hint {
+  color: var(--color-text-muted);
+}

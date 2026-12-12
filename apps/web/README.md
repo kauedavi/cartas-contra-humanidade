@@ -6,7 +6,8 @@
 src/
 ├── app/        raiz: troca de telas e providers globais
 ├── features/   uma pasta por funcionalidade, cada uma com index.ts público
-│               (card-preview → lobby, match, hand, chat, emotes, avatar, skin-editor...)
+│               home (criar/entrar), lobby (jogadores + regras), match (partida 2D);
+│               depois: chat, emotes, avatar, skin-editor...
 ├── scene/      cena 3D compartilhada: sala, mesa, câmera, luzes (etapa 4)
 └── shared/     ui/ (componentes genéricos), styles/ (tokens + global), hooks/, utils/
 ```

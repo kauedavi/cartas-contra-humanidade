@@ -1,0 +1,77 @@
+import type { PlayerView, PublicPlayer } from '@cah/engine';
+import type { HostSession } from '@cah/protocol';
+import { czarIdOf } from '../matchView';
+import styles from './Scoreboard.module.css';
+
+interface ScoreboardProps {
+  view: PlayerView;
+  /** Presente só no anfitrião: habilita o botão de remover jogador (RF-08). */
+  host: HostSession | null;
+}
+
+/** Placar lateral, na ordem dos lugares da mesa, com a situação de cada um na rodada. */
+export function Scoreboard({ view, host }: ScoreboardProps) {
+  const czarId = czarIdOf(view.phase);
+  const submitted = view.phase.kind === 'playing' ? view.phase.submittedIds : [];
+
+  function kick(player: PublicPlayer) {
+    if (window.confirm(`Remover ${player.name} da sala?`)) {
+      host?.command({ type: 'kick', playerId: player.id });
+    }
+  }
+
+  return (
+    <aside className={styles.board} aria-label="Placar">
+      <h2 className={styles.title}>Placar</h2>
+      <ul className={styles.list}>
+        {view.players.map((player) => (
+          <li key={player.id} className={player.connected ? styles.player : styles.offline}>
+            <span className={styles.score}>{player.score}</span>
+            <span className={styles.name}>
+              {player.name}
+              {player.id === view.playerId && <small> (você)</small>}
+            </span>
+            <PlayerBadge
+              isCzar={player.id === czarId}
+              hasPlayed={submitted.includes(player.id)}
+              player={player}
+            />
+            {host && player.id !== view.playerId && (
+              <button
+                type="button"
+                className={styles.kick}
+                aria-label={`Remover ${player.name}`}
+                onClick={() => kick(player)}
+              >
+                ✕
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
+interface PlayerBadgeProps {
+  player: PublicPlayer;
+  isCzar: boolean;
+  hasPlayed: boolean;
+}
+
+/** Ícone com a situação do jogador (um por vez, do mais importante para o menos). */
+function PlayerBadge({ player, isCzar, hasPlayed }: PlayerBadgeProps) {
+  if (!player.connected) return <Badge icon="📴" label="Desconectado" />;
+  if (player.status === 'waiting') return <Badge icon="⏳" label="Entra na próxima rodada" />;
+  if (isCzar) return <Badge icon="👑" label="Czar desta rodada" />;
+  if (hasPlayed) return <Badge icon="✅" label="Já jogou" />;
+  return null;
+}
+
+function Badge({ icon, label }: { icon: string; label: string }) {
+  return (
+    <span role="img" aria-label={label} title={label}>
+      {icon}
+    </span>
+  );
+}

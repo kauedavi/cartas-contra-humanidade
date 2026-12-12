@@ -1,0 +1,7 @@
+.answers {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  perspective: 40rem;
+}

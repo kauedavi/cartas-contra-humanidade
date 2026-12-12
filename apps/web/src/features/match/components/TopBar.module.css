@@ -1,0 +1,43 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-surface);
+}
+
+.round {
+  font-weight: 800;
+}
+
+.goal {
+  color: var(--color-text-muted);
+}
+
+.timer,
+.timerLow {
+  min-width: 4.5rem;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-input-bg);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
+}
+
+.timerLow {
+  background: var(--color-danger);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.leave {
+  margin-left: auto;
+  padding: var(--space-2) var(--space-4);
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.08);
+  }
+}

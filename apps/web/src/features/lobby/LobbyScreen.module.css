@@ -22,6 +22,14 @@
   letter-spacing: 0.25em;
 }
 
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
 .players {
   width: min(28rem, 100vw - 3rem);
   padding: var(--space-6);

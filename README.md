@@ -34,6 +34,7 @@ Para testar em outros PCs da mesma rede, abra o endereço "Network" que o `npm r
   "Network" do `npm run dev`. Um cria a sala e manda o código ou o link; os outros entram.
 - **Recarregar a página (F5)** como jogador volta sozinho para a sala, com a mesma mão e os mesmos pontos.
   O **anfitrião** não deve recarregar nem fechar a aba: isso fecha a sala (a troca de anfitrião chega na etapa 8).
+- **Partida rápida para testar:** no lobby, o anfitrião pode baixar a meta para 3 pontos e desligar o tempo.
 - Problemas de conexão? Abra o console do navegador (F12): em desenvolvimento, o PeerJS mostra logs.
 
 ### Comandos
