@@ -1,0 +1,16 @@
+{
+  "name": "@cah/engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Regras do jogo em TypeScript puro (sem DOM, sem rede, sem React).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

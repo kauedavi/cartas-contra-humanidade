@@ -1,0 +1,18 @@
+{
+  "name": "@cah/customization",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Personalização do boneco: catálogo (chapéus, acessórios, expressões, cores) e formato da skin.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

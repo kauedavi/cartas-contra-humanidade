@@ -1,0 +1,22 @@
+.app {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  gap: var(--space-8);
+  padding: var(--space-6);
+}
+
+.header {
+  text-align: center;
+}
+
+.title {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  margin-top: var(--space-2);
+}

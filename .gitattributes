@@ -1,0 +1,13 @@
+# Normaliza finais de linha (Windows CRLF -> LF no repositório)
+* text=auto eol=lf
+
+# Fontes originais de cartas: manter exatamente como vieram
+*.csv -text
+
+# Binários
+*.png binary
+*.jpg binary
+*.webp binary
+*.glb binary
+*.ogg binary
+*.mp3 binary

@@ -1,0 +1,20 @@
+{
+  "name": "@cah/host",
+  "version": "0.0.0",
+  "private": true,
+  "description": "O 'servidor' que roda no navegador do anfitrião: liga motor de regras + protocolo + rede.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cah/cards": "*",
+    "@cah/engine": "*",
+    "@cah/net": "*",
+    "@cah/protocol": "*"
+  }
+}

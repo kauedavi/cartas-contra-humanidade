@@ -1,0 +1,35 @@
+/*
+ * Design tokens: valores visuais centralizados (cores, espaçamentos, fontes...).
+ * Componentes usam var(--token) em vez de valores soltos, para manter o visual consistente
+ * e permitir mudar o tema em um só lugar.
+ */
+:root {
+  --color-bg: #1b1426;
+  --color-surface: #2a2038;
+  --color-text: #f5f0ff;
+  --color-text-muted: #b3a6c9;
+  --color-accent: #ff006e;
+  --color-accent-contrast: #ffffff;
+
+  --color-card-black: #111111;
+  --color-card-black-text: #ffffff;
+  --color-card-white: #fdfdfd;
+  --color-card-white-text: #111111;
+  --color-card-highlight: #ff006e;
+
+  --font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-card: 'Helvetica Neue', Arial, sans-serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+
+  --shadow-card: 0 10px 25px rgb(0 0 0 / 0.35);
+  --transition-fast: 150ms ease;
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@cah/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Front-end: interface React + cena 3D (React Three Fiber).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cah/cards": "*",
+    "@cah/customization": "*",
+    "@cah/engine": "*",
+    "@cah/host": "*",
+    "@cah/net": "*",
+    "@cah/protocol": "*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2"
+  }
+}

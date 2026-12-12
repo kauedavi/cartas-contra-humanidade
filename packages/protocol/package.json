@@ -1,0 +1,19 @@
+{
+  "name": "@cah/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Contrato das mensagens trocadas entre anfitrião e jogadores (tipos + validação).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cah/engine": "*",
+    "zod": "^4.6.7"
+  }
+}

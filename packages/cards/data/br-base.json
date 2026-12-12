@@ -1,0 +1,2548 @@
+{
+  "id": "br-base",
+  "name": "Base Brasileira",
+  "language": "pt-BR",
+  "black": [
+    {
+      "id": "br-b-001",
+      "text": "___? Tem um aplicativo para isso.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-002",
+      "text": "Por que não consigo dormir à noite?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-003",
+      "text": "Que cheiro é esse?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-004",
+      "text": "Eu tenho 99 problemas mas ___ não é um.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-005",
+      "text": "Quem roubou biscoitos do pote de biscoitos?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-006",
+      "text": "Qual o próximo brinde do McLanche Feliz?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-007",
+      "text": "Antropólogos recentemente descobriram uma antiga tribo que venerava ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-008",
+      "text": "É uma pena que crianças hoje em dia estejam todas se envolvendo com ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-009",
+      "text": "Durante o Período Marrom de Picasso ele pintou centenas de quadros de ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-010",
+      "text": "A medicina alternativa está adotando os poderes curativos de ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-011",
+      "text": "O Óscar de ___ vai para ___",
+      "pick": 2
+    },
+    {
+      "id": "br-b-012",
+      "text": "Passarinho, que som é esse?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-013",
+      "text": "O que fez meu último relacionamento acabar?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-014",
+      "text": "A nova temporada de A Fazenda apresenta 17 celebridades falidas convivendo com ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-015",
+      "text": "Eu bebo para esquecer ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-016",
+      "text": "Desculpe, professor, não consegui terminar minha tarefa de casa por causa de___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-017",
+      "text": "Qual o prazer secreto do Batman?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-018",
+      "text": "É assim que o mundo acaba: não com uma explosão, mas com ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-019",
+      "text": "Qual o melhor amigo das garotas?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-020",
+      "text": "As novas regras de seguranca agora proíbem ___ em aviões.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-021",
+      "text": "___. É assim que eu morro.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-022",
+      "text": "Para meu próximo truque, eu vou tirar ___ de ___",
+      "pick": 2
+    },
+    {
+      "id": "br-b-023",
+      "text": "No novo filme da Xuxa, ela precisa lidar com ___ pela primeira vez",
+      "pick": 1
+    },
+    {
+      "id": "br-b-024",
+      "text": "___ é uma porta de entrada para ___",
+      "pick": 2
+    },
+    {
+      "id": "br-b-025",
+      "text": "O que Aécio Neves prefere?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-026",
+      "text": "Queria não ter perdido o manual de ___.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-027",
+      "text": "Ao invés de carvão, agora o Papai Noel dá ___ para crianças mal comportadas.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-028",
+      "text": "O que é o mais emo?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-029",
+      "text": "Em 1000 anos, quando dinheiro impresso for uma memória distante, ___ vai ser a moeda de troca.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-030",
+      "text": "Qual a próxima dupla de super-herói/ajudante?",
+      "pick": 2
+    },
+    {
+      "id": "br-b-031",
+      "text": "No novo episódio de Black Mirror, Wagner Moura descobre que ___ era, na verdade, ___ o tempo todo.",
+      "pick": 2
+    },
+    {
+      "id": "br-b-032",
+      "text": "Um jantar romântico à luz de velas estaria incompleto sem ___.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-033",
+      "text": "___. Aposto que você não consegue ficar sem repetir!",
+      "pick": 1
+    },
+    {
+      "id": "br-b-034",
+      "text": "Gente branca gosta de ___.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-035",
+      "text": "___. Toca aqui, mano!",
+      "pick": 1
+    },
+    {
+      "id": "br-b-036",
+      "text": "O próximo livro de J.K Rowling: Harry Potter e ___.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-037",
+      "text": "A TOPTHERM TRAZ PRA VOCÊ O LEGÍTIMO ___.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-038",
+      "text": "Num mundo devastado por ___, nosso único consolo é ___.",
+      "pick": 2
+    },
+    {
+      "id": "br-b-039",
+      "text": "Guerra! Para que serve?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-040",
+      "text": "Durante o sexo eu gosto de pensar em ___.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-041",
+      "text": "O que os meus pais escondem de mim?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-042",
+      "text": "O que sempre fará você conseguir uma transa?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-043",
+      "text": "Quando eu estiver na prisão, eu vou contrabandear ___.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-044",
+      "text": "O que eu trouxe do Paraguai?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-045",
+      "text": "O que você não gostaria de encontrar na sua comida chinesa?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-046",
+      "text": "O que eu vou trazer do passado para provar que sou um feiticeiro poderoso?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-047",
+      "text": "Como estou mantendo meu status de relacionamento?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-048",
+      "text": "___. É uma cilada, Bino!",
+      "pick": 1
+    },
+    {
+      "id": "br-b-049",
+      "text": "Nos teatros mais próximos, ___: O musical.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-050",
+      "text": "Enquanto os EUA e a URSS faziam a corrida espacial, o governo brasileiro gastou milhões de reais pesquisando ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-051",
+      "text": "Após os desastres de Mariana, Claudia Raia comprou ___ para o povo mineiro.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-052",
+      "text": "Depois de um fiasco no setor de relacoes publicas, o Carrefour nao oferta mais ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-053",
+      "text": "Em sua nova comédia de verão, Renato Aragão é ___ preso no corpo de ___",
+      "pick": 2
+    },
+    {
+      "id": "br-b-054",
+      "text": "Os rumores dizem que o prato predileto de Dilma Rousseff é ___ cheio de ___",
+      "pick": 2
+    },
+    {
+      "id": "br-b-055",
+      "text": "Mas antes de matá-lo, Sr. Bond, preciso te mostrar ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-056",
+      "text": "O que me dá gases incontroláveis?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-057",
+      "text": "Como as pessoas idosas cheiram?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-058",
+      "text": "A viagem de campo foi arruinada por ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-059",
+      "text": "Quando o Faraó estava imóvel, Moisés chamou pela Praga de ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-060",
+      "text": "Qual o meu poder secreto?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-061",
+      "text": "O que tem em toneladas no paraíso?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-062",
+      "text": "O que a vovó acharia perturbador, porém estranhamente encantador?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-063",
+      "text": "Eu nunca entendi verdadeiramente ___ até encontrar ___",
+      "pick": 2
+    },
+    {
+      "id": "br-b-064",
+      "text": "A Polícia Militar comecou a enviar ___ para as crianças em Mãe Luiza.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-065",
+      "text": "O que ajuda o Temer a relaxar?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-066",
+      "text": "O que o Leo Stronda comeu no jantar?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-067",
+      "text": "___: Bom até a última gota.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-068",
+      "text": "Por que eu estou preguento?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-069",
+      "text": "O que fica melhor com a idade?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-070",
+      "text": "___: Testado por crianças, aprovado pelas mães.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-071",
+      "text": "O que é o mais idiota?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-072",
+      "text": "O que o Prouni esta usando para incentivar estudantes do interior a tentar a universidade?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-073",
+      "text": "Estudos mostram que ratos de laboratório atravessam labirintos 50% mais rápido depois de expostos a ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-074",
+      "text": "A vida era difícil para os homens das cavernas antes de ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-075",
+      "text": "Escreva um Haikai (3)",
+      "pick": 1
+    },
+    {
+      "id": "br-b-076",
+      "text": "Eu não sei que armas vao usar na terceira guerra mundial, mas na quarta usarão ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-077",
+      "text": "Por que eu estou todo dolorido?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-078",
+      "text": "O que eu estou emprestando?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-079",
+      "text": "Nos ultimos momentos de Raul Seixas, ele pensou sobre ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-080",
+      "text": "Numa tentativa de obter maior audiência, o Museu Câmara Cascudo oferecerá uma exibição interativa de ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-081",
+      "text": "Quando eu for presidente da república, vou criar o ministério de ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-082",
+      "text": "A sessão da tarde apresenta: ___, uma história de ___",
+      "pick": 2
+    },
+    {
+      "id": "br-b-083",
+      "text": "Quando eu for um bilionário, vou erguer uma estátua de 20 metros em homenagem a ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-084",
+      "text": "Quando eu estava viajando com LSD, ___ virou ___",
+      "pick": 2
+    },
+    {
+      "id": "br-b-085",
+      "text": "Verdade, eu matei ___. Como? ___",
+      "pick": 2
+    },
+    {
+      "id": "br-b-086",
+      "text": "Qual o meu anti-drogas?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-087",
+      "text": "___ + ___ = ___",
+      "pick": 3
+    },
+    {
+      "id": "br-b-088",
+      "text": "O que nunca falha em animar a festa?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-089",
+      "text": "Qual a nova dieta do momento?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-090",
+      "text": "A FIFA baniu ___ por dar aos jogadores uma enorme vantagem",
+      "pick": 1
+    },
+    {
+      "id": "br-b-091",
+      "text": "Como eu perdi minha virgindade?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-092",
+      "text": "Talvez ela tenha nascido assim, talvez seja ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-093",
+      "text": "Eu consigo seguir em frente com uma pequena ajuda de ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-094",
+      "text": "Querida tia Tereza, estou tendo um problema com ___ e gostaria da sua ajuda.",
+      "pick": 1
+    },
+    {
+      "id": "br-b-095",
+      "text": "Mais uma noite chega, e com ela ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-096",
+      "text": "Disseram que nós éramos loucos, disseram que não poderíamos colocar ___ dentro de ___. Eles estavam errados.",
+      "pick": 2
+    },
+    {
+      "id": "br-b-097",
+      "text": "Papai, por que a mamãe está chorando?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-098",
+      "text": "Aqui também é ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-099",
+      "text": "Olha como ela é ___, dá ___ pra ela!",
+      "pick": 2
+    },
+    {
+      "id": "br-b-100",
+      "text": "O tema para o próximo Quem Sabe Canta, do Raul Gil, será \"Nós somos ___\"",
+      "pick": 1
+    },
+    {
+      "id": "br-b-101",
+      "text": "Ninguém espera a revolução comunista, nossas principais armas são medo, surpresa e ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-102",
+      "text": "A TAM pede desculpas pelo atraso dos voos devido a ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-103",
+      "text": "A seguir, em Esporte Espetacular, o Campeonato Mundial de ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-104",
+      "text": "Hoje, em Casos de Família: \"Socorro! Meu filho é ___!\"",
+      "pick": 1
+    },
+    {
+      "id": "br-b-105",
+      "text": "A vida dos povos indígenas no Brasil mudou para sempre quando o homem branco os introduziu a ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-106",
+      "text": "Dica divertida! Quando o seu homem pedir para você fazer um oral, surpreenda-o com ___, no lugar",
+      "pick": 1
+    },
+    {
+      "id": "br-b-107",
+      "text": "Hoje, na Sessão da Tarde: \"___, a história de ___\"",
+      "pick": 2
+    },
+    {
+      "id": "br-b-108",
+      "text": "___. É por isso que as mães vão para o Acre",
+      "pick": 1
+    },
+    {
+      "id": "br-b-109",
+      "text": "Eu não acredito que ___ inventou ___",
+      "pick": 2
+    },
+    {
+      "id": "br-b-110",
+      "text": "A nova sensação do Funk é o Mc ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-111",
+      "text": "O Yudi girou a roleta do Bom Dia e Cia, e ao invés de vir um play station, veio ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-112",
+      "text": "Beijinho no ombro pra ___ passar longe",
+      "pick": 1
+    },
+    {
+      "id": "br-b-113",
+      "text": "Tu tá metida com ___, Morena?",
+      "pick": 1
+    },
+    {
+      "id": "br-b-114",
+      "text": "Após a Época do Café, o Brasil investiu na exportação de ___",
+      "pick": 1
+    },
+    {
+      "id": "br-b-115",
+      "text": "Casar, foder, matar. (3)",
+      "pick": 1
+    }
+  ],
+  "white": [
+    {
+      "id": "br-w-001",
+      "text": "Abortos com cabide"
+    },
+    {
+      "id": "br-w-002",
+      "text": "Carne humana"
+    },
+    {
+      "id": "br-w-003",
+      "text": "Autocanibalismo"
+    },
+    {
+      "id": "br-w-004",
+      "text": "Mãos de Jazz vigorosas"
+    },
+    {
+      "id": "br-w-005",
+      "text": "Passaros que não voam"
+    },
+    {
+      "id": "br-w-006",
+      "text": "Fotos de peitos"
+    },
+    {
+      "id": "br-w-007",
+      "text": "A coisa certa a se fazer"
+    },
+    {
+      "id": "br-w-008",
+      "text": "Acidentes de caça"
+    },
+    {
+      "id": "br-w-009",
+      "text": "Um camelo cartunesco apreciando o suave e refrescante gosto de um cigarro"
+    },
+    {
+      "id": "br-w-010",
+      "text": "A violação dos nossos direitos humanos fundamentais"
+    },
+    {
+      "id": "br-w-011",
+      "text": "Viagra"
+    },
+    {
+      "id": "br-w-012",
+      "text": "Autoaversão"
+    },
+    {
+      "id": "br-w-013",
+      "text": "Um abdomem espetacular"
+    },
+    {
+      "id": "br-w-014",
+      "text": "Um policial honesto com nada a perder"
+    },
+    {
+      "id": "br-w-015",
+      "text": "Abstinencia"
+    },
+    {
+      "id": "br-w-016",
+      "text": "Um café da manhã balanceado"
+    },
+    {
+      "id": "br-w-017",
+      "text": "Red Bull"
+    },
+    {
+      "id": "br-w-018",
+      "text": "O ato de esconder uma ereção"
+    },
+    {
+      "id": "br-w-019",
+      "text": "Sedativos"
+    },
+    {
+      "id": "br-w-020",
+      "text": "Faustão convulsivamente vomitando enquanto uma ninhada de aranhas-caranguejo eclodem em seu cérebro e irrompem de seus ductos lacrimais"
+    },
+    {
+      "id": "br-w-021",
+      "text": "O ato de tuitar"
+    },
+    {
+      "id": "br-w-022",
+      "text": "O Big Bang"
+    },
+    {
+      "id": "br-w-023",
+      "text": "Pessoas com membros amputados"
+    },
+    {
+      "id": "br-w-024",
+      "text": "Zumbi dos Palmares"
+    },
+    {
+      "id": "br-w-025",
+      "text": "Ex-presidente Lula"
+    },
+    {
+      "id": "br-w-026",
+      "text": "Marginalizado"
+    },
+    {
+      "id": "br-w-027",
+      "text": "Smegma"
+    },
+    {
+      "id": "br-w-028",
+      "text": "O ato de botar um ovo"
+    },
+    {
+      "id": "br-w-029",
+      "text": "Carinho"
+    },
+    {
+      "id": "br-w-030",
+      "text": "Médici costurando casaquinhos de lã para cães de rua"
+    },
+    {
+      "id": "br-w-031",
+      "text": "O papa"
+    },
+    {
+      "id": "br-w-032",
+      "text": "Um cu alvejado"
+    },
+    {
+      "id": "br-w-033",
+      "text": "Carne de cavalo"
+    },
+    {
+      "id": "br-w-034",
+      "text": "Piercings genitais"
+    },
+    {
+      "id": "br-w-035",
+      "text": "Dedadas"
+    },
+    {
+      "id": "br-w-036",
+      "text": "Asiáticos idosos"
+    },
+    {
+      "id": "br-w-037",
+      "text": "Perigo estranho"
+    },
+    {
+      "id": "br-w-038",
+      "text": "O próprio medo"
+    },
+    {
+      "id": "br-w-039",
+      "text": "Ciência"
+    },
+    {
+      "id": "br-w-040",
+      "text": "Cura Gay"
+    },
+    {
+      "id": "br-w-041",
+      "text": "Patinação de casais do mesmo sexo"
+    },
+    {
+      "id": "br-w-042",
+      "text": "Os terroristas"
+    },
+    {
+      "id": "br-w-043",
+      "text": "Sexo com ela"
+    },
+    {
+      "id": "br-w-044",
+      "text": "Pornochanchada"
+    },
+    {
+      "id": "br-w-045",
+      "text": "Bulimia"
+    },
+    {
+      "id": "br-w-046",
+      "text": "Apagamento de etnias"
+    },
+    {
+      "id": "br-w-047",
+      "text": "Trapaça nas paraolimpíadas"
+    },
+    {
+      "id": "br-w-048",
+      "text": "Restart"
+    },
+    {
+      "id": "br-w-049",
+      "text": "Heteronormatividade"
+    },
+    {
+      "id": "br-w-050",
+      "text": "Regina Casé"
+    },
+    {
+      "id": "br-w-051",
+      "text": "Biquinho"
+    },
+    {
+      "id": "br-w-052",
+      "text": "Motosserras como mãos"
+    },
+    {
+      "id": "br-w-053",
+      "text": "Placenta"
+    },
+    {
+      "id": "br-w-054",
+      "text": "Os muito deficientes"
+    },
+    {
+      "id": "br-w-055",
+      "text": "Antônio Fagundes voando num boi feito de raios"
+    },
+    {
+      "id": "br-w-056",
+      "text": "Inês Brasil"
+    },
+    {
+      "id": "br-w-057",
+      "text": "FADAS!"
+    },
+    {
+      "id": "br-w-058",
+      "text": "Lobotomia com picador de gelo"
+    },
+    {
+      "id": "br-w-059",
+      "text": "Thais Araújo"
+    },
+    {
+      "id": "br-w-060",
+      "text": "Injeções de hormônios"
+    },
+    {
+      "id": "br-w-061",
+      "text": "Um Urubu com chapéu de palha"
+    },
+    {
+      "id": "br-w-062",
+      "text": "Prepúcio"
+    },
+    {
+      "id": "br-w-063",
+      "text": "Morte"
+    },
+    {
+      "id": "br-w-064",
+      "text": "Dublês"
+    },
+    {
+      "id": "br-w-065",
+      "text": "A mão invisível"
+    },
+    {
+      "id": "br-w-066",
+      "text": "Plugs anais"
+    },
+    {
+      "id": "br-w-067",
+      "text": "Um chapéu muito maneiro"
+    },
+    {
+      "id": "br-w-068",
+      "text": "Enchentes"
+    },
+    {
+      "id": "br-w-069",
+      "text": "Camisinhas saborizadas"
+    },
+    {
+      "id": "br-w-070",
+      "text": "Morte por disenteria"
+    },
+    {
+      "id": "br-w-071",
+      "text": "Lutas de travesseiros sexy"
+    },
+    {
+      "id": "br-w-072",
+      "text": "Tratado de Tordesilhas"
+    },
+    {
+      "id": "br-w-073",
+      "text": "Uma punheta triste"
+    },
+    {
+      "id": "br-w-074",
+      "text": "Homens"
+    },
+    {
+      "id": "br-w-075",
+      "text": "Exclusão social"
+    },
+    {
+      "id": "br-w-076",
+      "text": "Pitty"
+    },
+    {
+      "id": "br-w-077",
+      "text": "Orfãos apaixonantes"
+    },
+    {
+      "id": "br-w-078",
+      "text": "Surf"
+    },
+    {
+      "id": "br-w-079",
+      "text": "O clitóris"
+    },
+    {
+      "id": "br-w-080",
+      "text": "Cangaceiros"
+    },
+    {
+      "id": "br-w-081",
+      "text": "Amigos que comem o lanche todo"
+    },
+    {
+      "id": "br-w-082",
+      "text": "O metrô"
+    },
+    {
+      "id": "br-w-083",
+      "text": "Fingir que se importa"
+    },
+    {
+      "id": "br-w-084",
+      "text": "Ataques de dinossauros"
+    },
+    {
+      "id": "br-w-085",
+      "text": "Um micropênis"
+    },
+    {
+      "id": "br-w-086",
+      "text": "Uma maldicao indígena"
+    },
+    {
+      "id": "br-w-087",
+      "text": "Agricultura"
+    },
+    {
+      "id": "br-w-088",
+      "text": "Jóias"
+    },
+    {
+      "id": "br-w-089",
+      "text": "Uma coçada clandestina na bunda"
+    },
+    {
+      "id": "br-w-090",
+      "text": "O sul"
+    },
+    {
+      "id": "br-w-091",
+      "text": "Cheirar cola"
+    },
+    {
+      "id": "br-w-092",
+      "text": "Contatinhos"
+    },
+    {
+      "id": "br-w-093",
+      "text": "Meus quadris"
+    },
+    {
+      "id": "br-w-094",
+      "text": "Gansos"
+    },
+    {
+      "id": "br-w-095",
+      "text": "Babaquice com crianças"
+    },
+    {
+      "id": "br-w-096",
+      "text": "Estraga prazeres"
+    },
+    {
+      "id": "br-w-097",
+      "text": "Luz do sol e arco-iris"
+    },
+    {
+      "id": "br-w-098",
+      "text": "PARA NOSSA ALEGRIA!"
+    },
+    {
+      "id": "br-w-099",
+      "text": "Destruicao mutuamente assegurada"
+    },
+    {
+      "id": "br-w-100",
+      "text": "Os pelos do peito de Tony Ramos"
+    },
+    {
+      "id": "br-w-101",
+      "text": "Sexting"
+    },
+    {
+      "id": "br-w-102",
+      "text": "Complexo de Edipo"
+    },
+    {
+      "id": "br-w-103",
+      "text": "AAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "id": "br-w-104",
+      "text": "Um festival de salsicha"
+    },
+    {
+      "id": "br-w-105",
+      "text": "Roberto Carlos"
+    },
+    {
+      "id": "br-w-106",
+      "text": "A Cuca"
+    },
+    {
+      "id": "br-w-107",
+      "text": "Cavalheirismo"
+    },
+    {
+      "id": "br-w-108",
+      "text": "Compartilhar de seringas"
+    },
+    {
+      "id": "br-w-109",
+      "text": "Riqueza"
+    },
+    {
+      "id": "br-w-110",
+      "text": "Tapado"
+    },
+    {
+      "id": "br-w-111",
+      "text": "O Leão do Proerd"
+    },
+    {
+      "id": "br-w-112",
+      "text": "Combustão espontânea"
+    },
+    {
+      "id": "br-w-113",
+      "text": "Faculdade"
+    },
+    {
+      "id": "br-w-114",
+      "text": "Necrofilia"
+    },
+    {
+      "id": "br-w-115",
+      "text": "A seleção chinesa de ginástica"
+    },
+    {
+      "id": "br-w-116",
+      "text": "Aquecimento global"
+    },
+    {
+      "id": "br-w-117",
+      "text": "Peidar e sair de fininho"
+    },
+    {
+      "id": "br-w-118",
+      "text": "O Mau correndo pelos encanamentos da Assembléia de Deus"
+    },
+    {
+      "id": "br-w-119",
+      "text": "Um galo com papete"
+    },
+    {
+      "id": "br-w-120",
+      "text": "Inveja peniana"
+    },
+    {
+      "id": "br-w-121",
+      "text": "Liberdade pessoal"
+    },
+    {
+      "id": "br-w-122",
+      "text": "Gente branca"
+    },
+    {
+      "id": "br-w-123",
+      "text": "Eduardo Cunha"
+    },
+    {
+      "id": "br-w-124",
+      "text": "Um voicemail bizarro"
+    },
+    {
+      "id": "br-w-125",
+      "text": "Fermento"
+    },
+    {
+      "id": "br-w-126",
+      "text": "Seleção natural"
+    },
+    {
+      "id": "br-w-127",
+      "text": "Masturbação"
+    },
+    {
+      "id": "br-w-128",
+      "text": "Bolinhos Bauducco"
+    },
+    {
+      "id": "br-w-129",
+      "text": "Festa junina"
+    },
+    {
+      "id": "br-w-130",
+      "text": "Polegares opositores"
+    },
+    {
+      "id": "br-w-131",
+      "text": "Um capuccino grande, sem açúcar, gelado e com caramelo de soja"
+    },
+    {
+      "id": "br-w-132",
+      "text": "Sujar-se"
+    },
+    {
+      "id": "br-w-133",
+      "text": "Uma mulher negra audaciosa"
+    },
+    {
+      "id": "br-w-134",
+      "text": "Lontras com meias de bolinhas e nariz de palhaço"
+    },
+    {
+      "id": "br-w-135",
+      "text": "O ensino de emoções a um robô"
+    },
+    {
+      "id": "br-w-136",
+      "text": "A Rita Lee vestida de banana"
+    },
+    {
+      "id": "br-w-137",
+      "text": "Um tiroteio"
+    },
+    {
+      "id": "br-w-138",
+      "text": "Chicoteio"
+    },
+    {
+      "id": "br-w-139",
+      "text": "Sexo de pandas"
+    },
+    {
+      "id": "br-w-140",
+      "text": "Catapultas"
+    },
+    {
+      "id": "br-w-141",
+      "text": "Lázaro Ramos"
+    },
+    {
+      "id": "br-w-142",
+      "text": "O pênis do Alexandre Pires"
+    },
+    {
+      "id": "br-w-143",
+      "text": "32 cm"
+    },
+    {
+      "id": "br-w-144",
+      "text": "Minas terrestres"
+    },
+    {
+      "id": "br-w-145",
+      "text": "Um mar de problemas"
+    },
+    {
+      "id": "br-w-146",
+      "text": "Acarajé no café da manhã"
+    },
+    {
+      "id": "br-w-147",
+      "text": "Nazaré Tedesco segurando uma tesoura"
+    },
+    {
+      "id": "br-w-148",
+      "text": "Fricção"
+    },
+    {
+      "id": "br-w-149",
+      "text": "Bolas"
+    },
+    {
+      "id": "br-w-150",
+      "text": "AIDS"
+    },
+    {
+      "id": "br-w-151",
+      "text": "O KKK"
+    },
+    {
+      "id": "br-w-152",
+      "text": "Pudim"
+    },
+    {
+      "id": "br-w-153",
+      "text": "Seppuku"
+    },
+    {
+      "id": "br-w-154",
+      "text": "É o Tchan"
+    },
+    {
+      "id": "br-w-155",
+      "text": "Gandhi"
+    },
+    {
+      "id": "br-w-156",
+      "text": "Paralamas do Sucesso"
+    },
+    {
+      "id": "br-w-157",
+      "text": "Preadolescentes"
+    },
+    {
+      "id": "br-w-158",
+      "text": "A minoria simbólica"
+    },
+    {
+      "id": "br-w-159",
+      "text": "Amigos com beneficios"
+    },
+    {
+      "id": "br-w-160",
+      "text": "Presentes"
+    },
+    {
+      "id": "br-w-161",
+      "text": "Bukkake pixelado"
+    },
+    {
+      "id": "br-w-162",
+      "text": "Professores substitutos"
+    },
+    {
+      "id": "br-w-163",
+      "text": "Treta"
+    },
+    {
+      "id": "br-w-164",
+      "text": "Uma detonacao termonuclear"
+    },
+    {
+      "id": "br-w-165",
+      "text": "Sono durante uma aula chata"
+    },
+    {
+      "id": "br-w-166",
+      "text": "#EuEscolhiEsperar"
+    },
+    {
+      "id": "br-w-167",
+      "text": "Um cavalinho"
+    },
+    {
+      "id": "br-w-168",
+      "text": "Vergonha na cara"
+    },
+    {
+      "id": "br-w-169",
+      "text": "Cáries dentais"
+    },
+    {
+      "id": "br-w-170",
+      "text": "Pastel de queijo e caldo de cana"
+    },
+    {
+      "id": "br-w-171",
+      "text": "Cheiro de gente velha"
+    },
+    {
+      "id": "br-w-172",
+      "text": "Lampião"
+    },
+    {
+      "id": "br-w-173",
+      "text": "Cozinha mexicana autentica"
+    },
+    {
+      "id": "br-w-174",
+      "text": "Pirulitos Gigantes"
+    },
+    {
+      "id": "br-w-175",
+      "text": "Louro José"
+    },
+    {
+      "id": "br-w-176",
+      "text": "Palmirinha vestida de paquita"
+    },
+    {
+      "id": "br-w-177",
+      "text": "Mulheres fortes"
+    },
+    {
+      "id": "br-w-178",
+      "text": "Intervenção Militar"
+    },
+    {
+      "id": "br-w-179",
+      "text": "Topless"
+    },
+    {
+      "id": "br-w-180",
+      "text": "Meritocracia"
+    },
+    {
+      "id": "br-w-181",
+      "text": "Bacteria comedora de carne"
+    },
+    {
+      "id": "br-w-182",
+      "text": "Abuso infantil"
+    },
+    {
+      "id": "br-w-183",
+      "text": "Um freezer cheio de órgãos"
+    },
+    {
+      "id": "br-w-184",
+      "text": "Um momento de silêncio"
+    },
+    {
+      "id": "br-w-185",
+      "text": "Sandy e Junior"
+    },
+    {
+      "id": "br-w-186",
+      "text": "Sonhos eróticos com o Abaporu"
+    },
+    {
+      "id": "br-w-187",
+      "text": "Robocop"
+    },
+    {
+      "id": "br-w-188",
+      "text": "Aquele teletubbie gay"
+    },
+    {
+      "id": "br-w-189",
+      "text": "Doce, doce vinganca"
+    },
+    {
+      "id": "br-w-190",
+      "text": "Banquete chique"
+    },
+    {
+      "id": "br-w-191",
+      "text": "Uma colonoscopia com suas próprias fezes todos os dias"
+    },
+    {
+      "id": "br-w-192",
+      "text": "O chupacu"
+    },
+    {
+      "id": "br-w-193",
+      "text": "Fraternidades judias"
+    },
+    {
+      "id": "br-w-194",
+      "text": "Roupa intima comestivel"
+    },
+    {
+      "id": "br-w-195",
+      "text": "Gente pobre"
+    },
+    {
+      "id": "br-w-196",
+      "text": "Rodízio de pizza por dez reais"
+    },
+    {
+      "id": "br-w-197",
+      "text": "Anitta aos 65 anos"
+    },
+    {
+      "id": "br-w-198",
+      "text": "Aquela coisa que eletrocutou seu abdomem"
+    },
+    {
+      "id": "br-w-199",
+      "text": "A insensatez humana"
+    },
+    {
+      "id": "br-w-200",
+      "text": "Bosta ardente"
+    },
+    {
+      "id": "br-w-201",
+      "text": "Cards Against Humanity"
+    },
+    {
+      "id": "br-w-202",
+      "text": "Um assassinato muito cruel"
+    },
+    {
+      "id": "br-w-203",
+      "text": "Tempo pra mim"
+    },
+    {
+      "id": "br-w-204",
+      "text": "A morte inevitavel do universo"
+    },
+    {
+      "id": "br-w-205",
+      "text": "Emissões noturnas"
+    },
+    {
+      "id": "br-w-206",
+      "text": "Problemas com pai"
+    },
+    {
+      "id": "br-w-207",
+      "text": "Os médicos cubanos"
+    },
+    {
+      "id": "br-w-208",
+      "text": "Bruna Marquezine"
+    },
+    {
+      "id": "br-w-209",
+      "text": "Sexo no banheiro do Mc Donalds"
+    },
+    {
+      "id": "br-w-210",
+      "text": "Laminas de mamilos"
+    },
+    {
+      "id": "br-w-211",
+      "text": "Calças sem bunda"
+    },
+    {
+      "id": "br-w-212",
+      "text": "Nudez frontal completa"
+    },
+    {
+      "id": "br-w-213",
+      "text": "Kleber Bambam"
+    },
+    {
+      "id": "br-w-214",
+      "text": "Passiva-agressividade"
+    },
+    {
+      "id": "br-w-215",
+      "text": "Dilma Rousseff"
+    },
+    {
+      "id": "br-w-216",
+      "text": "Atropelamento"
+    },
+    {
+      "id": "br-w-217",
+      "text": "Menstruação"
+    },
+    {
+      "id": "br-w-218",
+      "text": "Coito interrompido"
+    },
+    {
+      "id": "br-w-219",
+      "text": "Garotas em clínicas de aborto"
+    },
+    {
+      "id": "br-w-220",
+      "text": "Ditadura Gay"
+    },
+    {
+      "id": "br-w-221",
+      "text": "A Biblia Sagrada"
+    },
+    {
+      "id": "br-w-222",
+      "text": "Paz mundial"
+    },
+    {
+      "id": "br-w-223",
+      "text": "Morte aos seus inimigos esmagados por um candelabro"
+    },
+    {
+      "id": "br-w-224",
+      "text": "Torção testicular"
+    },
+    {
+      "id": "br-w-225",
+      "text": "O leiteiro"
+    },
+    {
+      "id": "br-w-226",
+      "text": "Um paradoxo temporal"
+    },
+    {
+      "id": "br-w-227",
+      "text": "Hot Pockets"
+    },
+    {
+      "id": "br-w-228",
+      "text": "Caras que não ligam"
+    },
+    {
+      "id": "br-w-229",
+      "text": "Churrasco de mico-leão-dourado"
+    },
+    {
+      "id": "br-w-230",
+      "text": "Darth Vader"
+    },
+    {
+      "id": "br-w-231",
+      "text": "Conexão humana genuína"
+    },
+    {
+      "id": "br-w-232",
+      "text": "Sem-Teto"
+    },
+    {
+      "id": "br-w-233",
+      "text": "O cu imaculado de Eliana"
+    },
+    {
+      "id": "br-w-234",
+      "text": "Gloryholes"
+    },
+    {
+      "id": "br-w-235",
+      "text": "Solos de saxofone"
+    },
+    {
+      "id": "br-w-236",
+      "text": "A arte da sedução"
+    },
+    {
+      "id": "br-w-237",
+      "text": "Deus"
+    },
+    {
+      "id": "br-w-238",
+      "text": "Design inteligente"
+    },
+    {
+      "id": "br-w-239",
+      "text": "Um sistema de classes impregnado"
+    },
+    {
+      "id": "br-w-240",
+      "text": "Fogo amigo"
+    },
+    {
+      "id": "br-w-241",
+      "text": "Emoções"
+    },
+    {
+      "id": "br-w-242",
+      "text": "Eugenia"
+    },
+    {
+      "id": "br-w-243",
+      "text": "Uma boa cheirada"
+    },
+    {
+      "id": "br-w-244",
+      "text": "Uma bola de cera de ouvido, semen e pedaços de unha"
+    },
+    {
+      "id": "br-w-245",
+      "text": "Um tamagotchi rejeitado"
+    },
+    {
+      "id": "br-w-246",
+      "text": "Estupidez imensurável"
+    },
+    {
+      "id": "br-w-247",
+      "text": "Migalhas espalhadas por todo o maldito tapete"
+    },
+    {
+      "id": "br-w-248",
+      "text": "O coracao de uma crianca"
+    },
+    {
+      "id": "br-w-249",
+      "text": "Sedução"
+    },
+    {
+      "id": "br-w-250",
+      "text": "O gosto refrescante e geladinho do Guaraná Antartica"
+    },
+    {
+      "id": "br-w-251",
+      "text": "O cu delicioso do Caio Castro"
+    },
+    {
+      "id": "br-w-252",
+      "text": "Uma surpresa salgada"
+    },
+    {
+      "id": "br-w-253",
+      "text": "Piadas sobre o Holocausto em uma hora ruim"
+    },
+    {
+      "id": "br-w-254",
+      "text": "Minha alma"
+    },
+    {
+      "id": "br-w-255",
+      "text": "Minha vida sexual"
+    },
+    {
+      "id": "br-w-256",
+      "text": "Ovos de pterodactilos"
+    },
+    {
+      "id": "br-w-257",
+      "text": "Seu Coiso, Coisa e Coisinha (ilha Ra-Tim-Bum)"
+    },
+    {
+      "id": "br-w-258",
+      "text": "Qualquer coisa que saia da boca de Rachel Sheherazade"
+    },
+    {
+      "id": "br-w-259",
+      "text": "72 virgens"
+    },
+    {
+      "id": "br-w-260",
+      "text": "Epidemia de varíola"
+    },
+    {
+      "id": "br-w-261",
+      "text": "Pedofilos"
+    },
+    {
+      "id": "br-w-262",
+      "text": "Um tapa merecido"
+    },
+    {
+      "id": "br-w-263",
+      "text": "Uma tartaruga mordendo a ponta do seu penis"
+    },
+    {
+      "id": "br-w-264",
+      "text": "Uma vaca louca"
+    },
+    {
+      "id": "br-w-265",
+      "text": "Um pum engraçado"
+    },
+    {
+      "id": "br-w-266",
+      "text": "Minha colecao de objetos sexuais high-tech"
+    },
+    {
+      "id": "br-w-267",
+      "text": "Um homem de meia idade de patins"
+    },
+    {
+      "id": "br-w-268",
+      "text": "O sangue de Cristo"
+    },
+    {
+      "id": "br-w-269",
+      "text": "Preliminares meia-boca"
+    },
+    {
+      "id": "br-w-270",
+      "text": "Amostras grátis"
+    },
+    {
+      "id": "br-w-271",
+      "text": "Babacas em seus Iphones"
+    },
+    {
+      "id": "br-w-272",
+      "text": "Stalin"
+    },
+    {
+      "id": "br-w-273",
+      "text": "12 GB de gifs da Gretchen em HD"
+    },
+    {
+      "id": "br-w-274",
+      "text": "Coxinhas"
+    },
+    {
+      "id": "br-w-275",
+      "text": "O teto de vidro"
+    },
+    {
+      "id": "br-w-276",
+      "text": "Uma boca suja"
+    },
+    {
+      "id": "br-w-277",
+      "text": "Diversão em uma piscina de lágrimas de crianças"
+    },
+    {
+      "id": "br-w-278",
+      "text": "Fritação"
+    },
+    {
+      "id": "br-w-279",
+      "text": "Os deformados"
+    },
+    {
+      "id": "br-w-280",
+      "text": "Os braços de Marcela Temer"
+    },
+    {
+      "id": "br-w-281",
+      "text": "Explosões"
+    },
+    {
+      "id": "br-w-282",
+      "text": "Dandara dos Palmares"
+    },
+    {
+      "id": "br-w-283",
+      "text": "Michel Temer"
+    },
+    {
+      "id": "br-w-284",
+      "text": "Bolsonaro"
+    },
+    {
+      "id": "br-w-285",
+      "text": "Atitude"
+    },
+    {
+      "id": "br-w-286",
+      "text": "Essa resposta é pós-moderna"
+    },
+    {
+      "id": "br-w-287",
+      "text": "Capitalismo"
+    },
+    {
+      "id": "br-w-288",
+      "text": "Morte por falta de ar perto do nariz do Luciano Huck"
+    },
+    {
+      "id": "br-w-289",
+      "text": "Exercícios de construção de times"
+    },
+    {
+      "id": "br-w-290",
+      "text": "Repressão"
+    },
+    {
+      "id": "br-w-291",
+      "text": "Comunismo"
+    },
+    {
+      "id": "br-w-292",
+      "text": "Uma bolsa de feijões mágicos"
+    },
+    {
+      "id": "br-w-293",
+      "text": "Uma espanhola assimétrica"
+    },
+    {
+      "id": "br-w-294",
+      "text": "Pais mortos"
+    },
+    {
+      "id": "br-w-295",
+      "text": "Ridicularização em público"
+    },
+    {
+      "id": "br-w-296",
+      "text": "Exibição de acasalamento"
+    },
+    {
+      "id": "br-w-297",
+      "text": "Um mímico tendo um AVC"
+    },
+    {
+      "id": "br-w-298",
+      "text": "Stephen Hawking falando safadezas"
+    },
+    {
+      "id": "br-w-299",
+      "text": "Criancas africanas"
+    },
+    {
+      "id": "br-w-300",
+      "text": "Herpes bucal"
+    },
+    {
+      "id": "br-w-301",
+      "text": "Uma vovó pelada"
+    },
+    {
+      "id": "br-w-302",
+      "text": "Destruição da evidência"
+    },
+    {
+      "id": "br-w-303",
+      "text": "Putas"
+    },
+    {
+      "id": "br-w-304",
+      "text": "Italianos"
+    },
+    {
+      "id": "br-w-305",
+      "text": "Um milhão de reais em barras de ouro, que valem mais do que dinheiro"
+    },
+    {
+      "id": "br-w-306",
+      "text": "Um moinho de vento cheio de cadáveres"
+    },
+    {
+      "id": "br-w-307",
+      "text": "Sua alteza, rainha Elizabeth II"
+    },
+    {
+      "id": "br-w-308",
+      "text": "Exatamente o que você esperava"
+    },
+    {
+      "id": "br-w-309",
+      "text": "Uma corrente interminável de diarréia"
+    },
+    {
+      "id": "br-w-310",
+      "text": "Problemas de classe média"
+    },
+    {
+      "id": "br-w-311",
+      "text": "Torrada"
+    },
+    {
+      "id": "br-w-312",
+      "text": "Uma camisinha defeituosa"
+    },
+    {
+      "id": "br-w-313",
+      "text": "Doação de pedra do rim"
+    },
+    {
+      "id": "br-w-314",
+      "text": "Lepra"
+    },
+    {
+      "id": "br-w-315",
+      "text": "Um tumor cerebral"
+    },
+    {
+      "id": "br-w-316",
+      "text": "Abelhas?"
+    },
+    {
+      "id": "br-w-317",
+      "text": "Cachorrinhos!"
+    },
+    {
+      "id": "br-w-318",
+      "text": "Brigas de galo"
+    },
+    {
+      "id": "br-w-319",
+      "text": "Sangue, fadiga, lágrimas e suor"
+    },
+    {
+      "id": "br-w-320",
+      "text": "Esperanca"
+    },
+    {
+      "id": "br-w-321",
+      "text": "Cu no lugar de olhos"
+    },
+    {
+      "id": "br-w-322",
+      "text": "Incesto"
+    },
+    {
+      "id": "br-w-323",
+      "text": "Roubo de túmulo"
+    },
+    {
+      "id": "br-w-324",
+      "text": "Asiaticos que não são bons com matematica"
+    },
+    {
+      "id": "br-w-325",
+      "text": "Alcoolismo"
+    },
+    {
+      "id": "br-w-326",
+      "text": "Disfunção erétil"
+    },
+    {
+      "id": "br-w-327",
+      "text": "Felipe Dylon"
+    },
+    {
+      "id": "br-w-328",
+      "text": "Os Judeus"
+    },
+    {
+      "id": "br-w-329",
+      "text": "Bestialidade"
+    },
+    {
+      "id": "br-w-330",
+      "text": "Crushes"
+    },
+    {
+      "id": "br-w-331",
+      "text": "Testemulhas de Jeová"
+    },
+    {
+      "id": "br-w-332",
+      "text": "Crianças com câncer de bunda"
+    },
+    {
+      "id": "br-w-333",
+      "text": "Três pintos ao mesmo tempo"
+    },
+    {
+      "id": "br-w-334",
+      "text": "Auschwitz"
+    },
+    {
+      "id": "br-w-335",
+      "text": "Sopa quente demais"
+    },
+    {
+      "id": "br-w-336",
+      "text": "Yodeleio inapropriado"
+    },
+    {
+      "id": "br-w-337",
+      "text": "Bomba de hormônios"
+    },
+    {
+      "id": "br-w-338",
+      "text": "Uma AK-47"
+    },
+    {
+      "id": "br-w-339",
+      "text": "Uma cara feia"
+    },
+    {
+      "id": "br-w-340",
+      "text": "Uma vagina com joias"
+    },
+    {
+      "id": "br-w-341",
+      "text": "A ira de Vladimir Putin"
+    },
+    {
+      "id": "br-w-342",
+      "text": "O próprio demônio"
+    },
+    {
+      "id": "br-w-343",
+      "text": "Meu status de relacionamento"
+    },
+    {
+      "id": "br-w-344",
+      "text": "Uma maldita paz e quietude"
+    },
+    {
+      "id": "br-w-345",
+      "text": "Fabulosidade"
+    },
+    {
+      "id": "br-w-346",
+      "text": "Lactacao"
+    },
+    {
+      "id": "br-w-347",
+      "text": "Sexo oral não-reciproco"
+    },
+    {
+      "id": "br-w-348",
+      "text": "Minha ex"
+    },
+    {
+      "id": "br-w-349",
+      "text": "Meus genitais"
+    },
+    {
+      "id": "br-w-350",
+      "text": "Uma vagina cibernética que faz torrada e tem wifi"
+    },
+    {
+      "id": "br-w-351",
+      "text": "Orgasmo feminino"
+    },
+    {
+      "id": "br-w-352",
+      "text": "Um irlandês sóbrio que não se importa com batatas"
+    },
+    {
+      "id": "br-w-353",
+      "text": "Reabilitação por ordem judicial"
+    },
+    {
+      "id": "br-w-354",
+      "text": "O parto do anticristo"
+    },
+    {
+      "id": "br-w-355",
+      "text": "Os gays"
+    },
+    {
+      "id": "br-w-356",
+      "text": "Ecstasy"
+    },
+    {
+      "id": "br-w-357",
+      "text": "Estrogenio"
+    },
+    {
+      "id": "br-w-358",
+      "text": "Brutalidade policial"
+    },
+    {
+      "id": "br-w-359",
+      "text": "Travestis passaveis"
+    },
+    {
+      "id": "br-w-360",
+      "text": "Pessoas sem pele"
+    },
+    {
+      "id": "br-w-361",
+      "text": "Um homem quase gozando"
+    },
+    {
+      "id": "br-w-362",
+      "text": "Dedos em formato de penis"
+    },
+    {
+      "id": "br-w-363",
+      "text": "Racismo"
+    },
+    {
+      "id": "br-w-364",
+      "text": "Racismo reverso"
+    },
+    {
+      "id": "br-w-365",
+      "text": "Sexo surpresa!"
+    },
+    {
+      "id": "br-w-366",
+      "text": "Sutilezas classistas"
+    },
+    {
+      "id": "br-w-367",
+      "text": "Os tweets do Neymar Jr."
+    },
+    {
+      "id": "br-w-368",
+      "text": "Musicas atuais"
+    },
+    {
+      "id": "br-w-369",
+      "text": "Seu irmão estranho"
+    },
+    {
+      "id": "br-w-370",
+      "text": "Uma vida de tristezas"
+    },
+    {
+      "id": "br-w-371",
+      "text": "Calças extremamente apertadas"
+    },
+    {
+      "id": "br-w-372",
+      "text": "Fraldas sujas"
+    },
+    {
+      "id": "br-w-373",
+      "text": "Casamento, procriação, seguida de fotos, aposentadoria e morte"
+    },
+    {
+      "id": "br-w-374",
+      "text": "Pornô de tentaculos"
+    },
+    {
+      "id": "br-w-375",
+      "text": "O boi tatá"
+    },
+    {
+      "id": "br-w-376",
+      "text": "Muito gel de cabelo"
+    },
+    {
+      "id": "br-w-377",
+      "text": "Células-tronco embrionárias"
+    },
+    {
+      "id": "br-w-378",
+      "text": "Forças misteriosas fora do nosso controle"
+    },
+    {
+      "id": "br-w-379",
+      "text": "Ira menstrual"
+    },
+    {
+      "id": "br-w-380",
+      "text": "Os ritmos africanos"
+    },
+    {
+      "id": "br-w-381",
+      "text": "Acidentes horríveis de depilação a laser"
+    },
+    {
+      "id": "br-w-382",
+      "text": "Objetos brilhantes"
+    },
+    {
+      "id": "br-w-383",
+      "text": "Golden showers"
+    },
+    {
+      "id": "br-w-384",
+      "text": "Meus demônios interiores"
+    },
+    {
+      "id": "br-w-385",
+      "text": "Roubo de doces de crianças órfãs"
+    },
+    {
+      "id": "br-w-386",
+      "text": "Um homem branco numa van"
+    },
+    {
+      "id": "br-w-387",
+      "text": "Gravidez na adolescência"
+    },
+    {
+      "id": "br-w-388",
+      "text": "Um mongolóide robusto"
+    },
+    {
+      "id": "br-w-389",
+      "text": "Nazistas"
+    },
+    {
+      "id": "br-w-390",
+      "text": "Privilégio branco"
+    },
+    {
+      "id": "br-w-391",
+      "text": "Uma ereção que dura mais de quatro horas"
+    },
+    {
+      "id": "br-w-392",
+      "text": "Uma festa de aniversario desapontadora"
+    },
+    {
+      "id": "br-w-393",
+      "text": "Puberdade"
+    },
+    {
+      "id": "br-w-394",
+      "text": "Dois anões cagando num balde"
+    },
+    {
+      "id": "br-w-395",
+      "text": "Deveres de esposa"
+    },
+    {
+      "id": "br-w-396",
+      "text": "O fruto proibido"
+    },
+    {
+      "id": "br-w-397",
+      "text": "Raul Gil alisando a própria barriga até dormir"
+    },
+    {
+      "id": "br-w-398",
+      "text": "Tensão sexual"
+    },
+    {
+      "id": "br-w-399",
+      "text": "A separação do Calypso"
+    },
+    {
+      "id": "br-w-400",
+      "text": "Um antílope com gases"
+    },
+    {
+      "id": "br-w-401",
+      "text": "Aquelas vezes que voce fica com areia na sua vagina"
+    },
+    {
+      "id": "br-w-402",
+      "text": "Um louco que vive numa caixa e sequestra mulheres"
+    },
+    {
+      "id": "br-w-403",
+      "text": "Tartarugas de assalto com bafo ácido biologicamente modificadas"
+    },
+    {
+      "id": "br-w-404",
+      "text": "O fim dos dias"
+    },
+    {
+      "id": "br-w-405",
+      "text": "Estrelas pornô"
+    },
+    {
+      "id": "br-w-406",
+      "text": "Um feto"
+    },
+    {
+      "id": "br-w-407",
+      "text": "Obesidade"
+    },
+    {
+      "id": "br-w-408",
+      "text": "Quando voce peida e um pouquinho sai"
+    },
+    {
+      "id": "br-w-409",
+      "text": "Oompa-Loompas"
+    },
+    {
+      "id": "br-w-410",
+      "text": "BATMAN!!!"
+    },
+    {
+      "id": "br-w-411",
+      "text": "Gente negra"
+    },
+    {
+      "id": "br-w-412",
+      "text": "A luz de um bilhão de sóis"
+    },
+    {
+      "id": "br-w-413",
+      "text": "Gente gostosa"
+    },
+    {
+      "id": "br-w-414",
+      "text": "Vovó"
+    },
+    {
+      "id": "br-w-415",
+      "text": "Sacrifício de uma virgem"
+    },
+    {
+      "id": "br-w-416",
+      "text": "Trilha de Lágrimas"
+    },
+    {
+      "id": "br-w-417",
+      "text": "Fome"
+    },
+    {
+      "id": "br-w-418",
+      "text": "Pintura a dedo"
+    },
+    {
+      "id": "br-w-419",
+      "text": "O milagre do nascimento"
+    },
+    {
+      "id": "br-w-420",
+      "text": "Cabras comendo latas"
+    },
+    {
+      "id": "br-w-421",
+      "text": "Um macaco fumando"
+    },
+    {
+      "id": "br-w-422",
+      "text": "Cura pela fé"
+    },
+    {
+      "id": "br-w-423",
+      "text": "Sexo menstrual"
+    },
+    {
+      "id": "br-w-424",
+      "text": "Bebês mortos"
+    },
+    {
+      "id": "br-w-425",
+      "text": "Evangélicos ultraconservadores"
+    },
+    {
+      "id": "br-w-426",
+      "text": "Impotência"
+    },
+    {
+      "id": "br-w-427",
+      "text": "Concursos de beleza infantis"
+    },
+    {
+      "id": "br-w-428",
+      "text": "Centauros"
+    },
+    {
+      "id": "br-w-429",
+      "text": "Desodorante AXE"
+    },
+    {
+      "id": "br-w-430",
+      "text": "Wesley Safadão"
+    },
+    {
+      "id": "br-w-431",
+      "text": "O direito a voto feminino"
+    },
+    {
+      "id": "br-w-432",
+      "text": "Crianças com coleiras"
+    },
+    {
+      "id": "br-w-433",
+      "text": "Pornografia de Harry Potter"
+    },
+    {
+      "id": "br-w-434",
+      "text": "A dança da fada da ameixa doce"
+    },
+    {
+      "id": "br-w-435",
+      "text": "O dedo perdido do Lula"
+    },
+    {
+      "id": "br-w-436",
+      "text": "Arremesso de anões"
+    },
+    {
+      "id": "br-w-437",
+      "text": "Pessoas de exatas"
+    },
+    {
+      "id": "br-w-438",
+      "text": "Almoço"
+    },
+    {
+      "id": "br-w-439",
+      "text": "Mulheres em comerciais de iogurte"
+    },
+    {
+      "id": "br-w-440",
+      "text": "Fernandinho Beira-Mar"
+    },
+    {
+      "id": "br-w-441",
+      "text": "Coxas poderosas"
+    },
+    {
+      "id": "br-w-442",
+      "text": "O Dollynho, bem atrás de você"
+    },
+    {
+      "id": "br-w-443",
+      "text": "Ferimentos de facadas multiplas"
+    },
+    {
+      "id": "br-w-444",
+      "text": "Melhorias ciberneticas"
+    },
+    {
+      "id": "br-w-445",
+      "text": "Servidão"
+    },
+    {
+      "id": "br-w-446",
+      "text": "Outro maldito filme de vampiro"
+    },
+    {
+      "id": "br-w-447",
+      "text": "A Ana Maria Braga dançando Ragatanga de biquini fio-dental de estampa de oncinha"
+    },
+    {
+      "id": "br-w-448",
+      "text": "Uma grande comoção por motivo nenhum"
+    },
+    {
+      "id": "br-w-449",
+      "text": "Um pouquinho de mijo"
+    },
+    {
+      "id": "br-w-450",
+      "text": "A agitação"
+    },
+    {
+      "id": "br-w-451",
+      "text": "Fantasmas"
+    },
+    {
+      "id": "br-w-452",
+      "text": "Bananas de Pijamas"
+    },
+    {
+      "id": "br-w-453",
+      "text": "Escuta ativa"
+    },
+    {
+      "id": "br-w-454",
+      "text": "Vômito de ar"
+    },
+    {
+      "id": "br-w-455",
+      "text": "Pilotos kamikaze"
+    },
+    {
+      "id": "br-w-456",
+      "text": "A Força"
+    },
+    {
+      "id": "br-w-457",
+      "text": "Vibradores azuis"
+    },
+    {
+      "id": "br-w-458",
+      "text": "Criança Esperança"
+    },
+    {
+      "id": "br-w-459",
+      "text": "Pessoas de Humanas"
+    },
+    {
+      "id": "br-w-460",
+      "text": "Aplausos ao sol"
+    },
+    {
+      "id": "br-w-461",
+      "text": "Heterossexuais"
+    },
+    {
+      "id": "br-w-462",
+      "text": "Rebuceteio"
+    },
+    {
+      "id": "br-w-463",
+      "text": "Péssimas escolhas de vida"
+    },
+    {
+      "id": "br-w-464",
+      "text": "Pessoas pobres"
+    },
+    {
+      "id": "br-w-465",
+      "text": "Pessoas ricas"
+    },
+    {
+      "id": "br-w-466",
+      "text": "Minha vagina"
+    },
+    {
+      "id": "br-w-467",
+      "text": "Personagens femininas fortes"
+    },
+    {
+      "id": "br-w-468",
+      "text": "Sexo consensual"
+    },
+    {
+      "id": "br-w-469",
+      "text": "Um balde de cabeças de peixes"
+    },
+    {
+      "id": "br-w-470",
+      "text": "Um coração de uma criança"
+    },
+    {
+      "id": "br-w-471",
+      "text": "A vida de um pirata"
+    },
+    {
+      "id": "br-w-472",
+      "text": "Crucificação"
+    },
+    {
+      "id": "br-w-473",
+      "text": "Cinco litros de cachaça"
+    },
+    {
+      "id": "br-w-474",
+      "text": "O ursinho Pooh possuído pelo demônio"
+    },
+    {
+      "id": "br-w-475",
+      "text": "Um bangalô na praia"
+    },
+    {
+      "id": "br-w-476",
+      "text": "Uma capivara bebê usando pantufinhas e pijaminha azul"
+    },
+    {
+      "id": "br-w-477",
+      "text": "Empregos"
+    },
+    {
+      "id": "br-w-478",
+      "text": "400 anos de atrocidades coloniais"
+    },
+    {
+      "id": "br-w-479",
+      "text": "Pessoas indígenas"
+    },
+    {
+      "id": "br-w-480",
+      "text": "Uma bela xícara de café"
+    },
+    {
+      "id": "br-w-481",
+      "text": "Uma tribo de mulheres guerreiras"
+    },
+    {
+      "id": "br-w-482",
+      "text": "Rolezeira"
+    },
+    {
+      "id": "br-w-483",
+      "text": "Memes"
+    },
+    {
+      "id": "br-w-484",
+      "text": "Trenzinho Carreta Furacão"
+    },
+    {
+      "id": "br-w-485",
+      "text": "Silvio Santos jogando dez aviõezinhos de 100 reais"
+    },
+    {
+      "id": "br-w-486",
+      "text": "Uma manchete de notícia do Ego"
+    },
+    {
+      "id": "br-w-487",
+      "text": "As bailarinas do Faustão"
+    },
+    {
+      "id": "br-w-488",
+      "text": "A Maisa tirando a peruca do Silvio Santos"
+    },
+    {
+      "id": "br-w-489",
+      "text": "A Glória Maria doidona na Jamaica"
+    },
+    {
+      "id": "br-w-490",
+      "text": "Apropriação cultural"
+    },
+    {
+      "id": "br-w-491",
+      "text": "Um cachorro quente de rua com recheio de procedência duvidável"
+    }
+  ]
+}

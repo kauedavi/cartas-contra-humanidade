@@ -1,0 +1,164 @@
+# 🃏 Cartas Contra a Humanidade 3D
+
+Jogo de cartas multiplayer **3D no navegador**, de 3 a 10 amigos, baseado em _Cartas Contra a Humanidade_.
+Cada jogador é um peão cartoon personalizável, sentado ao redor de uma mesa num quarto bagunçado de gamer.
+
+- **Sem servidor de jogo:** o navegador de um dos jogadores (o **anfitrião**) controla a partida, e os outros se conectam direto a ele por **WebRTC (P2P)**.
+- **Hospedagem grátis:** a página é estática e fica no **GitHub Pages**.
+- **Uso principal:** vários PCs na mesma rede Wi-Fi. Também funciona pela internet na maioria das redes.
+
+> **Projeto sem fins comerciais.** As cartas vêm de [pentalpha/Cards-Against-Humanity-BR](https://github.com/pentalpha/Cards-Against-Humanity-BR),
+> sob a licença [CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/), a mesma de _Cards Against Humanity_.
+> Não venda nem monetize este jogo.
+
+📄 Requisitos completos e plano de etapas: [docs/requisitos.md](docs/requisitos.md)
+
+---
+
+## Começando
+
+**Pré-requisitos:** Node.js 22+ (recomendado 24, ver `.nvmrc`) e Git.
+
+```bash
+npm install        # instala as dependências de todos os módulos
+npm run dev        # abre o jogo em http://localhost:5173
+```
+
+Para testar em outros PCs da mesma rede, abra o endereço "Network" que o `npm run dev` mostra no terminal
+(ex.: `http://192.168.0.10:5173`). Se não abrir, libere o Node.js no Firewall do Windows.
+
+### Comandos
+
+| Comando                | O que faz                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`          | Servidor de desenvolvimento com recarga automática.                            |
+| `npm run build`        | Gera o site final em `apps/web/dist/`.                                         |
+| `npm run preview`      | Serve o build localmente, para conferir antes de publicar.                     |
+| `npm test`             | Roda os testes de todos os módulos.                                            |
+| `npm run typecheck`    | Verifica os tipos TypeScript de todos os módulos.                              |
+| `npm run lint`         | Procura problemas de código e violações da arquitetura.                        |
+| `npm run format`       | Formata todo o código (Prettier).                                              |
+| `npm run check`        | **Tudo acima de uma vez.** Rode antes de cada commit; é o mesmo que a CI roda. |
+| `npm run cards:import` | Regera o baralho (`packages/cards/data/`) a partir dos CSVs originais.         |
+
+---
+
+## Estrutura do projeto
+
+O projeto é um **monorepo**: um repositório com vários módulos independentes (os _workspaces_ do npm).
+Cada módulo tem uma responsabilidade única e declara de quem depende.
+
+```
+cartas-contra-humanidade/
+├── apps/
+│   └── web/                  🎨 FRONT-END: tudo o que o jogador vê e toca
+│       ├── public/           arquivos servidos como estão (favicon, modelos 3D, sons)
+│       └── src/
+│           ├── app/          raiz da aplicação: troca de telas, providers globais
+│           ├── features/     uma pasta por funcionalidade (lobby, partida, chat, editor de skin...)
+│           ├── scene/        cena 3D compartilhada: sala, mesa, câmera, iluminação (etapa 4)
+│           └── shared/       peças reutilizáveis: componentes de UI, hooks, estilos, utilitários
+│
+├── packages/
+│   ├── engine/               ⚙️ BACK-END: regras do jogo (TypeScript puro)
+│   ├── protocol/             ⚙️ BACK-END: formato das mensagens de rede (contrato)
+│   ├── net/                  ⚙️ BACK-END: transporte P2P (WebRTC/PeerJS)
+│   ├── host/                 ⚙️ BACK-END: o "servidor" que roda no navegador do anfitrião
+│   ├── cards/                🗂️ DADOS: baralhos + script de importação dos CSVs
+│   └── customization/        👤 PERSONALIZAÇÃO: catálogo de chapéus, acessórios, expressões e formato da skin
+│
+├── docs/                     documentação (requisitos, decisões)
+├── .github/workflows/        CI (verificações) + deploy automático no GitHub Pages
+├── AGENTS.md                 regras de código para pessoas e IAs que mexem no projeto
+└── README.md
+```
+
+### "Back-end" sem servidor?
+
+Não existe servidor próprio na nuvem. O que seria o back-end (regras, validação, estado oficial da partida) roda
+**dentro do navegador do anfitrião**. Mesmo assim, ele fica **isolado em módulos próprios**, sem nenhum
+código de interface, exatamente como um back-end tradicional:
+
+```
+                ┌──────────── navegador do ANFITRIÃO ────────────┐
+ jogador  ──►   │ net ──► protocol (valida) ──► host ──► engine  │
+ (P2P)    ◄──   │ net ◄── visão filtrada ◄──── host ◄──          │
+                │                                ▲               │
+                │                     apps/web (a tela dele)     │
+                └────────────────────────────────────────────────┘
+```
+
+### Mapa de dependências
+
+Os módulos são organizados em camadas. Uma camada só pode importar camadas **abaixo** dela, **nunca acima**.
+O ESLint bloqueia importações proibidas.
+
+```
+ camada 3   apps/web                                  (interface: React + 3D)
+              │
+ camada 2   host                                      (orquestra a partida)
+              │
+ camada 1   protocol · net · cards · customization    (contratos, rede, dados)
+              │
+ camada 0   engine                                    (núcleo: regras, não depende de ninguém)
+```
+
+| Módulo               | Responsabilidade                                                                                | Pode usar                    |
+| -------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------- |
+| `@cah/engine`        | Regras: rodadas, Czar, pontos, embaralhar, montar frases. Funções puras e testáveis.            | nada                         |
+| `@cah/protocol`      | Tipos e validação (zod) de cada mensagem da rede. Versionado.                                   | engine                       |
+| `@cah/net`           | Conexão P2P: criar e entrar em sala, enviar e receber. Exposto por uma interface `Transport`.   | nada                         |
+| `@cah/host`          | Liga rede + protocolo + motor. Guarda o estado oficial e envia a cada um só o que ele pode ver. | engine, protocol, net, cards |
+| `@cah/cards`         | Baralhos em JSON e o script que os gera.                                                        | engine (tipos)               |
+| `@cah/customization` | Catálogo de itens e o formato (schema) da skin.                                                 | nada                         |
+| `@cah/web`           | Interface React + cena 3D.                                                                      | todos acima                  |
+
+---
+
+## Por que cada escolha
+
+| Escolha                                 | Motivo                                                                                                                                                         | O que esperamos ganhar                                                                                                  |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Monorepo com npm workspaces**         | Separa back-end, front-end, dados e personalização em módulos de verdade, cada um com seu `package.json`. Usa o npm que você já tem, sem ferramenta extra.     | Fronteiras claras: dá para mexer na personalização sem medo de quebrar as regras. Cada módulo pode ser testado sozinho. |
+| **TypeScript em modo estrito**          | Tipos pegam erros antes de rodar: carta sem `id`, mensagem com campo errado, `undefined` esquecido.                                                            | Menos bugs em produção e refatorações seguras. O editor autocompleta tudo.                                              |
+| **Motor de regras puro** (`engine`)     | As regras são a parte mais delicada. Sem rede, sem tela e sem aleatoriedade escondida (o embaralhamento aceita semente), elas podem ser testadas com precisão. | Testes rápidos e confiáveis. Dá para reproduzir um bug com a mesma semente.                                             |
+| **Anfitrião autoritativo**              | Só o anfitrião conhece o baralho e as mãos e valida cada jogada.                                                                                               | Ninguém vê a mão dos outros pelo console do navegador, e o estado nunca fica divergente entre jogadores.                |
+| **Interface `Transport`** (`net`)       | O jogo depende de uma interface, não do PeerJS diretamente.                                                                                                    | Dá para trocar a biblioteca de rede, ou testar o anfitrião com uma rede falsa em memória.                               |
+| **zod** (validação)                     | Dados que chegam pela rede vêm de outros navegadores e podem estar errados ou maliciosos. O zod valida e já gera o tipo TypeScript.                            | Uma skin ou mensagem inválida é rejeitada em vez de quebrar o jogo de todo mundo.                                       |
+| **Vite**                                | Ferramenta de build moderna: abre o projeto em milissegundos e recarrega ao salvar.                                                                            | Ciclo de desenvolvimento rápido e build otimizado para o GitHub Pages.                                                  |
+| **React**                               | Lobby, editor de skin, mão de cartas, chat e menus são muita interface com estado. É o ecossistema mais usado e com mais material.                             | Interface organizada em componentes reutilizáveis.                                                                      |
+| **React Three Fiber + drei** (etapa 4)  | Three.js escrito como componentes React. A cena 3D e a interface compartilham o mesmo estado.                                                                  | Um boneco 3D vira um componente `<Avatar skin={...} />`, simples de compor e manter.                                    |
+| **CSS Modules + design tokens**         | CSS puro, que você já conhece, com escopo por componente (sem conflito de nomes). As cores e espaçamentos ficam centralizados em `tokens.css`.                 | Visual consistente, e o tema pode mudar em um só lugar.                                                                 |
+| **Feature folders** (`features/`)       | Cada funcionalidade (chat, lobby...) guarda seus componentes, hooks e estilos juntos.                                                                          | Para mexer no chat, abra só `features/chat/`.                                                                           |
+| **Vitest**                              | Testes rápidos, integrados ao Vite e com a mesma configuração do TypeScript.                                                                                   | Confiança para mudar o código.                                                                                          |
+| **ESLint + Prettier**                   | O ESLint aponta erros e **bloqueia importações que quebram a arquitetura**. O Prettier formata tudo igual.                                                     | Código uniforme e arquitetura protegida automaticamente.                                                                |
+| **GitHub Actions + Pages**              | A cada push na `main`, a CI verifica tudo e publica o site.                                                                                                    | Deploy sem esforço e sem publicar nada quebrado.                                                                        |
+| **Baralho gerado por script**           | Os CSVs originais ficam intocados em `sources/`. O script limpa (encoding, espaços, lacunas) e gera o JSON. Um teste garante a integridade.                    | Rastreabilidade, e adicionar baralhos novos fica fácil.                                                                 |
+| **Catálogo de personalização separado** | Os itens (id + nome) ficam em `customization`. O desenho 3D de cada item fica no front com o mesmo id.                                                         | Para criar um chapéu novo: uma linha no catálogo + um componente 3D.                                                    |
+
+---
+
+## Publicando no GitHub Pages (uma vez só)
+
+1. Crie um repositório **público** no GitHub (ex.: `cartas-contra-humanidade`), **sem** README.
+2. Na pasta do projeto:
+   ```bash
+   git add .
+   git commit -m "chore: fundação do projeto (etapa 0)"
+   git branch -M main
+   git remote add origin https://github.com/SEU-USUARIO/cartas-contra-humanidade.git
+   git push -u origin main
+   ```
+3. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+4. Acompanhe na aba **Actions**. Quando ficar verde, o jogo estará em
+   `https://SEU-USUARIO.github.io/cartas-contra-humanidade/`.
+
+O endereço base (`/nome-do-repositorio/`) é definido automaticamente pelo workflow. Não é preciso configurar nada.
+
+---
+
+## Créditos
+
+- _Cards Against Humanity_ — [cardsagainsthumanity.com](https://cardsagainsthumanity.com) (CC BY-NC-SA 2.0)
+- Tradução e adaptação BR — [pentalpha/Cards-Against-Humanity-BR](https://github.com/pentalpha/Cards-Against-Humanity-BR)
+- Os recursos gráficos e sonoros de terceiros serão listados aqui conforme forem adicionados.
