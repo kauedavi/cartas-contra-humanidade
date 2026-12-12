@@ -1,3 +1,4 @@
+import type { Skin } from '@cah/customization';
 import {
   applyAction,
   createGame,
@@ -27,12 +28,13 @@ import {
 import { DEFAULT_TIMING, createPhaseTimers, type HostTiming } from './phase-timers';
 import { createRateLimiter } from './rate-limit';
 import { createRegistry } from './registry';
+import { createSkinSync } from './skin-sync';
 
 export interface GameHostOptions {
   readonly transport: HostTransport;
   readonly decks: readonly Deck[];
   /** O próprio anfitrião também joga. */
-  readonly host: { readonly playerId: PlayerId; readonly name: string };
+  readonly host: { readonly playerId: PlayerId; readonly name: string; readonly skin?: Skin };
   readonly settings?: GameSettings;
   readonly timing?: Partial<HostTiming>;
   readonly random?: RandomSource;
@@ -40,6 +42,8 @@ export interface GameHostOptions {
 }
 
 const RATE_LIMIT = { capacity: 30, refillPerSecond: 15 };
+/** Skins são grandes (podem ter foto): poucas trocas seguidas, depois uma a cada 4 s. */
+const SKIN_RATE_LIMIT = { capacity: 4, refillPerSecond: 0.25 };
 
 /**
  * Cria o "servidor" da partida no navegador do anfitrião.
@@ -54,6 +58,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
 
   const registry = createRegistry();
   const limiter = createRateLimiter(RATE_LIMIT, now);
+  const skinLimiter = createRateLimiter(SKIN_RATE_LIMIT, now);
   const removalTimers = new Map<PlayerId, ReturnType<typeof setTimeout>>();
   const listeners = new Set<() => void>();
   const timers = createPhaseTimers(
@@ -65,10 +70,17 @@ export function createGameHost(options: GameHostOptions): HostSession {
     now,
   );
 
+  const skins = createSkinSync({
+    send: (peer, message) => send(peer, message),
+    attached: () => registry.attached(),
+    onChange: () => refreshSnapshot(),
+  });
+
   let closed = false;
   let lastError: GameError | null = null;
   let state = initialState();
   let snapshot = buildSnapshot();
+  if (options.host.skin) skins.update(hostId, options.host.skin);
 
   // ─── Estado ──────────────────────────────────────────────────────────────
 
@@ -101,6 +113,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
       roomCode: transport.roomCode,
       isHost: true,
       view: getPlayerView(state, hostId),
+      skins: skins.all(),
       clockOffsetMs: 0,
       lastError,
       rejection: null,
@@ -182,6 +195,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
     if (previous) reject(previous, 'replaced');
 
     send(peer, { type: 'welcome', playerId });
+    skins.sendAllTo(peer);
     const before = state;
     dispatch({ type: 'setConnected', playerId, connected: true });
     if (state === before) sendView(playerId, peer); // sem mudança, o dispatch não enviou a visão
@@ -189,6 +203,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
 
   function handleDisconnect(peer: PeerId): void {
     limiter.forget(peer);
+    skinLimiter.forget(peer);
     const playerId = registry.detach(peer);
     if (!playerId) return;
     dispatch({ type: 'setConnected', playerId, connected: false });
@@ -210,6 +225,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
     const peer = registry.forget(playerId); // antes do disconnect, para não virar "queda"
     if (peer) transport.disconnect(peer);
     dispatch({ type: 'removePlayer', playerId });
+    skins.forget(playerId);
   }
 
   // ─── Mensagens dos jogadores ────────────────────────────────────────────
@@ -230,6 +246,10 @@ export function createGameHost(options: GameHostOptions): HostSession {
     if (!playerId) return; // precisa se identificar antes
 
     if (message.type === 'leave') return removePlayer(playerId);
+    if (message.type === 'setSkin') {
+      if (skinLimiter.allow(peer)) skins.update(playerId, message.skin);
+      return;
+    }
 
     const result = dispatch(intentToAction(playerId, message.intent));
     if (!result.ok) send(peer, { type: 'intentRejected', error: result.error });
@@ -246,6 +266,9 @@ export function createGameHost(options: GameHostOptions): HostSession {
       return () => listeners.delete(listener);
     },
     send: (intent) => runLocal(intentToAction(hostId, intent)),
+    setSkin(skin) {
+      if (!closed) skins.update(hostId, skin);
+    },
     command(command: HostCommand) {
       if (command.type === 'kick') {
         const peer = registry.peerOf(command.playerId);

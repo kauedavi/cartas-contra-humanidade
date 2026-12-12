@@ -1,3 +1,4 @@
+import { skinForSharing, type Skin } from '@cah/customization';
 import type { PlayerId } from '@cah/engine';
 import type { ClientTransport, CloseReason, ConnectionStatus } from '@cah/net';
 import {
@@ -15,6 +16,8 @@ export interface RemoteSessionOptions {
   readonly transport: ClientTransport;
   readonly roomCode: string;
   readonly identity: PlayerIdentity;
+  /** Aparência do boneco, enviada ao anfitrião a cada entrada. */
+  readonly skin?: Skin;
   /** Chamado quando o anfitrião nos devolve outro id (jogador recuperado pelo nome). */
   readonly onIdentityChange?: (playerId: PlayerId) => void;
   readonly now?: () => number;
@@ -29,6 +32,7 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
   const now = options.now ?? Date.now;
   const listeners = new Set<() => void>();
   let identity = options.identity;
+  let skin = options.skin ? skinForSharing(options.skin) : null;
 
   let snapshot: SessionSnapshot = {
     status: 'connecting',
@@ -36,6 +40,7 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
     roomCode,
     isHost: false,
     view: null,
+    skins: {},
     clockOffsetMs: 0,
     lastError: null,
     rejection: null,
@@ -79,6 +84,8 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
           options.onIdentityChange?.(message.playerId);
         }
         update({ status: 'connected', playerId: message.playerId });
+        // A cada (re)entrada: o anfitrião pode ser outro ou ter esquecido a skin.
+        if (skin) sendMessage({ type: 'setSkin', skin });
         return;
       case 'rejected':
         update({ status: 'rejected', rejection: message.reason });
@@ -89,6 +96,9 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
         return;
       case 'intentRejected':
         update({ lastError: message.error });
+        return;
+      case 'skin':
+        update({ skins: { ...snapshot.skins, [message.playerId]: message.skin } });
         return;
     }
   }
@@ -116,6 +126,10 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
       if (snapshot.status !== 'connected') return;
       if (snapshot.lastError) update({ lastError: null });
       sendMessage({ type: 'intent', intent });
+    },
+    setSkin(next) {
+      skin = skinForSharing(next);
+      if (snapshot.status === 'connected') sendMessage({ type: 'setSkin', skin });
     },
     leave() {
       if (isFinished()) return;

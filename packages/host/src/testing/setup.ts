@@ -1,4 +1,5 @@
 import { createRemoteSession } from '@cah/client';
+import type { Skin } from '@cah/customization';
 import type { Deck, GameSettings, PlayerView } from '@cah/engine';
 import { createMemoryNetwork, type MemoryClientTransport } from '@cah/net';
 import type { GameSession, PlayerIdentity } from '@cah/protocol';
@@ -31,27 +32,30 @@ export interface TestPlayer {
 }
 
 /** Monta uma sala em memória com o anfitrião "Anfitrião". */
-export function setupRoom(
-  overrides: Partial<Omit<GameHostOptions, 'transport' | 'decks' | 'host'>> & {
-    settings?: GameSettings;
-  } = {},
-) {
+export function setupRoom({
+  hostSkin,
+  ...overrides
+}: Partial<Omit<GameHostOptions, 'transport' | 'decks' | 'host'>> & {
+  settings?: GameSettings;
+  hostSkin?: Skin;
+} = {}) {
   const network = createMemoryNetwork();
   const transport = network.createHost(ROOM);
   const host = createGameHost({
     transport,
     decks: [TEST_DECK],
-    host: { playerId: 'host', name: 'Anfitrião' },
+    host: { playerId: 'host', name: 'Anfitrião', skin: hostSkin },
     ...overrides,
   });
 
-  function join(identity: PlayerIdentity): TestPlayer {
+  function join(identity: PlayerIdentity, skin?: Skin): TestPlayer {
     const clientTransport = network.connect(ROOM);
     const onIdentityChange: string[] = [];
     const session = createRemoteSession({
       transport: clientTransport,
       roomCode: ROOM,
       identity,
+      skin,
       onIdentityChange: (id) => onIdentityChange.push(id),
     });
     return { transport: clientTransport, session, onIdentityChange };

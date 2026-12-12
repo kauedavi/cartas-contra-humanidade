@@ -1,3 +1,4 @@
+import { skinSchema } from '@cah/customization';
 import { MAX_PICK } from '@cah/engine';
 import { z } from 'zod';
 import { gameErrorSchema, idSchema, playerNameSchema, playerViewSchema } from './schemas/game';
@@ -6,7 +7,7 @@ import { gameErrorSchema, idSchema, playerNameSchema, playerViewSchema } from '.
  * Versão do protocolo. Aumente sempre que uma mensagem mudar de forma incompatível:
  * jogadores com versões diferentes do site recebem o aviso "version-mismatch".
  */
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 // ─── Jogador → Anfitrião ────────────────────────────────────────────────────
 
@@ -30,6 +31,8 @@ export type PlayerIdentity = z.infer<typeof identitySchema>;
 export const clientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hello'), identity: identitySchema }),
   z.object({ type: z.literal('intent'), intent: playerIntentSchema }),
+  /** Aparência do boneco (enviada ao entrar e sempre que o jogador salva o editor). */
+  z.object({ type: z.literal('setSkin'), skin: skinSchema }),
   /** Saída voluntária (diferente de cair: o lugar é liberado). */
   z.object({ type: z.literal('leave') }),
 ]);
@@ -57,6 +60,11 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
   /** Estado da partida visto por este jogador + relógio do anfitrião (para os prazos). */
   z.object({ type: z.literal('state'), view: playerViewSchema, hostNow: z.number().finite() }),
   z.object({ type: z.literal('intentRejected'), error: gameErrorSchema }),
+  /**
+   * Aparência de um jogador. Vai separada do `state` porque pode ter uma foto:
+   * cada skin é enviada uma vez (ao entrar e quando muda), não a cada jogada.
+   */
+  z.object({ type: z.literal('skin'), playerId: idSchema, skin: skinSchema }),
 ]);
 export type HostMessage = z.infer<typeof hostMessageSchema>;
 

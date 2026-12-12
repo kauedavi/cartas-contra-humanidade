@@ -1,3 +1,4 @@
+import { DEFAULT_SKIN } from '@cah/customization';
 import { createMemoryNetwork, type PeerId } from '@cah/net';
 import { PROTOCOL_VERSION, encodeMessage, type HostMessage } from '@cah/protocol';
 import { describe, expect, it } from 'vitest';
@@ -6,7 +7,7 @@ import { createRemoteSession } from './remote-session';
 const identity = { playerId: 'p1', token: 'token-secreto-0123456789', name: 'Ana' };
 
 /** Anfitrião falso, controlado à mão, para testar só o lado do jogador. */
-function setup(now = () => 1_000) {
+function setup(now = () => 1_000, skin = DEFAULT_SKIN) {
   const network = createMemoryNetwork();
   const host = network.createHost('SALA1');
   const received: unknown[] = [];
@@ -20,6 +21,7 @@ function setup(now = () => 1_000) {
     transport,
     roomCode: 'SALA1',
     identity,
+    skin,
     now,
     onIdentityChange: (id) => changes.push(id),
   });
@@ -92,6 +94,23 @@ describe('sessão do jogador', () => {
 
     transport.simulateReconnect();
     expect(received.filter((m) => (m as { type: string }).type === 'hello')).toHaveLength(2);
+  });
+
+  it('envia a skin só depois de ser aceito, e de novo ao trocar', () => {
+    const { session, received, reply } = setup();
+    session.setSkin({ ...DEFAULT_SKIN, hat: 'cap' });
+    expect(received).toHaveLength(1); // só o hello
+
+    reply({ type: 'welcome', playerId: 'p1' });
+    expect(received.at(-1)).toMatchObject({ type: 'setSkin', skin: { hat: 'cap' } });
+    session.setSkin({ ...DEFAULT_SKIN, hat: 'crown' });
+    expect(received.at(-1)).toMatchObject({ type: 'setSkin', skin: { hat: 'crown' } });
+  });
+
+  it('guarda as skins recebidas do anfitrião', () => {
+    const { session, reply } = setup();
+    reply({ type: 'skin', playerId: 'p2', skin: { ...DEFAULT_SKIN, hat: 'halo' } });
+    expect(session.getSnapshot().skins.p2?.hat).toBe('halo');
   });
 
   it('sala fechada pelo anfitrião vira "connection-lost"', () => {

@@ -22,6 +22,12 @@
   letter-spacing: 0.25em;
 }
 
+.lineup {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
 .columns {
   display: flex;
   flex-wrap: wrap;

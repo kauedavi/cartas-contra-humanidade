@@ -20,25 +20,12 @@ import { nameOf } from '../matchView';
  * Cada jogador monta a própria mesa: as respostas ficam sempre viradas para quem está olhando.
  */
 
-/** Cores dos peões, na ordem dos lugares (a skin de cada um chega na etapa 5). */
-export const PAWN_COLORS = [
-  '#ff006e',
-  '#3a86ff',
-  '#ffbe0b',
-  '#2ec27e',
-  '#8338ec',
-  '#fb5607',
-  '#06d6a0',
-  '#e9c46a',
-  '#00b4d8',
-  '#f15bb5',
-] as const;
-
 export interface SeatModel {
   readonly player: PublicPlayer;
   /** Ângulo do lugar na mesa; o jogador local fica no ângulo 0. */
   readonly angle: number;
-  readonly color: string;
+  /** Posição do jogador na lista (define a cor do boneco enquanto a skin não chega). */
+  readonly index: number;
   readonly isMe: boolean;
 }
 
@@ -85,7 +72,7 @@ export function seatsOf(view: PlayerView): readonly SeatModel[] {
   return view.players.map((player, index) => ({
     player,
     angle: seatAngle(index, view.players.length, myIndex),
-    color: PAWN_COLORS[index % PAWN_COLORS.length] ?? PAWN_COLORS[0],
+    index,
     isMe: player.id === view.playerId,
   }));
 }

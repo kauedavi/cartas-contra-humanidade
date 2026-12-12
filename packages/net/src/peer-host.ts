@@ -1,7 +1,7 @@
 import { Peer, type DataConnection } from 'peerjs';
 import { createEmitter } from './emitter';
 import type { PeerNetworkOptions } from './peer-options';
-import { isPeerError, safeClose, safeSend } from './peer-utils';
+import { isPeerError, safeClose, safeSend, sendPayload } from './peer-utils';
 import { generateRoomCode, roomCodeToPeerId } from './room-code';
 import type { HostTransport, PeerId } from './transport';
 import {
@@ -9,8 +9,10 @@ import {
   HEARTBEAT_TIMEOUT_MS,
   PING,
   PONG,
-  frame,
+  createFrameEncoder,
+  createReassembler,
   isWireFrame,
+  payloadOf,
 } from './wire';
 
 const MAX_ROOM_CODE_ATTEMPTS = 5;
@@ -55,6 +57,8 @@ function openPeer(id: string, options: PeerNetworkOptions): Promise<Peer> {
 
 interface Connection {
   readonly conn: DataConnection;
+  readonly encode: ReturnType<typeof createFrameEncoder>;
+  readonly reassemble: ReturnType<typeof createReassembler>;
   lastSeen: number;
 }
 
@@ -75,15 +79,21 @@ function wrapHostPeer(peer: Peer, roomCode: string): HostTransport {
   peer.on('connection', (conn) => {
     const id = conn.connectionId;
     conn.on('open', () => {
-      connections.set(id, { conn, lastSeen: Date.now() });
+      connections.set(id, {
+        conn,
+        encode: createFrameEncoder(),
+        reassemble: createReassembler(),
+        lastSeen: Date.now(),
+      });
       connected.emit(id);
     });
     conn.on('data', (data) => {
       const entry = connections.get(id);
       if (!entry || !isWireFrame(data)) return;
       entry.lastSeen = Date.now();
-      if (data.k === 'ping') safeSend(conn, PONG);
-      else if (data.k === 'msg') received.emit(id, data.d);
+      if (data.k === 'ping') return safeSend(conn, PONG);
+      const payload = payloadOf(data, entry.reassemble);
+      if (payload.complete) received.emit(id, payload.data);
     });
     conn.on('close', () => drop(id));
     conn.on('error', () => drop(id));
@@ -112,7 +122,7 @@ function wrapHostPeer(peer: Peer, roomCode: string): HostTransport {
     roomCode,
     send(id, data) {
       const entry = connections.get(id);
-      if (entry) safeSend(entry.conn, frame(data));
+      if (entry) sendPayload(entry.conn, entry.encode, data);
     },
     disconnect: drop,
     onConnect: connected.on,

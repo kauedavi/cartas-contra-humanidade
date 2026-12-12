@@ -1,3 +1,4 @@
+import type { Skin } from '@cah/customization';
 import type { GameError, GameSettings, PlayerId, PlayerView } from '@cah/engine';
 import type { JoinRejection, PlayerIntent } from './messages';
 
@@ -27,6 +28,8 @@ export interface SessionSnapshot {
   readonly roomCode: string;
   readonly isHost: boolean;
   readonly view: PlayerView | null;
+  /** Aparência de cada jogador que já enviou a sua (quem não enviou usa uma padrão). */
+  readonly skins: Readonly<Record<PlayerId, Skin>>;
   /**
    * Diferença entre o relógio do anfitrião e o local (ms).
    * Prazo no relógio local = `deadline - clockOffsetMs`.
@@ -43,6 +46,8 @@ export interface GameSession {
   subscribe(listener: () => void): () => void;
   /** Envia uma jogada (jogar cartas, revelar, escolher). */
   send(intent: PlayerIntent): void;
+  /** Troca a aparência do próprio boneco (os outros jogadores recebem a nova). */
+  setSkin(skin: Skin): void;
   /** Sai da sala. No anfitrião, fecha a sala para todos. */
   leave(): void;
 }

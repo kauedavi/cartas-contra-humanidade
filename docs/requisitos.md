@@ -109,6 +109,10 @@ temática ("o quarto de um viciado em jogos"), em visão de **primeira pessoa**.
 - **Chapéus:** cartola, boné (normal e virado para trás), coroa, chapéu de bruxo, cowboy, pirata, viking, chef, festa (cone), cone de trânsito, capacete de obra, chapéu de papel alumínio, sombrero, gorro de Papai Noel, touca de banho, tiara de unicórnio, auréola, chifres de diabo, panela, caixa de pizza na cabeça.
 - **Acessórios de rosto:** bigode (vários estilos), barba, monóculo, binóculo, óculos escuros, óculos nerd, óculos de coração, óculos 3D, nariz de palhaço, cachimbo, charuto, chupeta, tapa-olho, máscara de ninja, máscara cirúrgica, band-aid, piercing, dente de ouro, batom.
 
+**Expressões automáticas (RP-04):** o Czar fica entediado enquanto espera e desconfiado ao julgar; quem já jogou fica
+convencido; o vencedor da rodada ri e os outros reagem (triste, bravo, chocado ou enojado); no fim, o campeão fica
+com estrelas nos olhos e os outros choram; quem cai "dorme". Fora disso, vale a expressão padrão da skin.
+
 ### 2.7 Emotes, animações e chat
 
 | ID    | Requisito                                                                                                                                                                                             |
@@ -191,7 +195,7 @@ temática ("o quarto de um viciado em jogos"), em visão de **primeira pessoa**.
 | 3D                | **Three.js** via **React Three Fiber** + **drei**             | Cena declarativa integrada ao React.                |
 | Estado local      | **Zustand**                                                   | Estado simples compartilhado entre UI e cena.       |
 | Rede              | **PeerJS** (WebRTC)                                           | P2P com sinalização gratuita.                       |
-| Recorte de imagem | **react-easy-crop**                                           | RP-02.                                              |
+| Recorte de imagem | **Canvas próprio** (sem biblioteca)                           | RP-02: mover, zoom e girar em ~150 linhas testadas. |
 | Áudio             | **Howler.js**                                                 | Sons e música.                                      |
 | Testes            | **Vitest**                                                    | Motor de regras.                                    |
 | Deploy            | **GitHub Actions → GitHub Pages**                             | Publica a cada push.                                |
@@ -221,7 +225,7 @@ Cada etapa termina com algo **jogável ou testável**.
 | 2   | ✅ **Rede**                   | Criar e entrar em sala por código, anfitrião autoritativo, reconexão, entrada no meio da partida.                  |
 | 3   | ✅ **Protótipo 2D** ⭐        | **Partida completa jogável em 2D** (cartas na tela, sem 3D). Primeiro teste real com os amigos na mesma rede.      |
 | 4   | ✅ **Mesa 3D**                | Mesa, lugares de 3 a 10, cartas 3D animadas, câmera em primeira pessoa e momentos cinematográficos. Peões simples. |
-| 5   | **Personagem**                | Peão + mãos flutuantes, editor de skin, upload com recorte, expressões, chapéus e acessórios.                      |
+| 5   | ✅ **Personagem**             | Peão + mãos flutuantes, editor de skin, upload com recorte, expressões, chapéus e acessórios.                      |
 | 6   | **Social**                    | Emotes (mão e rosto), roda de emotes, chat lateral, sons e música.                                                 |
 | 7   | **A sala**                    | Quarto do viciado em jogos, iluminação, pôsteres, qualidade gráfica.                                               |
 | 8   | **Regras da casa + migração** | Reiniciar o Universo, Deus Está Morto, "Assumir controle".                                                         |

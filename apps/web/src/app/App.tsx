@@ -1,8 +1,12 @@
+import { useState } from 'react';
+import type { Skin } from '@cah/customization';
 import type { GameSession } from '@cah/protocol';
 import { HomeScreen } from '@/features/home';
 import { LobbyScreen } from '@/features/lobby';
 import { MatchScreen } from '@/features/match';
+import { SkinEditor } from '@/features/skin-editor';
 import { SessionProvider, useLeaveWarning, useSessionControl, useSnapshot } from '@/shared/session';
+import { loadSavedSkin, saveSkin } from '@/shared/skin';
 import { CLOSE_TEXT, REJECTION_TEXT } from '@/shared/text/messages';
 import { StatusScreen } from './StatusScreen';
 import styles from './App.module.css';
@@ -26,6 +30,14 @@ function ActiveSession({ session }: { session: GameSession }) {
   const { end } = useSessionControl();
   const snapshot = useSnapshot(session);
   const { status, view, roomCode } = snapshot;
+  /** Skin em edição (o editor está aberto) ou `null`. */
+  const [editingSkin, setEditingSkin] = useState<Skin | null>(null);
+
+  function saveEditedSkin(skin: Skin) {
+    saveSkin(skin);
+    session.setSkin(skin);
+    setEditingSkin(null);
+  }
 
   // Fechar a aba do anfitrião encerra a sala de todos: pede confirmação.
   useLeaveWarning(snapshot.isHost && status === 'connected');
@@ -52,13 +64,27 @@ function ActiveSession({ session }: { session: GameSession }) {
   return (
     <>
       {view.phase.kind === 'lobby' ? (
-        <LobbyScreen session={session} view={view} roomCode={roomCode} />
+        <LobbyScreen
+          session={session}
+          view={view}
+          skins={snapshot.skins}
+          roomCode={roomCode}
+          onEditSkin={() => setEditingSkin(loadSavedSkin())}
+        />
       ) : (
         <MatchScreen
           session={session}
           view={view}
+          skins={snapshot.skins}
           clockOffsetMs={snapshot.clockOffsetMs}
           lastError={snapshot.lastError}
+        />
+      )}
+      {editingSkin && (
+        <SkinEditor
+          initialSkin={editingSkin}
+          onSave={saveEditedSkin}
+          onClose={() => setEditingSkin(null)}
         />
       )}
       {status === 'reconnecting' && (

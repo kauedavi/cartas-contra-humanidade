@@ -67,8 +67,8 @@ cartas-contra-humanidade/
 │       ├── public/           arquivos servidos como estão (favicon, modelos 3D, sons)
 │       └── src/
 │           ├── app/          raiz da aplicação: troca de telas, providers globais
-│           ├── features/     uma pasta por funcionalidade (lobby, partida, chat, editor de skin...)
-│           ├── scene/        cena 3D compartilhada: sala, mesa, câmera, iluminação (etapa 4)
+│           ├── features/     uma pasta por funcionalidade (lobby, partida, editor de skin, chat...)
+│           ├── scene/        cena 3D compartilhada: sala, mesa, câmera, iluminação e o boneco (avatar/)
 │           └── shared/       peças reutilizáveis: componentes de UI, hooks, estilos, utilitários
 │
 ├── packages/
@@ -119,12 +119,12 @@ O ESLint bloqueia importações proibidas.
 | Módulo               | Responsabilidade                                                                                | Pode usar             |
 | -------------------- | ----------------------------------------------------------------------------------------------- | --------------------- |
 | `@cah/engine`        | Regras: rodadas, Czar, pontos, embaralhar, montar frases. Funções puras e testáveis.            | nada                  |
-| `@cah/protocol`      | Tipos e validação (zod) de cada mensagem da rede. Versionado.                                   | engine                |
+| `@cah/protocol`      | Tipos e validação (zod) de cada mensagem da rede. Versionado.                                   | engine, customization |
 | `@cah/net`           | Conexão P2P: criar e entrar em sala, enviar e receber. Exposto por uma interface `Transport`.   | nada                  |
-| `@cah/host`          | Liga rede + protocolo + motor. Guarda o estado oficial e envia a cada um só o que ele pode ver. | engine, protocol, net |
+| `@cah/host`          | Liga rede + protocolo + motor. Guarda o estado oficial e envia a cada um só o que ele pode ver. | camadas 0 e 1         |
 | `@cah/cards`         | Baralhos em JSON e o script que os gera.                                                        | engine (tipos)        |
 | `@cah/customization` | Catálogo de itens e o formato (schema) da skin.                                                 | nada                  |
-| `@cah/client`        | Lado do jogador: conecta, se identifica a cada reconexão, envia jogadas, recebe a visão.        | engine, protocol, net |
+| `@cah/client`        | Lado do jogador: conecta, se identifica a cada reconexão, envia jogadas, recebe a visão.        | camadas 0 e 1         |
 | `@cah/web`           | Interface React + cena 3D.                                                                      | todos acima           |
 
 ---

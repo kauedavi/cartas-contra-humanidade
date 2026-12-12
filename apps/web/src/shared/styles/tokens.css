@@ -16,6 +16,8 @@
   --color-success: #2ec27e;
   --color-warning: #f4a261;
   --color-input-bg: #3a2d4d;
+  /* Fundo escurecido atrás de janelas (editor de skin) e fora do recorte da foto. */
+  --color-backdrop: rgb(12 8 20 / 0.72);
 
   --color-card-black: #111111;
   --color-card-black-text: #ffffff;

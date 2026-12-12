@@ -1,3 +1,4 @@
+import { DEFAULT_SKIN } from '@cah/customization';
 import {
   applyAction,
   createGame,
@@ -24,6 +25,7 @@ describe('mensagens do jogador', () => {
     { type: 'intent', intent: { type: 'playCards', cardIds: ['w1', 'w2'] } },
     { type: 'intent', intent: { type: 'revealNext' } },
     { type: 'intent', intent: { type: 'chooseWinner', answerIndex: 2 } },
+    { type: 'setSkin', skin: { ...DEFAULT_SKIN, hat: 'pirate' } },
     { type: 'leave' },
   ])('aceita $type', (message) => {
     expect(parseClientMessage(encodeMessage(message))).toEqual({ ok: true, message });
@@ -44,6 +46,10 @@ describe('mensagens do jogador', () => {
     [
       'resposta negativa',
       { v: PROTOCOL_VERSION, type: 'intent', intent: { type: 'chooseWinner', answerIndex: -1 } },
+    ],
+    [
+      'skin com chapéu desconhecido',
+      { v: PROTOCOL_VERSION, type: 'setSkin', skin: { ...DEFAULT_SKIN, hat: 'chapeu-hacker' } },
     ],
     ['não é objeto', 'olá'],
   ])('recusa mensagem inválida: %s', (_, data) => {
@@ -94,6 +100,7 @@ describe('mensagens do anfitrião', () => {
       { type: 'rejected' as const, reason: 'room-full' as const },
       { type: 'intentRejected' as const, error: 'not-czar' as const },
       { type: 'welcome' as const, playerId: 'p1' },
+      { type: 'skin' as const, playerId: 'p1', skin: DEFAULT_SKIN },
     ]) {
       expect(parseHostMessage(encodeMessage(message))).toEqual({ ok: true, message });
     }

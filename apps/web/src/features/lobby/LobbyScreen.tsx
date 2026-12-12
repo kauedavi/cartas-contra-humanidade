@@ -1,19 +1,24 @@
 import { useState } from 'react';
-import { MIN_PLAYERS, type PlayerView } from '@cah/engine';
+import type { Skin } from '@cah/customization';
+import { MIN_PLAYERS, type PlayerId, type PlayerView } from '@cah/engine';
 import { isHostSession, type GameSession } from '@cah/protocol';
 import { inviteLink, useSessionControl } from '@/shared/session';
 import { Button } from '@/shared/ui';
+import { LobbyLineup } from './LobbyLineup';
 import { SettingsPanel } from './SettingsPanel';
 import styles from './LobbyScreen.module.css';
 
 interface LobbyScreenProps {
   session: GameSession;
   view: PlayerView;
+  skins: Readonly<Record<PlayerId, Skin>>;
   roomCode: string;
+  /** Abre o editor de skin (RP-08). */
+  onEditSkin: () => void;
 }
 
-/** Sala de espera: código para convidar, lista de jogadores e botão de começar. */
-export function LobbyScreen({ session, view, roomCode }: LobbyScreenProps) {
+/** Sala de espera: código para convidar, os bonecos e a lista de jogadores, e o botão de começar. */
+export function LobbyScreen({ session, view, skins, roomCode, onEditSkin }: LobbyScreenProps) {
   const { end } = useSessionControl();
   const [copied, setCopied] = useState(false);
   const host = isHostSession(session) ? session : null;
@@ -42,6 +47,13 @@ export function LobbyScreen({ session, view, roomCode }: LobbyScreenProps) {
         <p className={styles.code}>{roomCode}</p>
         <Button variant="secondary" onClick={copyInvite}>
           {copied ? 'Link copiado!' : 'Copiar link de convite'}
+        </Button>
+      </section>
+
+      <section className={styles.lineup} aria-label="Bonecos">
+        <LobbyLineup players={view.players} skins={skins} />
+        <Button variant="secondary" onClick={onEditSkin}>
+          🎨 Personalizar meu boneco
         </Button>
       </section>
 

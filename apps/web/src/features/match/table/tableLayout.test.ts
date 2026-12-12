@@ -44,9 +44,9 @@ describe('seatsOf', () => {
     expect(me?.angle).toBe(0);
   });
 
-  it('cada lugar tem uma cor diferente', () => {
-    const colors = seatsOf(viewOf('ana', judging(0))).map((seat) => seat.color);
-    expect(new Set(colors).size).toBe(3);
+  it('guarda a posição de cada jogador na lista', () => {
+    const indexes = seatsOf(viewOf('bia', judging(0))).map((seat) => seat.index);
+    expect(indexes).toEqual([0, 1, 2]);
   });
 });
 

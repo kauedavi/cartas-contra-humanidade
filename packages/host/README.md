@@ -14,6 +14,13 @@ net (conexão) ──► protocol (valida) ──► game-host ──► engine 
 | `registry.ts`     | Liga cada jogador (id + token secreto) à conexão atual dele.                       |
 | `phase-timers.ts` | Prazos automáticos: estouro de tempo e próxima rodada depois de 7 s de resultado.  |
 | `rate-limit.ts`   | Anti-spam: rajada de até 30 mensagens, depois 15 por segundo por conexão.          |
+| `skin-sync.ts`    | Guarda a skin de cada jogador e a reenvia a todos só quando muda.                  |
+
+## Skins
+
+- Cada jogador envia a sua (`setSkin`) ao entrar; o anfitrião repassa (`skin`) a todos os conectados.
+- Quem chega (ou reconecta) recebe as skins de todos logo após o `welcome`.
+- Trocas seguidas são limitadas (4 de uma vez, depois uma a cada 4 s); a mesma skin não é reenviada.
 
 ## Regras de entrada e reconexão
 

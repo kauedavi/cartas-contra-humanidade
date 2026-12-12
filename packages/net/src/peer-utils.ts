@@ -11,6 +11,15 @@ export function safeSend(conn: DataConnection, data: WireFrame): void {
   }
 }
 
+/** Envia uma mensagem do jogo, em fatias se ela for grande demais para um quadro só. */
+export function sendPayload(
+  conn: DataConnection,
+  encode: (data: unknown) => WireFrame[],
+  data: unknown,
+): void {
+  for (const piece of encode(data)) safeSend(conn, piece);
+}
+
 /**
  * Fecha a conexão. Com o canal aberto, usa `flush` para entregar o que estiver pendente
  * (ex.: a mensagem de "rejeitado"); fechado, só encerra (o flush tentaria enviar e daria erro).

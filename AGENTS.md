@@ -28,25 +28,26 @@ camada 0   packages/engine                         (núcleo)
 ```
 
 - Uma camada só importa camadas **abaixo**. Nunca importe "para cima" nem crie ciclos.
+  Exceção na camada 1: `protocol` usa o schema da skin de `customization` (sem ciclo: `customization` não importa ninguém).
 - Importe pacotes **apenas pela porta da frente**: `import { x } from '@cah/engine'`. Nunca use `@cah/engine/src/...`.
 - Tudo o que um pacote expõe passa pelo seu `src/index.ts`. Se algo não está lá, é interno.
 - O ESLint aplica essas regras (`eslint.config.js`). Ao criar um pacote novo, adicione as fronteiras dele lá.
 
 ### Onde cada coisa mora
 
-| Preciso...                                          | Lugar                                                                          |
-| --------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Mudar uma regra do jogo                             | `packages/engine`                                                              |
-| Criar ou alterar uma mensagem de rede               | `packages/protocol` (aumente `PROTOCOL_VERSION` se quebrar compatibilidade)    |
-| Mexer em conexão, reconexão, WebRTC                 | `packages/net`                                                                 |
-| Ligar mensagens ao motor, filtrar o que cada um vê  | `packages/host`                                                                |
-| Lado do jogador (sessão remota, reconexão)          | `packages/client`                                                              |
-| Sessão no React (criar/entrar/sair, F5, identidade) | `apps/web/src/shared/session`                                                  |
-| Adicionar ou corrigir cartas                        | `packages/cards` (nunca edite `data/` à mão; rode o script)                    |
-| Adicionar chapéu, acessório, expressão ou cor       | `packages/customization` (dados) + `apps/web/src/features/avatar` (desenho 3D) |
-| Tela, componente, interação                         | `apps/web/src/features/<funcionalidade>`                                       |
-| Componente ou hook usado por várias features        | `apps/web/src/shared`                                                          |
-| Objeto 3D do cenário (sala, mesa, luz, câmera)      | `apps/web/src/scene`                                                           |
+| Preciso...                                          | Lugar                                                                       |
+| --------------------------------------------------- | --------------------------------------------------------------------------- |
+| Mudar uma regra do jogo                             | `packages/engine`                                                           |
+| Criar ou alterar uma mensagem de rede               | `packages/protocol` (aumente `PROTOCOL_VERSION` se quebrar compatibilidade) |
+| Mexer em conexão, reconexão, WebRTC                 | `packages/net`                                                              |
+| Ligar mensagens ao motor, filtrar o que cada um vê  | `packages/host`                                                             |
+| Lado do jogador (sessão remota, reconexão)          | `packages/client`                                                           |
+| Sessão no React (criar/entrar/sair, F5, identidade) | `apps/web/src/shared/session`                                               |
+| Adicionar ou corrigir cartas                        | `packages/cards` (nunca edite `data/` à mão; rode o script)                 |
+| Adicionar chapéu, acessório, expressão ou cor       | `packages/customization` (dados) + `apps/web/src/scene/avatar` (desenho 3D) |
+| Tela, componente, interação                         | `apps/web/src/features/<funcionalidade>`                                    |
+| Componente ou hook usado por várias features        | `apps/web/src/shared`                                                       |
+| Objeto 3D do cenário (sala, mesa, luz, câmera)      | `apps/web/src/scene`                                                        |
 
 ### Princípios de domínio
 

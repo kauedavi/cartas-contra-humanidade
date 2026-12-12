@@ -3,6 +3,7 @@ import { createRemoteSession } from '@cah/client';
 import { createGameHost } from '@cah/host';
 import { connectToPeerHost, createPeerHost, type PeerNetworkOptions } from '@cah/net';
 import type { GameSession, HostSession } from '@cah/protocol';
+import { loadSavedSkin } from '@/shared/skin';
 import { loadIdentity, rememberPlayerId, rememberRoom, resumableRoom } from './identity';
 
 /** Logs do PeerJS só em desenvolvimento (aparecem no console do navegador, F12). */
@@ -15,7 +16,7 @@ export async function hostRoom(name: string): Promise<HostSession> {
   return createGameHost({
     transport,
     decks: DECKS,
-    host: { playerId: identity.playerId, name: identity.name },
+    host: { playerId: identity.playerId, name: identity.name, skin: loadSavedSkin() },
   });
 }
 
@@ -26,6 +27,7 @@ export function joinRoom(roomCode: string, name: string): GameSession {
     transport: connectToPeerHost(roomCode, PEER_OPTIONS),
     roomCode,
     identity: loadIdentity(name),
+    skin: loadSavedSkin(),
     onIdentityChange: rememberPlayerId,
   });
 }

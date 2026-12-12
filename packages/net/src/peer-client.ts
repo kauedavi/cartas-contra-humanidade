@@ -1,10 +1,18 @@
 import { Peer, type DataConnection } from 'peerjs';
 import { createEmitter } from './emitter';
 import type { PeerNetworkOptions } from './peer-options';
-import { isPeerError, safeSend } from './peer-utils';
+import { isPeerError, safeSend, sendPayload } from './peer-utils';
 import { roomCodeToPeerId } from './room-code';
 import type { ClientTransport, CloseReason, ConnectionStatus } from './transport';
-import { HEARTBEAT_INTERVAL_MS, HEARTBEAT_TIMEOUT_MS, PONG, frame, isWireFrame } from './wire';
+import {
+  HEARTBEAT_INTERVAL_MS,
+  HEARTBEAT_TIMEOUT_MS,
+  PONG,
+  createFrameEncoder,
+  createReassembler,
+  isWireFrame,
+  payloadOf,
+} from './wire';
 
 const RETRY_DELAY_MS = 1_500;
 /** Uma tentativa sem resposta por esse tempo é abandonada e refeita. */
@@ -25,6 +33,7 @@ export function connectToPeerHost(
   const hostId = roomCodeToPeerId(roomCode);
   const messages = createEmitter<[unknown]>();
   const statusChanges = createEmitter<[ConnectionStatus]>();
+  const encode = createFrameEncoder();
 
   let status: ConnectionStatus = 'connecting';
   let closeReason: CloseReason | null = null;
@@ -94,6 +103,7 @@ export function connectToPeerHost(
     previous?.close();
 
     const created = owner.connect(hostId, { reliable: true, serialization: 'json' });
+    const reassemble = createReassembler(); // fatias não atravessam conexões
     conn = created;
     created.on('open', () => {
       if (conn !== created) return;
@@ -105,8 +115,9 @@ export function connectToPeerHost(
     created.on('data', (data) => {
       if (conn !== created || !isWireFrame(data)) return;
       lastSeen = Date.now();
-      if (data.k === 'ping') safeSend(created, PONG);
-      else if (data.k === 'msg') messages.emit(data.d);
+      if (data.k === 'ping') return safeSend(created, PONG);
+      const payload = payloadOf(data, reassemble);
+      if (payload.complete) messages.emit(payload.data);
     });
     created.on('close', () => conn === created && connectionLost());
     created.on('error', () => conn === created && connectionLost());
@@ -148,7 +159,7 @@ export function connectToPeerHost(
       return closeReason;
     },
     send(data) {
-      if (conn && status === 'connected') safeSend(conn, frame(data));
+      if (conn && status === 'connected') sendPayload(conn, encode, data);
     },
     onMessage: messages.on,
     onStatusChange: statusChanges.on,

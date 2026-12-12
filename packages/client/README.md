@@ -7,4 +7,5 @@ Implementa a mesma interface `GameSession` do anfitrião, então a interface tra
 
 - O status só vira `connected` depois do `welcome` do anfitrião.
 - `clockOffsetMs` = relógio do anfitrião − relógio local, usado para mostrar os prazos certos.
+- Envia a skin (`setSkin`) a cada `welcome` e guarda as skins recebidas em `snapshot.skins`.
 - Se o anfitrião devolver outro `playerId` (lugar recuperado pelo nome), avisa por `onIdentityChange`.

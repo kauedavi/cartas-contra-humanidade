@@ -79,6 +79,7 @@ export const FACE_ACCESSORIES = [
   { id: 'ninja-mask', label: 'Máscara ninja' },
   { id: 'surgical-mask', label: 'Máscara cirúrgica' },
   { id: 'band-aid', label: 'Band-aid' },
+  { id: 'piercing', label: 'Piercing no nariz' },
   { id: 'gold-tooth', label: 'Dente de ouro' },
   { id: 'lipstick', label: 'Batom' },
 ] as const satisfies readonly CatalogItem[];

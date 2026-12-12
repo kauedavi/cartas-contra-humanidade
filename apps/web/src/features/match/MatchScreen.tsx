@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
-import type { GameError, PlayerView, WhiteCard } from '@cah/engine';
+import type { Skin } from '@cah/customization';
+import type { GameError, PlayerId, PlayerView, WhiteCard } from '@cah/engine';
 import { isHostSession, type GameSession } from '@cah/protocol';
 import { useSessionControl } from '@/shared/session';
 import { GAME_ERROR_TEXT } from '@/shared/text/messages';
@@ -30,6 +31,7 @@ const MatchTable3D = lazy(() =>
 interface MatchScreenProps {
   session: GameSession;
   view: PlayerView;
+  skins: Readonly<Record<PlayerId, Skin>>;
   clockOffsetMs: number;
   lastError: GameError | null;
 }
@@ -38,7 +40,7 @@ interface MatchScreenProps {
  * Partida em andamento. No modo 3D, a mesa ocupa a tela e a interface 2D fica por cima
  * (RV-03); no modo 2D (PCs fracos ou sem WebGL), só a interface.
  */
-export function MatchScreen({ session, view, clockOffsetMs, lastError }: MatchScreenProps) {
+export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: MatchScreenProps) {
   const { end } = useSessionControl();
   const host = isHostSession(session) ? session : null;
   const { phase } = view;
@@ -98,6 +100,7 @@ export function MatchScreen({ session, view, clockOffsetMs, lastError }: MatchSc
         <Suspense fallback={<p className={styles.loading}>Montando a mesa 3D…</p>}>
           <MatchTable3D
             view={view}
+            skins={skins}
             chosenAnswer={answerChoice.chosen}
             cinematic={cinematic}
             onCardAction={handleCardAction}

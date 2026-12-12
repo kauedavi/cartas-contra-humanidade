@@ -1,4 +1,5 @@
-import type { PlayerView, PublicPlayer } from '@cah/engine';
+import type { Skin } from '@cah/customization';
+import type { PlayerId, PlayerView, PublicPlayer } from '@cah/engine';
 import { Canvas } from '@react-three/fiber';
 import {
   CameraRig,
@@ -10,8 +11,10 @@ import {
   facingCenter,
   pointOnCircle,
 } from '@/scene';
+import { playerSkin } from '@/shared/skin';
 import { czarIdOf } from '../matchView';
 import { shotFor, showsOwnPawn, type Cinematic } from './cinematics';
+import { pawnExpression } from './pawnExpression';
 import { seatsOf, tableCardsOf, tableRadiusOf, type CardAction } from './tableLayout';
 import styles from './MatchTable3D.module.css';
 
@@ -19,6 +22,7 @@ const CAMERA = { fov: 55, near: 0.05, far: 40, position: [0, 2.5, 4] as [number,
 
 interface MatchTable3DProps {
   view: PlayerView;
+  skins: Readonly<Record<PlayerId, Skin>>;
   /** Resposta marcada pelo Czar (destacada na mesa). */
   chosenAnswer: number | null;
   cinematic: Cinematic | null;
@@ -26,10 +30,16 @@ interface MatchTable3DProps {
 }
 
 /**
- * Mesa 3D da partida (etapa 4): peões nos lugares, cartas na mesa e a câmera em primeira pessoa
+ * Mesa 3D da partida: os bonecos de cada jogador nos lugares, cartas na mesa e a câmera em primeira pessoa
  * ou num momento de cinema. Só desenha: as regras continuam no anfitrião.
  */
-export function MatchTable3D({ view, chosenAnswer, cinematic, onCardAction }: MatchTable3DProps) {
+export function MatchTable3D({
+  view,
+  skins,
+  chosenAnswer,
+  cinematic,
+  onCardAction,
+}: MatchTable3DProps) {
   const seats = seatsOf(view);
   const radius = tableRadiusOf(view);
   const cards = tableCardsOf(view, chosenAnswer);
@@ -48,21 +58,25 @@ export function MatchTable3D({ view, chosenAnswer, cinematic, onCardAction }: Ma
       <Canvas camera={CAMERA} dpr={[1, 2]}>
         <Room />
         <Table radius={radius} />
-        {visibleSeats.map((seat) => (
-          <group
-            key={seat.player.id}
-            position={pointOnCircle(seat.angle, radius + SEAT_GAP, 0)}
-            rotation-y={facingCenter(seat.angle)}
-          >
-            <Pawn
-              color={seat.color}
-              label={pawnLabel(seat.player)}
-              isCzar={seat.player.id === czarId}
-              isCelebrating={seat.player.id === roundWinnerId}
-              isDimmed={!seat.player.connected}
-            />
-          </group>
-        ))}
+        {visibleSeats.map((seat) => {
+          const skin = playerSkin(skins, seat.player.id, seat.index);
+          return (
+            <group
+              key={seat.player.id}
+              position={pointOnCircle(seat.angle, radius + SEAT_GAP, 0)}
+              rotation-y={facingCenter(seat.angle)}
+            >
+              <Pawn
+                skin={skin}
+                expression={pawnExpression(view, seat.player.id, skin.face.defaultExpression)}
+                label={pawnLabel(seat.player)}
+                isCzar={seat.player.id === czarId}
+                isCelebrating={seat.player.id === roundWinnerId}
+                isDimmed={!seat.player.connected}
+              />
+            </group>
+          );
+        })}
         {cards.map(({ key, action, ...card }) => (
           <PlayingCard3D
             key={key}
