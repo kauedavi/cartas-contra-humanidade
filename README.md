@@ -163,4 +163,5 @@ O endereço base (`/nome-do-repositorio/`) é definido automaticamente pelo work
 - Tradução e adaptação BR — [pentalpha/Cards-Against-Humanity-BR](https://github.com/pentalpha/Cards-Against-Humanity-BR)
 - Os recursos gráficos e sonoros de terceiros serão listados aqui conforme forem adicionados.
 #   c a r t a s - c o n t r a - h u m a n i d a d e  
+ #   c a r t a s - c o n t r a - h u m a n i d a d e  
  
