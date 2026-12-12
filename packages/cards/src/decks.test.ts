@@ -31,8 +31,14 @@ describe.each(DECKS.map((deck) => [deck.id, deck] as const))('baralho %s', (_, d
     for (const card of deck.black) {
       const blanks = card.text.split(BLANK).length - 1;
       expect(blanks, card.id).toBeLessThanOrEqual(MAX_PICK);
-      // Com lacunas, pick = nº de lacunas. Sem lacunas (pergunta), pick vem do marcador "(2)".
+      // Com lacunas, pick = nº de lacunas. Sem lacunas (pergunta), pick vem do marcador "(2)"/"(3)".
       if (blanks > 0) expect(card.pick, card.id).toBe(blanks);
+    }
+  });
+
+  it('não deixa o marcador "(2)"/"(3)" no texto da carta', () => {
+    for (const card of deck.black) {
+      expect(card.text, card.id).not.toMatch(/\([23]\)\s*$/);
     }
   });
 });

@@ -375,8 +375,8 @@
     },
     {
       "id": "br-b-075",
-      "text": "Escreva um Haikai (3)",
-      "pick": 1
+      "text": "Escreva um Haikai",
+      "pick": 3
     },
     {
       "id": "br-b-076",
@@ -575,8 +575,8 @@
     },
     {
       "id": "br-b-115",
-      "text": "Casar, foder, matar. (3)",
-      "pick": 1
+      "text": "Casar, foder, matar.",
+      "pick": 3
     }
   ],
   "white": [

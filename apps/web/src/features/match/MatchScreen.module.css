@@ -1,3 +1,4 @@
+/* --- Modo 2D: interface ocupando a tela toda ---------------------------------- */
 .layout {
   min-height: 100dvh;
   display: grid;
@@ -8,7 +9,8 @@
     / 1fr minmax(12rem, 16rem);
 }
 
-.layout > header {
+.layout > header,
+.layout3d > header {
   grid-area: top;
 }
 
@@ -28,15 +30,77 @@
   min-width: 0;
 }
 
-.waiting {
+/* --- Modo 3D: a mesa ocupa a tela e os painéis ficam por cima ------------------ */
+.layout3d {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
   display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  padding-top: var(--space-8);
-  text-align: center;
-  font-size: 1.15rem;
+  grid-template:
+    'top top top' auto
+    'panel . board' minmax(0, 1fr)
+    'hand hand hand' auto
+    / minmax(0, 22rem) 1fr minmax(12rem, 15rem);
 }
 
-.hint {
+/* Tudo que não é a cena fica na frente dela (itens de grid aceitam z-index sem "position").
+   O meio da tela fica livre para clicar na mesa. */
+.layout3d > :not(:first-child) {
+  z-index: 1;
+}
+
+.layout3d > aside {
+  grid-area: board;
+  align-self: start;
+  margin: var(--space-4) var(--space-4) 0 0;
+}
+
+.panel {
+  grid-area: panel;
+  align-self: start;
+  max-height: 100%;
+  margin: var(--space-4) 0 0 var(--space-4);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  background: var(--color-overlay);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+}
+
+.panelToggle {
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  text-align: left;
+}
+
+.panelToggle:hover {
+  color: var(--color-text);
+}
+
+.panelBody {
+  padding: 0 var(--space-4) var(--space-4);
+  overflow-y: auto;
+  /* Em cima da mesa o painel é uma versão menor do palco 2D, para cobrir menos a cena. */
+  zoom: 0.85;
+}
+
+/* "Pular cena" no alto do meio da tela, onde não cobre painel nem mão. */
+.skip {
+  grid-row: 2;
+  grid-column: 2;
+  justify-self: center;
+  align-self: start;
+  margin-top: var(--space-4);
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   color: var(--color-text-muted);
 }

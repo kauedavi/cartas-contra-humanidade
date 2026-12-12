@@ -2,6 +2,7 @@ import type { PlayerView } from '@cah/engine';
 import { Button } from '@/shared/ui';
 import { czarIdOf, deadlineOf, nameOf, roundNumberOf } from '../matchView';
 import { useCountdown } from '../useCountdown';
+import type { ViewMode } from '../useViewMode';
 import styles from './TopBar.module.css';
 
 /** Abaixo disso o relógio fica em destaque (está acabando o tempo). */
@@ -12,10 +13,12 @@ interface TopBarProps {
   clockOffsetMs: number;
   isHost: boolean;
   onLeave: () => void;
+  /** Troca entre mesa 3D e interface 2D; ausente quando o navegador não tem 3D. */
+  viewToggle?: { mode: ViewMode; onToggle: () => void };
 }
 
 /** Barra do topo: rodada, Czar, tempo restante, meta de pontos e botão de sair. */
-export function TopBar({ view, clockOffsetMs, isHost, onLeave }: TopBarProps) {
+export function TopBar({ view, clockOffsetMs, isHost, onLeave, viewToggle }: TopBarProps) {
   const secondsLeft = useCountdown(deadlineOf(view.phase), clockOffsetMs);
   const round = roundNumberOf(view.phase);
   const czarId = czarIdOf(view.phase);
@@ -46,9 +49,16 @@ export function TopBar({ view, clockOffsetMs, isHost, onLeave }: TopBarProps) {
           ⏱ {secondsLeft}s
         </span>
       )}
-      <Button variant="secondary" className={styles.leave} onClick={confirmLeave}>
-        {isHost ? 'Fechar sala' : 'Sair'}
-      </Button>
+      <span className={styles.actions}>
+        {viewToggle && (
+          <Button variant="secondary" className={styles.action} onClick={viewToggle.onToggle}>
+            {viewToggle.mode === '3d' ? 'Ver em 2D' : 'Ver em 3D'}
+          </Button>
+        )}
+        <Button variant="secondary" className={styles.action} onClick={confirmLeave}>
+          {isHost ? 'Fechar sala' : 'Sair'}
+        </Button>
+      </span>
     </header>
   );
 }

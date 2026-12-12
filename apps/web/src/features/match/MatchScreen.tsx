@@ -1,18 +1,27 @@
-import { MIN_PLAYERS, type GameError, type PlayerView, type WhiteCard } from '@cah/engine';
+import { lazy, Suspense, useState } from 'react';
+import type { GameError, PlayerView, WhiteCard } from '@cah/engine';
 import { isHostSession, type GameSession } from '@cah/protocol';
 import { useSessionControl } from '@/shared/session';
 import { GAME_ERROR_TEXT } from '@/shared/text/messages';
-import { Button } from '@/shared/ui';
+import { usePrefersReducedMotion } from '@/shared/ui';
 import { ErrorToast } from './components/ErrorToast';
 import { Hand } from './components/Hand';
-import { JudgingStage } from './components/JudgingStage';
-import { PlayingStage } from './components/PlayingStage';
-import { ResultStage } from './components/ResultStage';
+import { RoundStage } from './components/RoundStage';
 import { Scoreboard } from './components/Scoreboard';
+import { SkipCinematic } from './components/SkipCinematic';
 import { TopBar } from './components/TopBar';
 import { czarIdOf, hasSubmitted, nameOf, roundNumberOf, roundRole } from './matchView';
+import type { CardAction } from './table/tableLayout';
+import { useCinematic } from './table/useCinematic';
+import { useAnswerChoice } from './useAnswerChoice';
 import { useCardSelection } from './useCardSelection';
+import { useViewMode } from './useViewMode';
 import styles from './MatchScreen.module.css';
+
+// O 3D (Three.js) é pesado: só é baixado quando a partida começa, não na tela inicial.
+const MatchTable3D = lazy(() =>
+  import('./table/MatchTable3D').then((module) => ({ default: module.MatchTable3D })),
+);
 
 interface MatchScreenProps {
   session: GameSession;
@@ -21,89 +30,109 @@ interface MatchScreenProps {
   lastError: GameError | null;
 }
 
-/** Partida em andamento (interface 2D): topo, palco da rodada, placar e mão de cartas. */
+/**
+ * Partida em andamento. No modo 3D, a mesa ocupa a tela e a interface 2D fica por cima
+ * (RV-03); no modo 2D (PCs fracos ou sem WebGL), só a interface.
+ */
 export function MatchScreen({ session, view, clockOffsetMs, lastError }: MatchScreenProps) {
   const { end } = useSessionControl();
   const host = isHostSession(session) ? session : null;
   const { phase } = view;
+  const viewMode = useViewMode();
+  const is3D = viewMode.mode === '3d';
+  const isReducedMotion = usePrefersReducedMotion();
+  const { cinematic, skip } = useCinematic(phase, is3D && !isReducedMotion);
+  const [isPanelOpen, setPanelOpen] = useState(true);
 
   const role = roundRole(view);
   const round = roundNumberOf(phase) ?? 0;
   const pick = phase.kind === 'playing' ? phase.blackCard.pick : 1;
   const selection = useCardSelection(round, pick);
+  const answerChoice = useAnswerChoice(round);
   const selectedCards = selection.selected.flatMap((id): WhiteCard[] => {
     const card = view.hand.find((c) => c.id === id);
     return card ? [card] : [];
   });
   const isChoosingCards = phase.kind === 'playing' && role === 'player' && !hasSubmitted(view);
   const czarId = czarIdOf(phase);
-  const czarName = czarId ? nameOf(view.players, czarId) : '';
 
   function playSelected() {
     session.send({ type: 'playCards', cardIds: [...selection.selected] });
     selection.clear();
   }
 
-  function renderStage() {
-    switch (phase.kind) {
-      case 'playing':
-        return (
-          <PlayingStage
-            phase={phase}
-            role={role}
-            czarName={czarName}
-            selectedCards={selectedCards}
-            onPlay={playSelected}
-          />
-        );
-      case 'judging':
-        return (
-          <JudgingStage
-            key={phase.roundNumber}
-            phase={phase}
-            role={role}
-            czarName={czarName}
-            onRevealNext={() => session.send({ type: 'revealNext' })}
-            onChooseWinner={(answerIndex) => session.send({ type: 'chooseWinner', answerIndex })}
-          />
-        );
-      case 'roundOver':
-      case 'gameOver':
-        return (
-          <ResultStage
-            phase={phase}
-            players={view.players}
-            onNewGame={host ? () => host.command({ type: 'resetToLobby' }) : undefined}
-          />
-        );
-      case 'waitingForPlayers':
-      case 'lobby':
-        return (
-          <div className={styles.waiting} role="status">
-            <p>Faltam jogadores conectados para continuar a partida (mínimo de {MIN_PLAYERS}).</p>
-            <p className={styles.hint}>Ela volta sozinha quando alguém entrar ou reconectar.</p>
-            {host && (
-              <Button variant="secondary" onClick={() => host.command({ type: 'resetToLobby' })}>
-                Voltar ao lobby
-              </Button>
-            )}
-          </div>
-        );
-    }
+  function handleCardAction(action: CardAction) {
+    if (action.kind === 'reveal') session.send({ type: 'revealNext' });
+    else answerChoice.choose(action.answerIndex);
   }
 
+  const stage = (
+    <RoundStage
+      view={view}
+      role={role}
+      czarName={czarId ? nameOf(view.players, czarId) : ''}
+      selectedCards={selectedCards}
+      chosenAnswer={answerChoice.chosen}
+      onPlay={playSelected}
+      onChooseAnswer={answerChoice.choose}
+      onRevealNext={() => session.send({ type: 'revealNext' })}
+      onConfirmWinner={(answerIndex) => session.send({ type: 'chooseWinner', answerIndex })}
+      onBackToLobby={host ? () => host.command({ type: 'resetToLobby' }) : undefined}
+    />
+  );
+
   return (
-    <div className={styles.layout}>
-      <TopBar view={view} clockOffsetMs={clockOffsetMs} isHost={host !== null} onLeave={end} />
-      <main className={styles.stage}>{renderStage()}</main>
+    <div className={is3D ? styles.layout3d : styles.layout}>
+      {is3D && (
+        <Suspense fallback={<p className={styles.loading}>Montando a mesa 3D…</p>}>
+          <MatchTable3D
+            view={view}
+            chosenAnswer={answerChoice.chosen}
+            cinematic={cinematic}
+            onCardAction={handleCardAction}
+          />
+        </Suspense>
+      )}
+      <TopBar
+        view={view}
+        clockOffsetMs={clockOffsetMs}
+        isHost={host !== null}
+        onLeave={end}
+        viewToggle={
+          viewMode.canToggle ? { mode: viewMode.mode, onToggle: viewMode.toggle } : undefined
+        }
+      />
+      {is3D ? (
+        <section className={styles.panel} aria-label="Rodada">
+          <button
+            type="button"
+            className={styles.panelToggle}
+            aria-expanded={isPanelOpen}
+            onClick={() => setPanelOpen(!isPanelOpen)}
+          >
+            {isPanelOpen ? 'Esconder painel ▴' : 'Mostrar painel ▾'}
+          </button>
+          {isPanelOpen && <div className={styles.panelBody}>{stage}</div>}
+        </section>
+      ) : (
+        <main className={styles.stage}>{stage}</main>
+      )}
       <Scoreboard view={view} host={host} />
-      <div className={styles.hand}>
-        <Hand
-          cards={view.hand}
-          selected={isChoosingCards ? selection.selected : []}
-          onToggle={isChoosingCards ? selection.toggle : undefined}
-        />
-      </div>
+      {/* O Czar não joga nesta rodada: esconder a mão deixa a tela focada na carta preta e nas respostas. */}
+      {role !== 'czar' && (
+        <div className={styles.hand}>
+          <Hand
+            cards={view.hand}
+            selected={isChoosingCards ? selection.selected : []}
+            onToggle={isChoosingCards ? selection.toggle : undefined}
+          />
+        </div>
+      )}
+      {cinematic && (
+        <div className={styles.skip}>
+          <SkipCinematic onSkip={skip} />
+        </div>
+      )}
       {lastError && <ErrorToast key={lastError} message={GAME_ERROR_TEXT[lastError]} />}
     </div>
   );

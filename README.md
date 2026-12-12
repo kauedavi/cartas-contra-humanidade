@@ -35,6 +35,8 @@ Para testar em outros PCs da mesma rede, abra o endereço "Network" que o `npm r
 - **Recarregar a página (F5)** como jogador volta sozinho para a sala, com a mesma mão e os mesmos pontos.
   O **anfitrião** não deve recarregar nem fechar a aba: isso fecha a sala (a troca de anfitrião chega na etapa 8).
 - **Partida rápida para testar:** no lobby, o anfitrião pode baixar a meta para 3 pontos e desligar o tempo.
+- **Mesa 3D:** o mouse olha ao redor; `Esc` pula as cenas de cinema. PC fraco ou sem 3D? O botão **Ver em 2D**
+  (no topo) troca para a interface 2D, e a escolha fica salva no navegador.
 - Problemas de conexão? Abra o console do navegador (F12): em desenvolvimento, o PeerJS mostra logs.
 
 ### Comandos
@@ -139,7 +141,7 @@ O ESLint bloqueia importações proibidas.
 | **zod** (validação)                     | Dados que chegam pela rede vêm de outros navegadores e podem estar errados ou maliciosos. O zod valida e já gera o tipo TypeScript.                            | Uma skin ou mensagem inválida é rejeitada em vez de quebrar o jogo de todo mundo.                                       |
 | **Vite**                                | Ferramenta de build moderna: abre o projeto em milissegundos e recarrega ao salvar.                                                                            | Ciclo de desenvolvimento rápido e build otimizado para o GitHub Pages.                                                  |
 | **React**                               | Lobby, editor de skin, mão de cartas, chat e menus são muita interface com estado. É o ecossistema mais usado e com mais material.                             | Interface organizada em componentes reutilizáveis.                                                                      |
-| **React Three Fiber + drei** (etapa 4)  | Three.js escrito como componentes React. A cena 3D e a interface compartilham o mesmo estado.                                                                  | Um boneco 3D vira um componente `<Avatar skin={...} />`, simples de compor e manter.                                    |
+| **React Three Fiber** (etapa 4)         | Three.js escrito como componentes React. A cena 3D e a interface compartilham o mesmo estado.                                                                  | Um boneco 3D vira um componente `<Avatar skin={...} />`, simples de compor e manter.                                    |
 | **CSS Modules + design tokens**         | CSS puro, que você já conhece, com escopo por componente (sem conflito de nomes). As cores e espaçamentos ficam centralizados em `tokens.css`.                 | Visual consistente, e o tema pode mudar em um só lugar.                                                                 |
 | **Feature folders** (`features/`)       | Cada funcionalidade (chat, lobby...) guarda seus componentes, hooks e estilos juntos.                                                                          | Para mexer no chat, abra só `features/chat/`.                                                                           |
 | **Vitest**                              | Testes rápidos, integrados ao Vite e com a mesma configuração do TypeScript.                                                                                   | Confiança para mudar o código.                                                                                          |

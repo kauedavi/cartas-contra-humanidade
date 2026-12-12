@@ -6,6 +6,8 @@
 :root {
   --color-bg: #1b1426;
   --color-surface: #2a2038;
+  /* Painéis por cima da mesa 3D: a mesma cor da superfície, um pouco transparente. */
+  --color-overlay: rgb(42 32 56 / 0.88);
   --color-text: #f5f0ff;
   --color-text-muted: #b3a6c9;
   --color-accent: #ff006e;

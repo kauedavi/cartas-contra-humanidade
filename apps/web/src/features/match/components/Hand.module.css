@@ -1,6 +1,7 @@
 .hand {
   padding: var(--space-4) var(--space-6) var(--space-6);
-  background: var(--color-surface);
+  background: var(--color-overlay);
+  backdrop-filter: blur(6px);
   overflow-x: auto;
 }
 

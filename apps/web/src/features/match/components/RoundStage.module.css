@@ -1,0 +1,12 @@
+.waiting {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-8);
+  text-align: center;
+  font-size: 1.15rem;
+}
+
+.hint {
+  color: var(--color-text-muted);
+}

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Button } from '@/shared/ui';
 import type { JudgingPhase, RoundRole } from '../matchView';
 import { AnswerCard } from './AnswerCard';
@@ -9,22 +8,23 @@ interface JudgingStageProps {
   phase: JudgingPhase;
   role: RoundRole;
   czarName: string;
+  /** Resposta marcada pelo Czar (compartilhada com a mesa 3D). */
+  chosen: number | null;
+  onChoose: (answerIndex: number) => void;
   onRevealNext: () => void;
   onChooseWinner: (answerIndex: number) => void;
 }
 
-/**
- * Julgamento: o Czar revela as respostas anônimas uma a uma e escolhe a vencedora (RJ-05, RJ-06).
- * Monte este componente com `key` da rodada, para a escolha não passar de uma rodada a outra.
- */
+/** Julgamento: o Czar revela as respostas anônimas uma a uma e escolhe a vencedora (RJ-05, RJ-06). */
 export function JudgingStage({
   phase,
   role,
   czarName,
+  chosen,
+  onChoose,
   onRevealNext,
   onChooseWinner,
 }: JudgingStageProps) {
-  const [chosen, setChosen] = useState<number | null>(null);
   const isCzar = role === 'czar';
   const allRevealed = phase.revealedCount === phase.answers.length;
   const canChoose = isCzar && allRevealed;
@@ -39,7 +39,7 @@ export function JudgingStage({
               blackCard={phase.blackCard}
               cards={answer?.cards ?? null}
               isHighlighted={chosen === index}
-              onSelect={canChoose ? () => setChosen(index) : undefined}
+              onSelect={canChoose ? () => onChoose(index) : undefined}
             />
           </li>
         ))}

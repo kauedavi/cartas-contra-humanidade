@@ -6,9 +6,11 @@
 src/
 ├── app/        raiz: troca de telas e providers globais
 ├── features/   uma pasta por funcionalidade, cada uma com index.ts público
-│               home (criar/entrar), lobby (jogadores + regras), match (partida 2D);
+│               home (criar/entrar), lobby (jogadores + regras),
+│               match (partida: mesa 3D com a interface 2D por cima, ou só 2D);
 │               depois: chat, emotes, avatar, skin-editor...
-├── scene/      cena 3D compartilhada: sala, mesa, câmera, luzes (etapa 4)
+├── scene/      peças 3D genéricas: sala, mesa, peões, cartas, câmera (index.ts)
+│               e cálculos sem Three.js (lite.ts, para a lógica e os testes)
 └── shared/     ui/ (componentes genéricos), styles/ (tokens + global), hooks/, utils/
 ```
 

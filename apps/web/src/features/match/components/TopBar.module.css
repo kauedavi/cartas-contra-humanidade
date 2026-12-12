@@ -4,7 +4,8 @@
   align-items: center;
   gap: var(--space-4) var(--space-6);
   padding: var(--space-3) var(--space-6);
-  background: var(--color-surface);
+  background: var(--color-overlay);
+  backdrop-filter: blur(6px);
 }
 
 .round {
@@ -31,8 +32,13 @@
   animation: pulse 1s ease-in-out infinite;
 }
 
-.leave {
+.actions {
   margin-left: auto;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.action {
   padding: var(--space-2) var(--space-4);
 }
 

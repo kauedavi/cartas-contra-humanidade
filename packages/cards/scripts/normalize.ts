@@ -10,7 +10,8 @@ const CHARACTER_FIXES: readonly (readonly [RegExp, string])[] = [
   [charPattern(0xfeff), ''], // BOM
 ];
 
-const PICK_TWO_MARKER = /\(2\)\s*$/;
+/** Marcador "(2)" ou "(3)" no fim da carta: quantas respostas ela pede. */
+const PICK_MARKER = /\(([23])\)\s*$/;
 
 export interface NormalizedBlack {
   readonly text: string;
@@ -30,17 +31,19 @@ export function normalizeText(raw: string): string {
 
 /** Normaliza uma carta preta e descobre quantas respostas ela pede. */
 export function normalizeBlack(raw: string): NormalizedBlack {
-  const markedAsPickTwo = PICK_TWO_MARKER.test(raw.trim());
-  const text = normalizeText(raw.trim().replace(PICK_TWO_MARKER, ''));
+  const markedPick = Number(PICK_MARKER.exec(raw.trim())?.[1] ?? 0);
+  const text = normalizeText(raw.trim().replace(PICK_MARKER, ''));
   const blanks = text.split(BLANK).length - 1;
 
   if (blanks > MAX_PICK) throw new Error(`Carta preta com mais de ${MAX_PICK} lacunas: "${raw}"`);
-  // O marcador "(2)" só faz sentido em perguntas (0 lacunas) ou em cartas com 2 lacunas.
-  if (markedAsPickTwo && blanks !== 0 && blanks !== 2) {
-    throw new Error(`Carta preta inconsistente (marcador "(2)" x ${blanks} lacunas): "${raw}"`);
+  // O marcador só faz sentido em perguntas (0 lacunas) ou se bater com o número de lacunas.
+  if (markedPick > 0 && blanks !== 0 && blanks !== markedPick) {
+    throw new Error(
+      `Carta preta inconsistente (marcador "(${markedPick})" x ${blanks} lacunas): "${raw}"`,
+    );
   }
 
   // Com lacunas, o número de respostas = número de lacunas. Sem lacunas, vale o marcador.
-  const pick = (blanks > 0 ? blanks : markedAsPickTwo ? 2 : 1) as Pick;
+  const pick = (blanks > 0 ? blanks : Math.max(markedPick, 1)) as Pick;
   return { text, pick };
 }
