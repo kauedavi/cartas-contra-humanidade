@@ -6,21 +6,21 @@
 src/
 ├── app/        raiz: troca de telas e providers globais
 ├── features/   uma pasta por funcionalidade, cada uma com index.ts público
-│               home (criar/entrar), lobby (bonecos, jogadores e regras),
+│               home (seu boneco + personalizar, nome, criar/entrar), lobby (bonecos, jogadores e regras),
 │               match (partida: mesa 3D com a interface 2D por cima, ou só 2D),
 │               skin-editor (personalizar o boneco, com recorte da foto);
 │               depois: chat, emotes...
 ├── scene/      peças 3D genéricas: sala, mesa, bonecos, cartas, montes, câmera (index.ts)
 │   │           e cálculos sem Three.js (lite.ts, para a lógica e os testes)
-│   └── avatar/ o boneco: corpo, braços (IK), rosto em camadas (canvas), chapéus e acessórios
+│   └── avatar/ o boneco: corpo, mãos flutuantes, rosto em camadas (canvas), chapéus e acessórios
 └── shared/     ui/ (componentes genéricos), styles/ (tokens + global), session/, skin/
 
 ## O boneco (`scene/avatar`)
 
 - **Corpo:** feijão torneado (`BeanBody`) que se funde na cabeça pela tangente, perninhas e pés.
   A cabeça (`Head`) gira inteira com o chapéu e o acessório para onde o boneco olha.
-- **Braços:** IK de dois ossos (`rig/armIk.ts`): o rig diz onde cada punho deve ficar e o cotovelo é calculado.
-  Mãos de 4 dedos (`HandModel`) e o leque de cartas (`HeldCards`), que vira um montinho na mesa.
+- **Mãos:** sem braços: duas mãos grandes de 4 dedos (`Hands`/`HandModel`) flutuam ao lado do corpo, com os
+  dedos apontando para longe dele. O leque de cartas (`HeldCards`) vira um montinho na mesa.
 - **Animação (`rig/`):** tudo em funções puras e testadas. `rigTargets` decide a pose-alvo (em pé, à mesa,
   segurando as cartas, comemorando) e mistura as ações à toa de `idleActions` (sorteadas pelo tempo e por uma
   semente, sem estado); `avatarRig` persegue a pose suavemente. Os componentes só leem o rig no `useFrame`.

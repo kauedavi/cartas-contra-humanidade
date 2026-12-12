@@ -1,6 +1,5 @@
 import {
   CapsuleGeometry,
-  CylinderGeometry,
   LatheGeometry,
   PlaneGeometry,
   SphereGeometry,
@@ -52,10 +51,6 @@ export const BODY_GEOMETRY = new LatheGeometry(bodyOutline(), 48);
 
 export const LEG_GEOMETRY = new CapsuleGeometry(0.055, 0.1, 6, 14);
 export const FOOT_GEOMETRY = new SphereGeometry(0.075, 18, 12);
-
-/** Ossos dos braços: cilindro de altura 1, esticado até o tamanho do osso. */
-export const BONE_GEOMETRY = new CylinderGeometry(0.03, 0.03, 1, 12);
-export const JOINT_GEOMETRY = new SphereGeometry(0.03, 12, 8);
 
 export const PALM_GEOMETRY = new SphereGeometry(0.055, 18, 12);
 export const FINGER_GEOMETRY = new CapsuleGeometry(0.017, 0.04, 4, 10);

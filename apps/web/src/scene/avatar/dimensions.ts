@@ -16,12 +16,13 @@ export const HEAD_SCALE = 1.5;
 export const HEAD_Y = 1.05;
 
 /**
- * Ombros: de onde os braços saem do corpo. `x` é a distância até o meio
- * (o lado +X é a esquerda do boneco, que olha para +Z).
+ * Âncora das mãos: um ponto dentro do corpo, de cada lado. As mãos flutuam (sem braços) e
+ * os dedos apontam para longe deste ponto. `x` é a distância até o meio (o lado +X é a
+ * esquerda do boneco, que olha para +Z).
  */
-export const SHOULDER = { x: 0.22, y: 0.72, z: 0 } as const;
-/** Braço (ombro → cotovelo) e antebraço (cotovelo → punho). */
-export const ARM_LENGTHS = { upper: 0.28, lower: 0.28 } as const;
+export const HAND_ANCHOR = { x: 0.22, y: 0.72, z: 0 } as const;
+/** Ampliação das mãos (mãos grandes de desenho animado). */
+export const HAND_SCALE = 1.45;
 /** Onde o boneco segura o leque de cartas: no meio, na frente do peito. */
 export const HELD_CARDS_POINT: Vec3 = [0, 0.78, 0.4];
 /** Onde ficam as cartas quando ele as põe na mesa (logo além da borda, entre as mãos). */

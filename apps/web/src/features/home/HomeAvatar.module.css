@@ -1,0 +1,7 @@
+.stage {
+  width: 100%;
+  height: min(30rem, 55dvh);
+  border-radius: var(--radius-md);
+  background: radial-gradient(ellipse at 50% 30%, var(--color-input-bg), var(--color-bg) 75%);
+  cursor: grab;
+}

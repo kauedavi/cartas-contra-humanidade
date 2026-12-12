@@ -10,14 +10,38 @@ const QUALITIES = [0.9, 0.8, 0.65, 0.5, 0.35] as const;
 
 export type PhotoLoadResult =
   | { readonly ok: true; readonly image: HTMLImageElement }
-  | { readonly ok: false; readonly reason: 'wrong-type' | 'too-big' | 'unreadable' };
+  | {
+      readonly ok: false;
+      readonly reason: 'wrong-type' | 'too-big' | 'unreadable' | 'download-failed';
+    };
 
 function isAcceptedType(type: string): boolean {
   return ACCEPTED_PHOTO_TYPES.some((accepted) => accepted === type);
 }
 
-/** Abre o arquivo escolhido pelo jogador como imagem. */
-export function loadPhotoFile(file: File): Promise<PhotoLoadResult> {
+/**
+ * Baixa a imagem de um link e a abre como se fosse um arquivo enviado (mesmas regras).
+ * Muitos sites não deixam outros sites baixarem suas imagens (CORS): aí dá `download-failed`.
+ * O link fica só neste navegador; pela rede vai apenas a foto já recortada.
+ */
+export async function loadPhotoUrl(url: URL): Promise<PhotoLoadResult> {
+  try {
+    const response = await fetch(url, {
+      mode: 'cors',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+    });
+    if (!response.ok) return { ok: false, reason: 'download-failed' };
+    const declaredSize = Number(response.headers.get('content-length') ?? 0);
+    if (declaredSize > MAX_PHOTO_FILE_BYTES) return { ok: false, reason: 'too-big' };
+    return await loadPhotoFile(await response.blob());
+  } catch {
+    return { ok: false, reason: 'download-failed' };
+  }
+}
+
+/** Abre o arquivo (ou a imagem baixada) como imagem. */
+export function loadPhotoFile(file: Blob): Promise<PhotoLoadResult> {
   if (!isAcceptedType(file.type)) return Promise.resolve({ ok: false, reason: 'wrong-type' });
   if (file.size > MAX_PHOTO_FILE_BYTES) return Promise.resolve({ ok: false, reason: 'too-big' });
 

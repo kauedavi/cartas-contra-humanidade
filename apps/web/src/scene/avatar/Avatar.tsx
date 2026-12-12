@@ -1,9 +1,9 @@
 import type { ExpressionId, Skin } from '@cah/customization';
 import { useFrame } from '@react-three/fiber';
 import { useState } from 'react';
-import { Arms } from './Arms';
 import { BeanBody } from './BeanBody';
 import { Head } from './Head';
+import { Hands } from './Hands';
 import { HeldCards } from './HeldCards';
 import { createAvatarRig } from './rig/avatarRig';
 import type { AvatarPlace } from './rig/idleActions';
@@ -35,7 +35,7 @@ const DIMMED_OPACITY = 0.35;
 
 /**
  * O boneco completo: corpo de feijão na cor da skin, cabeça com rosto, chapéu e acessório,
- * braços finos com mãos de quatro dedos e, à mesa, as cartas dele. A frente aponta para +Z.
+ * mãos flutuantes de quatro dedos e, à mesa, as cartas dele. A frente aponta para +Z.
  * A animação (olhar, mãos, ações à toa) é calculada pelo rig e só mexe em refs.
  */
 export function Avatar({
@@ -70,7 +70,7 @@ export function Avatar({
     <group>
       <BeanBody color={skin.bodyColor} opacity={opacity} />
       <Head skin={skin} expression={expression} opacity={opacity} rig={rig} />
-      <Arms rig={rig} armColor={skin.bodyColor} handColor={skin.handColor} opacity={opacity} />
+      <Hands rig={rig} color={skin.handColor} opacity={opacity} />
       {hasCards && (
         <HeldCards rig={rig} count={cardCount} readHover={() => readLive?.()?.hover ?? null} />
       )}

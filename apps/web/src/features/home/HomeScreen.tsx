@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import type { Skin } from '@cah/customization';
 import { MAX_NAME_LENGTH } from '@cah/engine';
 import { ROOM_CODE_LENGTH, isValidRoomCode, normalizeRoomCode } from '@cah/net';
 import {
@@ -9,10 +10,21 @@ import {
   useSessionControl,
 } from '@/shared/session';
 import { Button } from '@/shared/ui';
+import { HomeAvatar } from './HomeAvatar';
 import styles from './HomeScreen.module.css';
 
-/** Tela inicial: escolher o nome e criar uma sala ou entrar em uma. */
-export function HomeScreen() {
+interface HomeScreenProps {
+  /** Skin salva neste navegador (aparece no boneco grande). */
+  skin: Skin;
+  /** Abre o editor do boneco. */
+  onEditSkin: () => void;
+}
+
+/**
+ * Tela inicial: à esquerda, o seu boneco e o botão para personalizar; à direita, o nome
+ * e as opções de criar uma sala ou entrar em uma.
+ */
+export function HomeScreen({ skin, onEditSkin }: HomeScreenProps) {
   const { start } = useSessionControl();
   const [name, setName] = useState(lastUsedName);
   const [code, setCode] = useState(roomCodeFromUrl);
@@ -56,47 +68,56 @@ export function HomeScreen() {
         <p className={styles.subtitle}>Um jogo para pessoas horríveis (e seus amigos).</p>
       </header>
 
-      <section className={styles.panel}>
-        <label className={styles.field}>
-          <span>Seu nome</span>
-          <input
-            className={styles.input}
-            value={name}
-            maxLength={MAX_NAME_LENGTH}
-            autoComplete="nickname"
-            placeholder="Como os amigos te chamam"
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
-
-        <div className={styles.actions}>
-          <Button onClick={handleCreate} disabled={creating}>
-            {creating ? 'Criando sala…' : 'Criar sala'}
+      <div className={styles.content}>
+        <section className={styles.character} aria-label="Seu boneco">
+          <HomeAvatar skin={skin} name={trimmedName} />
+          <Button variant="secondary" className={styles.customize} onClick={onEditSkin}>
+            🎨 Personalizar
           </Button>
+        </section>
 
-          <span className={styles.or}>ou</span>
-
-          <form className={styles.join} onSubmit={handleJoin}>
+        <section className={styles.panel}>
+          <label className={styles.field}>
+            <span>Seu nome</span>
             <input
-              className={`${styles.input} ${styles.code}`}
-              value={code}
-              maxLength={ROOM_CODE_LENGTH + 2}
-              placeholder="CÓDIGO"
-              aria-label="Código da sala"
-              onChange={(event) => setCode(event.target.value)}
+              className={styles.input}
+              value={name}
+              maxLength={MAX_NAME_LENGTH}
+              autoComplete="nickname"
+              placeholder="Como os amigos te chamam"
+              onChange={(event) => setName(event.target.value)}
             />
-            <Button type="submit" variant="secondary">
-              Entrar
-            </Button>
-          </form>
-        </div>
+          </label>
 
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
-      </section>
+          <div className={styles.actions}>
+            <Button onClick={handleCreate} disabled={creating}>
+              {creating ? 'Criando sala…' : 'Criar sala'}
+            </Button>
+
+            <span className={styles.or}>ou</span>
+
+            <form className={styles.join} onSubmit={handleJoin}>
+              <input
+                className={`${styles.input} ${styles.code}`}
+                value={code}
+                maxLength={ROOM_CODE_LENGTH + 2}
+                placeholder="CÓDIGO"
+                aria-label="Código da sala"
+                onChange={(event) => setCode(event.target.value)}
+              />
+              <Button type="submit" variant="secondary">
+                Entrar
+              </Button>
+            </form>
+          </div>
+
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

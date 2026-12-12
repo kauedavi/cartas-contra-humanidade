@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { TABLE_HEIGHT } from '../../seating';
-import { ARM_LENGTHS, SHOULDER } from '../dimensions';
+import { HAND_ANCHOR } from '../dimensions';
 import { IDLE_ACTIONS, idleActionAt } from './idleActions';
 import { rigTargets, type AvatarLive, type RigInput } from './rigTargets';
 import { distanceBetween } from './vec3';
 
 const RESTING: AvatarLive = { lookX: 0, lookY: 0, hands: 'resting', hover: null };
 const HOLDING: AvatarLive = { ...RESTING, hands: 'holding' };
+/** Sem braços, a mão não pode "descolar" do boneco: fica a no máximo isto da âncora. */
+const MAX_REACH = 0.6;
 
 function input(overrides: Partial<RigInput> = {}): RigInput {
   return {
@@ -59,18 +61,17 @@ describe('poses do boneco', () => {
     expect(idle.right.wrist).not.toEqual(still.right.wrist);
   });
 
-  it('todas as poses ficam ao alcance dos braços', () => {
-    const shoulders = {
-      left: [SHOULDER.x, SHOULDER.y, SHOULDER.z] as const,
-      right: [-SHOULDER.x, SHOULDER.y, SHOULDER.z] as const,
+  it('as mãos flutuam sempre perto do corpo', () => {
+    const anchors = {
+      left: [HAND_ANCHOR.x, HAND_ANCHOR.y, HAND_ANCHOR.z] as const,
+      right: [-HAND_ANCHOR.x, HAND_ANCHOR.y, HAND_ANCHOR.z] as const,
     };
-    const reach = ARM_LENGTHS.upper + ARM_LENGTHS.lower;
     for (const place of ['standing', 'table'] as const) {
       for (const live of [RESTING, HOLDING]) {
         for (let step = 0; step < 400; step += 1) {
           const pose = rigTargets(input({ place, live, isFidgeting: true, time: step * 0.37 }));
-          expect(distanceBetween(shoulders.left, pose.left.wrist)).toBeLessThanOrEqual(reach);
-          expect(distanceBetween(shoulders.right, pose.right.wrist)).toBeLessThanOrEqual(reach);
+          expect(distanceBetween(anchors.left, pose.left.wrist)).toBeLessThanOrEqual(MAX_REACH);
+          expect(distanceBetween(anchors.right, pose.right.wrist)).toBeLessThanOrEqual(MAX_REACH);
         }
       }
     }

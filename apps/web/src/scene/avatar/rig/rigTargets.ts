@@ -91,8 +91,8 @@ function hand(wrist: Vec3, palm: Vec3): HandTarget {
 
 function standingPose(breath: number): RigPose {
   return {
-    left: hand([0.33, 0.44 + breath, 0.06], [-1, 0, 0.2]),
-    right: hand([-0.33, 0.44 + breath, 0.06], [1, 0, 0.2]),
+    left: hand([0.39, 0.45 + breath, 0.06], [-1, 0, 0.2]),
+    right: hand([-0.39, 0.45 + breath, 0.06], [1, 0, 0.2]),
     headYaw: 0,
     headPitch: 0.05,
     headRoll: 0,
@@ -180,8 +180,8 @@ function idleTarget(base: RigPose, action: IdleAction, time: number): RigPose {
     case 'hips':
       return {
         ...base,
-        left: hand([0.33, 0.55, -0.04], [-1, 0, 0]),
-        right: hand([-0.33, 0.55, -0.04], [1, 0, 0]),
+        left: hand([0.37, 0.55, -0.04], [-1, 0, 0]),
+        right: hand([-0.37, 0.55, -0.04], [1, 0, 0]),
         headRoll: 0.08,
       };
     case 'chin':

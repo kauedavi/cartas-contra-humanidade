@@ -44,6 +44,28 @@
   opacity: 0;
 }
 
+.link {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.linkInput {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.linkInput:focus {
+  border-color: var(--color-accent);
+  outline: none;
+}
+
 .error {
   color: var(--color-danger);
 }

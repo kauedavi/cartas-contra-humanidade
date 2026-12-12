@@ -22,7 +22,28 @@ export function App({ initialSession }: { initialSession: GameSession | null }) 
 
 function Router() {
   const { session } = useSessionControl();
-  return session ? <ActiveSession session={session} /> : <HomeScreen />;
+  return session ? <ActiveSession session={session} /> : <Home />;
+}
+
+/** Tela inicial com o editor do boneco (dá para personalizar antes de entrar numa sala). */
+function Home() {
+  const [skin, setSkin] = useState(loadSavedSkin);
+  const [isEditing, setEditing] = useState(false);
+
+  function saveEditedSkin(edited: Skin) {
+    saveSkin(edited);
+    setSkin(edited);
+    setEditing(false);
+  }
+
+  return (
+    <>
+      <HomeScreen skin={skin} onEditSkin={() => setEditing(true)} />
+      {isEditing && (
+        <SkinEditor initialSkin={skin} onSave={saveEditedSkin} onClose={() => setEditing(false)} />
+      )}
+    </>
+  );
 }
 
 /** Escolhe a tela conforme o estado da conexão e a fase da partida. */

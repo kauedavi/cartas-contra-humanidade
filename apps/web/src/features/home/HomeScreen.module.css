@@ -20,8 +20,31 @@
   color: var(--color-text-muted);
 }
 
+.content {
+  width: min(64rem, 100dvw - 3rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.character {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.customize {
+  justify-self: center;
+}
+
+@media (width < 48rem) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .panel {
-  width: min(32rem, 100%);
+  width: 100%;
   display: grid;
   gap: var(--space-6);
   padding: var(--space-6);

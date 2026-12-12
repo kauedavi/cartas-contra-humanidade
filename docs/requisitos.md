@@ -8,7 +8,7 @@
 ## 1. Visão geral
 
 Jogo de cartas multiplayer **3D no navegador (PC)**, de 3 a 10 jogadores, baseado em _Cartas Contra a Humanidade_.
-Os jogadores são bonecos cartoon em formato de **feijão** (cabeção, braços finos e perninhas, estilo Fall Guys), sentados ao redor de uma mesa em uma sala
+Os jogadores são bonecos cartoon em formato de **feijão** (cabeção, mãos flutuantes e perninhas, estilo Fall Guys), sentados ao redor de uma mesa em uma sala
 temática ("o quarto de um viciado em jogos"), em visão de **primeira pessoa**.
 
 - **Sem servidor de jogo:** o navegador de um jogador (o **anfitrião**) controla a partida; os demais se conectam a ele por **WebRTC (P2P)**.
@@ -36,7 +36,7 @@ temática ("o quarto de um viciado em jogos"), em visão de **primeira pessoa**.
 | ID    | Requisito                                                                                                                                                                                                                             | Prioridade |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | RF-01 | Criar sala gera um **código curto** (ex.: `KX7P`) e um link de convite.                                                                                                                                                               | Alta       |
-| RF-02 | Entrar na sala pelo código ou pelo link, informando um apelido.                                                                                                                                                                       | Alta       |
+| RF-02 | Entrar na sala pelo código ou pelo link, informando um apelido. A tela inicial mostra o seu boneco e permite personalizá-lo antes de entrar.                                                                                          | Alta       |
 | RF-03 | Lobby com a lista de jogadores, a pré-visualização de cada boneco e o botão "Pronto".                                                                                                                                                 | Alta       |
 | RF-04 | O anfitrião configura as regras no lobby (ver 2.3) e inicia a partida (mínimo 3 jogadores, máximo 10).                                                                                                                                | Alta       |
 | RF-05 | **Entrar no meio da partida:** o novo jogador assiste como espectador e entra ao **fim da rodada atual**, recebendo 10 cartas.                                                                                                        | Alta       |
@@ -90,19 +90,19 @@ temática ("o quarto de um viciado em jogos"), em visão de **primeira pessoa**.
 
 ### 2.6 Personagem e personalização
 
-**Corpo:** boneco cartoon em formato de feijão: cabeça redonda que se funde num corpo de pera, braços finos com mãos de
-4 dedos, perninhas curtas e pés arredondados (referência: Fall Guys).
+**Corpo:** boneco cartoon em formato de feijão: cabeça redonda que se funde num corpo de pera, duas mãos flutuantes de
+4 dedos (sem braços), perninhas curtas e pés arredondados (referência: Fall Guys).
 
-| ID    | Requisito                                                                                                                                                                                                         |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RP-01 | **Cor do corpo:** seletor de cor livre e paleta pronta. Cor das mãos separada (opcional).                                                                                                                         |
-| RP-02 | **Foto/imagem no rosto:** upload de PNG/JPG/WebP com **ferramenta de recorte** (mover, zoom e girar, recorte circular). A imagem cobre o rosto inteiro.                                                           |
-| RP-03 | **Camadas combináveis:** cada camada (foto, olhos, boca, acessório de rosto, chapéu) pode ser ligada ou desligada de forma independente. Dá para usar foto com acessórios por cima, só olhos cartoon, ou os dois. |
-| RP-04 | **Olhos** com várias expressões, trocadas automaticamente por eventos e por emotes.                                                                                                                               |
-| RP-05 | **Bocas** combinando com as expressões.                                                                                                                                                                           |
-| RP-06 | **Chapéus** e **acessórios de rosto** (lista inicial abaixo).                                                                                                                                                     |
-| RP-07 | A skin fica salva no navegador (localStorage) e é enviada aos outros jogadores ao entrar. A imagem é comprimida para 256×256 WebP.                                                                                |
-| RP-08 | O editor de skin fica acessível pelo lobby e tem pré-visualização 3D giratória.                                                                                                                                   |
+| ID    | Requisito                                                                                                                                                                                                                                                        |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RP-01 | **Cor do corpo:** seletor de cor livre e paleta pronta. Cor das mãos separada (opcional).                                                                                                                                                                        |
+| RP-02 | **Foto/imagem no rosto:** upload de PNG/JPG/WebP ou **link de imagem** (baixado pelo próprio navegador; vai pela rede só a foto recortada, nunca o link), com **ferramenta de recorte** (mover, zoom e girar, recorte circular). A imagem cobre o rosto inteiro. |
+| RP-03 | **Camadas combináveis:** cada camada (foto, olhos, boca, acessório de rosto, chapéu) pode ser ligada ou desligada de forma independente. Dá para usar foto com acessórios por cima, só olhos cartoon, ou os dois.                                                |
+| RP-04 | **Olhos** com várias expressões, trocadas automaticamente por eventos e por emotes.                                                                                                                                                                              |
+| RP-05 | **Bocas** combinando com as expressões.                                                                                                                                                                                                                          |
+| RP-06 | **Chapéus** e **acessórios de rosto** (lista inicial abaixo).                                                                                                                                                                                                    |
+| RP-07 | A skin fica salva no navegador (localStorage) e é enviada aos outros jogadores ao entrar. A imagem é comprimida para 256×256 WebP.                                                                                                                               |
+| RP-08 | O editor de skin fica acessível pelo lobby e tem pré-visualização 3D giratória.                                                                                                                                                                                  |
 
 **Lista inicial (expansível):**
 
@@ -227,15 +227,15 @@ do monte e a põe no centro. Essas informações vão por uma mensagem leve (`pr
 
 Cada etapa termina com algo **jogável ou testável**.
 
-| #   | Etapa                         | Entregável                                                                                                         |
-| --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 0   | ✅ **Fundação**               | Projeto Vite + TS + React, repositório no GitHub, deploy automático no Pages, script que gera `cartas.json`.       |
-| 1   | ✅ **Motor de regras**        | Regras base + "Escolha 2/3" + tempo-limite, em TS puro com testes. Sem rede e sem gráficos.                        |
-| 2   | ✅ **Rede**                   | Criar e entrar em sala por código, anfitrião autoritativo, reconexão, entrada no meio da partida.                  |
-| 3   | ✅ **Protótipo 2D** ⭐        | **Partida completa jogável em 2D** (cartas na tela, sem 3D). Primeiro teste real com os amigos na mesma rede.      |
-| 4   | ✅ **Mesa 3D**                | Mesa, lugares de 3 a 10, cartas 3D animadas, câmera em primeira pessoa e momentos cinematográficos. Peões simples. |
-| 5   | ✅ **Personagem**             | Boneco feijão com braços (IK), olhar e leque sincronizados, ações à toa, montes de compra, editor de skin e foto.  |
-| 6   | **Social**                    | Emotes (mão e rosto), roda de emotes, chat lateral, sons e música.                                                 |
-| 7   | **A sala**                    | Quarto do viciado em jogos, iluminação, pôsteres, qualidade gráfica.                                               |
-| 8   | **Regras da casa + migração** | Reiniciar o Universo, Deus Está Morto, "Assumir controle".                                                         |
-| 9   | **Polimento**                 | Créditos, ajustes, correção de bugs, testes com 10 jogadores.                                                      |
+| #   | Etapa                         | Entregável                                                                                                            |
+| --- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 0   | ✅ **Fundação**               | Projeto Vite + TS + React, repositório no GitHub, deploy automático no Pages, script que gera `cartas.json`.          |
+| 1   | ✅ **Motor de regras**        | Regras base + "Escolha 2/3" + tempo-limite, em TS puro com testes. Sem rede e sem gráficos.                           |
+| 2   | ✅ **Rede**                   | Criar e entrar em sala por código, anfitrião autoritativo, reconexão, entrada no meio da partida.                     |
+| 3   | ✅ **Protótipo 2D** ⭐        | **Partida completa jogável em 2D** (cartas na tela, sem 3D). Primeiro teste real com os amigos na mesma rede.         |
+| 4   | ✅ **Mesa 3D**                | Mesa, lugares de 3 a 10, cartas 3D animadas, câmera em primeira pessoa e momentos cinematográficos. Peões simples.    |
+| 5   | ✅ **Personagem**             | Boneco feijão com mãos flutuantes, olhar e leque sincronizados, ações à toa, montes de compra, editor de skin e foto. |
+| 6   | **Social**                    | Emotes (mão e rosto), roda de emotes, chat lateral, sons e música.                                                    |
+| 7   | **A sala**                    | Quarto do viciado em jogos, iluminação, pôsteres, qualidade gráfica.                                                  |
+| 8   | **Regras da casa + migração** | Reiniciar o Universo, Deus Está Morto, "Assumir controle".                                                            |
+| 9   | **Polimento**                 | Créditos, ajustes, correção de bugs, testes com 10 jogadores.                                                         |

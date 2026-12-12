@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ARM_LENGTHS } from '../dimensions';
 import { createAvatarRig } from './avatarRig';
 import { rigTargets, type RigInput } from './rigTargets';
-import { distanceBetween } from './vec3';
 
 const BASE: RigInput = {
   place: 'table',
@@ -34,12 +32,10 @@ describe('animação do boneco', () => {
     expect(rig.pose.left.wrist[1]).toBeCloseTo(celebrate.left.wrist[1], 3);
   });
 
-  it('os braços resolvidos mantêm o tamanho dos ossos', () => {
+  it('os dedos apontam para longe do corpo', () => {
     const rig = createAvatarRig(rigTargets({ ...BASE, isCelebrating: true }));
-    for (const side of [1, -1] as const) {
-      const arm = rig.arm(side);
-      expect(distanceBetween(arm.shoulder, arm.elbow)).toBeCloseTo(ARM_LENGTHS.upper, 3);
-      expect(distanceBetween(arm.elbow, arm.wrist)).toBeCloseTo(ARM_LENGTHS.lower, 3);
-    }
+    // Comemorando, as mãos estão no alto: os dedos apontam para cima.
+    expect(rig.hand(1).fingers[1]).toBeGreaterThan(0.5);
+    expect(rig.hand(-1).fingers[1]).toBeGreaterThan(0.5);
   });
 });
