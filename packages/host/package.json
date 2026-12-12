@@ -9,12 +9,15 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@cah/cards": "*",
     "@cah/engine": "*",
     "@cah/net": "*",
     "@cah/protocol": "*"
+  },
+  "devDependencies": {
+    "@cah/client": "*"
   }
 }

@@ -27,6 +27,15 @@ npm run dev        # abre o jogo em http://localhost:5173
 Para testar em outros PCs da mesma rede, abra o endereço "Network" que o `npm run dev` mostra no terminal
 (ex.: `http://192.168.0.10:5173`). Se não abrir, libere o Node.js no Firewall do Windows.
 
+### Testando a conexão
+
+- **Um PC só:** abra várias abas (ou janelas anônimas). Cada aba é um jogador diferente.
+- **Vários PCs:** use o site publicado (`https://kauedavi.github.io/cartas-contra-humanidade/`) ou o endereço
+  "Network" do `npm run dev`. Um cria a sala e manda o código ou o link; os outros entram.
+- **Recarregar a página (F5)** como jogador volta sozinho para a sala, com a mesma mão e os mesmos pontos.
+  O **anfitrião** não deve recarregar nem fechar a aba: isso fecha a sala (a troca de anfitrião chega na etapa 8).
+- Problemas de conexão? Abra o console do navegador (F12): em desenvolvimento, o PeerJS mostra logs.
+
 ### Comandos
 
 | Comando                | O que faz                                                                      |
@@ -64,6 +73,7 @@ cartas-contra-humanidade/
 │   ├── protocol/             ⚙️ BACK-END: formato das mensagens de rede (contrato)
 │   ├── net/                  ⚙️ BACK-END: transporte P2P (WebRTC/PeerJS)
 │   ├── host/                 ⚙️ BACK-END: o "servidor" que roda no navegador do anfitrião
+│   ├── client/               ⚙️ o lado do jogador: conecta ao anfitrião, envia jogadas, recebe a visão
 │   ├── cards/                🗂️ DADOS: baralhos + script de importação dos CSVs
 │   └── customization/        👤 PERSONALIZAÇÃO: catálogo de chapéus, acessórios, expressões e formato da skin
 │
@@ -96,22 +106,23 @@ O ESLint bloqueia importações proibidas.
 ```
  camada 3   apps/web                                  (interface: React + 3D)
               │
- camada 2   host                                      (orquestra a partida)
+ camada 2   host · client                             (anfitrião e jogador)
               │
  camada 1   protocol · net · cards · customization    (contratos, rede, dados)
               │
  camada 0   engine                                    (núcleo: regras, não depende de ninguém)
 ```
 
-| Módulo               | Responsabilidade                                                                                | Pode usar                    |
-| -------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------- |
-| `@cah/engine`        | Regras: rodadas, Czar, pontos, embaralhar, montar frases. Funções puras e testáveis.            | nada                         |
-| `@cah/protocol`      | Tipos e validação (zod) de cada mensagem da rede. Versionado.                                   | engine                       |
-| `@cah/net`           | Conexão P2P: criar e entrar em sala, enviar e receber. Exposto por uma interface `Transport`.   | nada                         |
-| `@cah/host`          | Liga rede + protocolo + motor. Guarda o estado oficial e envia a cada um só o que ele pode ver. | engine, protocol, net, cards |
-| `@cah/cards`         | Baralhos em JSON e o script que os gera.                                                        | engine (tipos)               |
-| `@cah/customization` | Catálogo de itens e o formato (schema) da skin.                                                 | nada                         |
-| `@cah/web`           | Interface React + cena 3D.                                                                      | todos acima                  |
+| Módulo               | Responsabilidade                                                                                | Pode usar             |
+| -------------------- | ----------------------------------------------------------------------------------------------- | --------------------- |
+| `@cah/engine`        | Regras: rodadas, Czar, pontos, embaralhar, montar frases. Funções puras e testáveis.            | nada                  |
+| `@cah/protocol`      | Tipos e validação (zod) de cada mensagem da rede. Versionado.                                   | engine                |
+| `@cah/net`           | Conexão P2P: criar e entrar em sala, enviar e receber. Exposto por uma interface `Transport`.   | nada                  |
+| `@cah/host`          | Liga rede + protocolo + motor. Guarda o estado oficial e envia a cada um só o que ele pode ver. | engine, protocol, net |
+| `@cah/cards`         | Baralhos em JSON e o script que os gera.                                                        | engine (tipos)        |
+| `@cah/customization` | Catálogo de itens e o formato (schema) da skin.                                                 | nada                  |
+| `@cah/client`        | Lado do jogador: conecta, se identifica a cada reconexão, envia jogadas, recebe a visão.        | engine, protocol, net |
+| `@cah/web`           | Interface React + cena 3D.                                                                      | todos acima           |
 
 ---
 

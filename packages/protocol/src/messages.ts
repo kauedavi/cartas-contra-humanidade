@@ -1,0 +1,87 @@
+import { MAX_PICK } from '@cah/engine';
+import { z } from 'zod';
+import { gameErrorSchema, idSchema, playerNameSchema, playerViewSchema } from './schemas/game';
+
+/**
+ * Versão do protocolo. Aumente sempre que uma mensagem mudar de forma incompatível:
+ * jogadores com versões diferentes do site recebem o aviso "version-mismatch".
+ */
+export const PROTOCOL_VERSION = 1;
+
+// ─── Jogador → Anfitrião ────────────────────────────────────────────────────
+
+/** O que um jogador pode pedir. O autor é sempre deduzido da conexão, nunca enviado. */
+export const playerIntentSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('playCards'), cardIds: z.array(idSchema).min(1).max(MAX_PICK) }),
+  z.object({ type: z.literal('revealNext') }),
+  z.object({ type: z.literal('chooseWinner'), answerIndex: z.number().int().min(0).max(20) }),
+]);
+export type PlayerIntent = z.infer<typeof playerIntentSchema>;
+
+/** Credenciais guardadas no navegador do jogador, usadas para reconectar. */
+export const identitySchema = z.object({
+  playerId: idSchema,
+  /** Segredo que só o jogador e o anfitrião conhecem (impede alguém de "virar" outro jogador). */
+  token: z.string().min(16).max(64),
+  name: playerNameSchema,
+});
+export type PlayerIdentity = z.infer<typeof identitySchema>;
+
+export const clientMessageSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('hello'), identity: identitySchema }),
+  z.object({ type: z.literal('intent'), intent: playerIntentSchema }),
+  /** Saída voluntária (diferente de cair: o lugar é liberado). */
+  z.object({ type: z.literal('leave') }),
+]);
+export type ClientMessage = z.infer<typeof clientMessageSchema>;
+
+// ─── Anfitrião → Jogador ────────────────────────────────────────────────────
+
+export const JOIN_REJECTIONS = [
+  'version-mismatch',
+  'bad-token',
+  'room-full',
+  'name-taken',
+  'invalid-name',
+  'invalid-identity',
+  'kicked',
+  /** O mesmo jogador abriu outra aba; esta conexão foi substituída. */
+  'replaced',
+] as const;
+export type JoinRejection = (typeof JOIN_REJECTIONS)[number];
+
+export const hostMessageSchema = z.discriminatedUnion('type', [
+  /** Entrada aceita. `playerId` pode diferir do enviado (jogador recuperado pelo nome). */
+  z.object({ type: z.literal('welcome'), playerId: idSchema }),
+  z.object({ type: z.literal('rejected'), reason: z.enum(JOIN_REJECTIONS) }),
+  /** Estado da partida visto por este jogador + relógio do anfitrião (para os prazos). */
+  z.object({ type: z.literal('state'), view: playerViewSchema, hostNow: z.number().finite() }),
+  z.object({ type: z.literal('intentRejected'), error: gameErrorSchema }),
+]);
+export type HostMessage = z.infer<typeof hostMessageSchema>;
+
+// ─── Codificação ────────────────────────────────────────────────────────────
+
+export type ParseResult<T> =
+  | { readonly ok: true; readonly message: T }
+  | { readonly ok: false; readonly reason: 'version-mismatch' | 'invalid' };
+
+/** Acrescenta a versão do protocolo à mensagem, antes de enviá-la. */
+export function encodeMessage(message: ClientMessage | HostMessage): unknown {
+  return { v: PROTOCOL_VERSION, ...message };
+}
+
+function parseWith<T>(schema: z.ZodType<T>, data: unknown): ParseResult<T> {
+  const versioned = z.object({ v: z.number() }).safeParse(data);
+  if (!versioned.success) return { ok: false, reason: 'invalid' };
+  if (versioned.data.v !== PROTOCOL_VERSION) return { ok: false, reason: 'version-mismatch' };
+
+  const parsed = schema.safeParse(data);
+  return parsed.success ? { ok: true, message: parsed.data } : { ok: false, reason: 'invalid' };
+}
+
+/** Valida uma mensagem recebida de um jogador (dado não confiável). */
+export const parseClientMessage = (data: unknown) => parseWith(clientMessageSchema, data);
+
+/** Valida uma mensagem recebida do anfitrião. */
+export const parseHostMessage = (data: unknown) => parseWith(hostMessageSchema, data);

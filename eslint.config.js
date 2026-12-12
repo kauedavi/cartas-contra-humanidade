@@ -59,8 +59,20 @@ export default tseslint.config(
   {
     files: ['packages/host/**'],
     rules: forbid(
-      ['@cah/web', 'react', 'react-dom', 'three', '@react-three/*'],
-      'host não conhece a interface.',
+      ['@cah/web', '@cah/client', '@cah/cards', 'react', 'react-dom', 'three', '@react-three/*'],
+      'host não conhece a interface, o lado do jogador nem baralhos específicos (recebe por parâmetro).',
+    ),
+  },
+  {
+    // Os testes de integração do host usam o client como "jogador de verdade".
+    files: ['packages/host/**/*.test.ts', 'packages/host/src/testing/**'],
+    rules: forbid(['@cah/web', 'react', 'react-dom'], 'Testes do host não usam a interface.'),
+  },
+  {
+    files: ['packages/client/**'],
+    rules: forbid(
+      ['@cah/web', '@cah/host', '@cah/cards', 'react', 'react-dom', 'three', '@react-three/*'],
+      'client só conversa com o anfitrião pela rede.',
     ),
   },
   {

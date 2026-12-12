@@ -1,0 +1,89 @@
+.screen {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+}
+
+.invite {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.label {
+  color: var(--color-text-muted);
+}
+
+.code {
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  font-weight: 900;
+  letter-spacing: 0.25em;
+}
+
+.players {
+  width: min(28rem, 100vw - 3rem);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.online,
+.offline {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.online {
+  background: var(--color-success);
+}
+
+.offline {
+  background: var(--color-text-muted);
+}
+
+.name {
+  flex: 1;
+}
+
+.name small {
+  color: var(--color-text-muted);
+}
+
+.kick {
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+}
+
+.kick:hover {
+  color: var(--color-danger);
+}
+
+.footer {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.hint {
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,87 @@
+.screen {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-6);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.banner {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border-left: 4px solid var(--color-warning);
+}
+
+.status,
+.scores,
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.black {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-card-black);
+  color: var(--color-card-black-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.answers {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.answers li {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.result {
+  font-size: 1.25rem;
+}
+
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.card,
+.selected {
+  width: 9rem;
+  min-height: 6rem;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 3px solid transparent;
+  background: var(--color-card-white);
+  color: var(--color-card-white-text);
+  text-align: left;
+  font-weight: 600;
+}
+
+.selected {
+  border-color: var(--color-accent);
+}
+
+.error {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.offline {
+  opacity: 0.5;
+}
+
+.json {
+  max-height: 20rem;
+  overflow: auto;
+  font-size: 0.75rem;
+}

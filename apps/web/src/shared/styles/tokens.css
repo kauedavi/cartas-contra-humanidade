@@ -10,6 +10,10 @@
   --color-text-muted: #b3a6c9;
   --color-accent: #ff006e;
   --color-accent-contrast: #ffffff;
+  --color-danger: #d62839;
+  --color-success: #2ec27e;
+  --color-warning: #f4a261;
+  --color-input-bg: #3a2d4d;
 
   --color-card-black: #111111;
   --color-card-black-text: #ffffff;

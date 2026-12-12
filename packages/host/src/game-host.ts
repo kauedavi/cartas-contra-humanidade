@@ -1,0 +1,289 @@
+import {
+  applyAction,
+  createGame,
+  findPlayer,
+  getPlayerView,
+  type ActionResult,
+  type Deck,
+  type GameAction,
+  type GameError,
+  type GameSettings,
+  type GameState,
+  type PlayerId,
+  type RandomSource,
+} from '@cah/engine';
+import type { HostTransport, PeerId } from '@cah/net';
+import {
+  encodeMessage,
+  parseClientMessage,
+  type HostCommand,
+  type HostMessage,
+  type HostSession,
+  type JoinRejection,
+  type PlayerIdentity,
+  type PlayerIntent,
+  type SessionSnapshot,
+} from '@cah/protocol';
+import { DEFAULT_TIMING, createPhaseTimers, type HostTiming } from './phase-timers';
+import { createRateLimiter } from './rate-limit';
+import { createRegistry } from './registry';
+
+export interface GameHostOptions {
+  readonly transport: HostTransport;
+  readonly decks: readonly Deck[];
+  /** O próprio anfitrião também joga. */
+  readonly host: { readonly playerId: PlayerId; readonly name: string };
+  readonly settings?: GameSettings;
+  readonly timing?: Partial<HostTiming>;
+  readonly random?: RandomSource;
+  readonly now?: () => number;
+}
+
+const RATE_LIMIT = { capacity: 30, refillPerSecond: 15 };
+
+/**
+ * Cria o "servidor" da partida no navegador do anfitrião.
+ * Devolve a sessão do próprio anfitrião (que também é um jogador).
+ */
+export function createGameHost(options: GameHostOptions): HostSession {
+  const { transport } = options;
+  const hostId = options.host.playerId;
+  const now = options.now ?? Date.now;
+  const random = options.random ?? Math.random;
+  const timing = { ...DEFAULT_TIMING, ...options.timing };
+
+  const registry = createRegistry();
+  const limiter = createRateLimiter(RATE_LIMIT, now);
+  const removalTimers = new Map<PlayerId, ReturnType<typeof setTimeout>>();
+  const listeners = new Set<() => void>();
+  const timers = createPhaseTimers(
+    (action) => {
+      // Se o motor recusar (relógio adiantado), reagenda pelo estado atual.
+      if (!dispatch(action).ok) timers.sync(state);
+    },
+    timing,
+    now,
+  );
+
+  let closed = false;
+  let lastError: GameError | null = null;
+  let state = initialState();
+  let snapshot = buildSnapshot();
+
+  // ─── Estado ──────────────────────────────────────────────────────────────
+
+  function initialState(): GameState {
+    const result = applyAction(
+      createGame(options.decks, options.settings),
+      { type: 'addPlayer', playerId: hostId, name: options.host.name },
+      { now: now(), random },
+    );
+    if (!result.ok) throw new Error(`Nome do anfitrião inválido: ${result.error}`);
+    return result.state;
+  }
+
+  /** Aplica a ação no motor; se o estado mudou, avisa todo mundo. */
+  function dispatch(action: GameAction): ActionResult {
+    const result = applyAction(state, action, { now: now(), random });
+    if (result.ok && result.state !== state) {
+      state = result.state;
+      for (const [playerId, peer] of registry.attached()) sendView(playerId, peer);
+      timers.sync(state);
+      refreshSnapshot();
+    }
+    return result;
+  }
+
+  function buildSnapshot(): SessionSnapshot {
+    return {
+      status: closed ? 'closed' : 'connected',
+      playerId: hostId,
+      roomCode: transport.roomCode,
+      isHost: true,
+      view: getPlayerView(state, hostId),
+      clockOffsetMs: 0,
+      lastError,
+      rejection: null,
+      closeReason: closed ? 'left' : null,
+    };
+  }
+
+  function refreshSnapshot(): void {
+    snapshot = buildSnapshot();
+    for (const listener of [...listeners]) listener();
+  }
+
+  /** Executa uma ação do próprio anfitrião e registra o erro, se houver. */
+  function runLocal(action: GameAction): void {
+    if (closed) return;
+    lastError = null;
+    const result = dispatch(action);
+    if (!result.ok) lastError = result.error;
+    if (!result.ok || snapshot.lastError !== null) refreshSnapshot();
+  }
+
+  // ─── Envio ───────────────────────────────────────────────────────────────
+
+  function send(peer: PeerId, message: HostMessage): void {
+    transport.send(peer, encodeMessage(message));
+  }
+
+  function sendView(playerId: PlayerId, peer: PeerId): void {
+    send(peer, { type: 'state', view: getPlayerView(state, playerId), hostNow: now() });
+  }
+
+  function reject(peer: PeerId, reason: JoinRejection): void {
+    send(peer, { type: 'rejected', reason });
+    transport.disconnect(peer);
+  }
+
+  // ─── Entrada, reconexão e saída ─────────────────────────────────────────
+
+  function handleHello(peer: PeerId, identity: PlayerIdentity): void {
+    if (registry.playerOf(peer)) return; // esta conexão já se identificou
+
+    if (registry.has(identity.playerId)) {
+      if (!registry.tokenMatches(identity.playerId, identity.token)) reject(peer, 'bad-token');
+      else attach(identity.playerId, peer);
+      return;
+    }
+
+    // Jogador que perdeu as credenciais (fechou a aba) volta pelo nome, se estava desconectado.
+    const reclaimable = state.players.find(
+      (p) =>
+        !p.connected &&
+        registry.has(p.id) &&
+        p.name.toLowerCase() === identity.name.trim().toLowerCase(),
+    );
+    if (reclaimable) {
+      registry.setToken(reclaimable.id, identity.token);
+      attach(reclaimable.id, peer);
+      return;
+    }
+
+    const result = dispatch({
+      type: 'addPlayer',
+      playerId: identity.playerId,
+      name: identity.name,
+    });
+    if (!result.ok) {
+      reject(peer, toRejection(result.error));
+      return;
+    }
+    registry.register(identity.playerId, identity.token);
+    attach(identity.playerId, peer);
+  }
+
+  function attach(playerId: PlayerId, peer: PeerId): void {
+    clearTimeout(removalTimers.get(playerId));
+    removalTimers.delete(playerId);
+
+    const previous = registry.attach(playerId, peer);
+    if (previous) reject(previous, 'replaced');
+
+    send(peer, { type: 'welcome', playerId });
+    const before = state;
+    dispatch({ type: 'setConnected', playerId, connected: true });
+    if (state === before) sendView(playerId, peer); // sem mudança, o dispatch não enviou a visão
+  }
+
+  function handleDisconnect(peer: PeerId): void {
+    limiter.forget(peer);
+    const playerId = registry.detach(peer);
+    if (!playerId) return;
+    dispatch({ type: 'setConnected', playerId, connected: false });
+
+    if (state.phase.kind === 'lobby') {
+      const timer = setTimeout(() => {
+        removalTimers.delete(playerId);
+        const player = findPlayer(state.players, playerId);
+        if (player && !player.connected && state.phase.kind === 'lobby') removePlayer(playerId);
+      }, timing.lobbyGraceMs);
+      removalTimers.set(playerId, timer);
+    }
+  }
+
+  function removePlayer(playerId: PlayerId): void {
+    if (playerId === hostId) return;
+    clearTimeout(removalTimers.get(playerId));
+    removalTimers.delete(playerId);
+    const peer = registry.forget(playerId); // antes do disconnect, para não virar "queda"
+    if (peer) transport.disconnect(peer);
+    dispatch({ type: 'removePlayer', playerId });
+  }
+
+  // ─── Mensagens dos jogadores ────────────────────────────────────────────
+
+  transport.onMessage((peer, data) => {
+    if (closed || !limiter.allow(peer)) return;
+
+    const parsed = parseClientMessage(data);
+    if (!parsed.ok) {
+      if (parsed.reason === 'version-mismatch') reject(peer, 'version-mismatch');
+      return;
+    }
+
+    const { message } = parsed;
+    if (message.type === 'hello') return handleHello(peer, message.identity);
+
+    const playerId = registry.playerOf(peer);
+    if (!playerId) return; // precisa se identificar antes
+
+    if (message.type === 'leave') return removePlayer(playerId);
+
+    const result = dispatch(intentToAction(playerId, message.intent));
+    if (!result.ok) send(peer, { type: 'intentRejected', error: result.error });
+  });
+
+  transport.onDisconnect((peer) => !closed && handleDisconnect(peer));
+
+  // ─── Sessão do anfitrião ────────────────────────────────────────────────
+
+  return {
+    getSnapshot: () => snapshot,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    send: (intent) => runLocal(intentToAction(hostId, intent)),
+    command(command: HostCommand) {
+      if (command.type === 'kick') {
+        const peer = registry.peerOf(command.playerId);
+        if (peer) send(peer, { type: 'rejected', reason: 'kicked' });
+        removePlayer(command.playerId);
+        return;
+      }
+      runLocal(command);
+    },
+    leave() {
+      if (closed) return;
+      closed = true;
+      timers.dispose();
+      for (const timer of removalTimers.values()) clearTimeout(timer);
+      transport.close();
+      refreshSnapshot();
+    },
+  };
+}
+
+function intentToAction(playerId: PlayerId, intent: PlayerIntent): GameAction {
+  switch (intent.type) {
+    case 'playCards':
+      return { type: 'playCards', playerId, cardIds: intent.cardIds };
+    case 'revealNext':
+      return { type: 'revealNext', playerId };
+    case 'chooseWinner':
+      return { type: 'chooseWinner', playerId, answerIndex: intent.answerIndex };
+  }
+}
+
+function toRejection(error: GameError): JoinRejection {
+  switch (error) {
+    case 'room-full':
+    case 'name-taken':
+    case 'invalid-name':
+      return error;
+    default:
+      return 'invalid-identity';
+  }
+}

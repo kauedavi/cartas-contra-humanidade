@@ -1,0 +1,63 @@
+import type { GameError, GameSettings, PlayerId, PlayerView } from '@cah/engine';
+import type { JoinRejection, PlayerIntent } from './messages';
+
+/**
+ * Contrato entre a "sessão" (rede + anfitrião) e a interface.
+ *
+ * A interface usa sempre `GameSession`, sem saber se a partida roda no próprio
+ * navegador (anfitrião) ou em outro (jogador conectado). Funciona direto com o
+ * `useSyncExternalStore` do React: `subscribe` + `getSnapshot`.
+ */
+
+export type SessionStatus =
+  | 'connecting'
+  | 'connected'
+  | 'reconnecting'
+  /** O anfitrião recusou a entrada (veja `rejection`). */
+  | 'rejected'
+  /** Sessão encerrada (veja `closeReason`). */
+  | 'closed';
+
+export type SessionCloseReason = 'room-not-found' | 'connection-lost' | 'left' | 'unsupported';
+
+/** Foto imutável da sessão. Um objeto novo é criado a cada mudança. */
+export interface SessionSnapshot {
+  readonly status: SessionStatus;
+  readonly playerId: PlayerId;
+  readonly roomCode: string;
+  readonly isHost: boolean;
+  readonly view: PlayerView | null;
+  /**
+   * Diferença entre o relógio do anfitrião e o local (ms).
+   * Prazo no relógio local = `deadline - clockOffsetMs`.
+   */
+  readonly clockOffsetMs: number;
+  /** Última jogada recusada (limpa na próxima tentativa). */
+  readonly lastError: GameError | null;
+  readonly rejection: JoinRejection | null;
+  readonly closeReason: SessionCloseReason | null;
+}
+
+export interface GameSession {
+  getSnapshot(): SessionSnapshot;
+  subscribe(listener: () => void): () => void;
+  /** Envia uma jogada (jogar cartas, revelar, escolher). */
+  send(intent: PlayerIntent): void;
+  /** Sai da sala. No anfitrião, fecha a sala para todos. */
+  leave(): void;
+}
+
+/** Comandos que só o anfitrião pode dar. */
+export type HostCommand =
+  | { readonly type: 'startGame' }
+  | { readonly type: 'updateSettings'; readonly settings: GameSettings }
+  | { readonly type: 'resetToLobby' }
+  | { readonly type: 'kick'; readonly playerId: PlayerId };
+
+export interface HostSession extends GameSession {
+  command(command: HostCommand): void;
+}
+
+export function isHostSession(session: GameSession): session is HostSession {
+  return 'command' in session;
+}

@@ -1,22 +1,9 @@
-.app {
-  min-height: 100dvh;
-  display: grid;
-  place-content: center;
-  gap: var(--space-8);
-  padding: var(--space-6);
-}
-
-.header {
+.reconnecting {
+  position: fixed;
+  inset: 0 0 auto;
+  padding: var(--space-3);
+  background: var(--color-warning);
+  color: var(--color-card-white-text);
   text-align: center;
-}
-
-.title {
-  font-size: clamp(1.75rem, 4vw, 3rem);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-}
-
-.subtitle {
-  color: var(--color-text-muted);
-  margin-top: var(--space-2);
+  font-weight: 700;
 }

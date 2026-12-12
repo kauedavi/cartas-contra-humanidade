@@ -1,0 +1,79 @@
+.screen {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+}
+
+.header {
+  text-align: center;
+}
+
+.title {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+}
+
+.panel {
+  width: min(32rem, 100%);
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.input {
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.input:focus {
+  border-color: var(--color-accent);
+  outline: none;
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.or {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.join {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.code {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-weight: 700;
+}
+
+.error {
+  color: var(--color-danger);
+  font-weight: 600;
+}

@@ -1,8 +1,26 @@
 # @cah/host — O "servidor" do anfitrião
 
-**Camada 2.** Roda no navegador de quem criou a sala e é a autoridade da partida.
+**Camada 2.** Roda no navegador de quem criou a sala e é a **autoridade** da partida.
 
-Fluxo: `net` recebe → `protocol` valida → `engine` aplica → `host` envia a **visão filtrada** de cada jogador.
+```
+net (conexão) ──► protocol (valida) ──► game-host ──► engine (aplica)
+                                            │
+                visão filtrada de cada um ◄─┘
+```
 
-Etapa 2: lobby, entrada no meio da partida, reconexão, tempo-limite, limite de spam.
-Etapa 8: migração de anfitrião ("Assumir controle").
+| Arquivo           | O que faz                                                                          |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| `game-host.ts`    | `createGameHost`: entrada, reconexão, saída, expulsão, jogadas e envio das visões. |
+| `registry.ts`     | Liga cada jogador (id + token secreto) à conexão atual dele.                       |
+| `phase-timers.ts` | Prazos automáticos: estouro de tempo e próxima rodada depois de 7 s de resultado.  |
+| `rate-limit.ts`   | Anti-spam: rajada de até 30 mensagens, depois 15 por segundo por conexão.          |
+
+## Regras de entrada e reconexão
+
+- **Mesmo id + token certo:** reconecta no mesmo lugar (mão e pontos preservados).
+- **Mesmo id + token errado:** recusado (`bad-token`). Ninguém "vira" outro jogador.
+- **Id novo, mas com o nome de alguém desconectado:** recupera o lugar dessa pessoa (fechou a aba e voltou).
+- **Mesma pessoa em outra aba:** a conexão antiga é encerrada (`replaced`).
+- **No lobby**, quem cai e não volta em 30 s é removido. **Durante a partida**, o lugar fica guardado.
+
+Testes de integração (`game-host.test.ts`) usam o `@cah/client` de verdade sobre a rede em memória.

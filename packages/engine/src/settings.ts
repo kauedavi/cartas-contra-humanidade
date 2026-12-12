@@ -2,8 +2,9 @@ export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 10;
 export const HAND_SIZE = 10;
 
-/** Como o papel de Czar passa de um jogador para o próximo. */
-export type CzarRotation = 'clockwise' | 'counterclockwise' | 'roundWinner' | 'random';
+/** Formas de passar o papel de Czar de um jogador para o próximo. */
+export const CZAR_ROTATIONS = ['clockwise', 'counterclockwise', 'roundWinner', 'random'] as const;
+export type CzarRotation = (typeof CZAR_ROTATIONS)[number];
 
 /** Configurações da partida, definidas pelo anfitrião no lobby. */
 export interface GameSettings {
@@ -22,13 +23,6 @@ export interface HouseRules {
   readonly rebootTheUniverse: boolean;
   readonly godIsDead: boolean;
 }
-
-export const CZAR_ROTATIONS: readonly CzarRotation[] = [
-  'clockwise',
-  'counterclockwise',
-  'roundWinner',
-  'random',
-];
 
 /** Limites aceitos para cada configuração (a interface usa os mesmos valores nos controles). */
 export const SETTINGS_LIMITS = {

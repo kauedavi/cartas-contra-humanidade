@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@cah/cards": "*",
+    "@cah/client": "*",
     "@cah/customization": "*",
     "@cah/engine": "*",
     "@cah/host": "*",

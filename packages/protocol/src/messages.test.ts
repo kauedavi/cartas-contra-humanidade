@@ -1,0 +1,101 @@
+import {
+  applyAction,
+  createGame,
+  createSeededRandom,
+  getPlayerView,
+  type Deck,
+  type GameAction,
+  type GameState,
+} from '@cah/engine';
+import { describe, expect, it } from 'vitest';
+import {
+  PROTOCOL_VERSION,
+  encodeMessage,
+  parseClientMessage,
+  parseHostMessage,
+  type ClientMessage,
+} from './messages';
+
+const identity = { playerId: 'p1', token: 'segredo-com-16-caracteres', name: 'Ana' };
+
+describe('mensagens do jogador', () => {
+  it.each<ClientMessage>([
+    { type: 'hello', identity },
+    { type: 'intent', intent: { type: 'playCards', cardIds: ['w1', 'w2'] } },
+    { type: 'intent', intent: { type: 'revealNext' } },
+    { type: 'intent', intent: { type: 'chooseWinner', answerIndex: 2 } },
+    { type: 'leave' },
+  ])('aceita $type', (message) => {
+    expect(parseClientMessage(encodeMessage(message))).toEqual({ ok: true, message });
+  });
+
+  it.each([
+    ['sem versão', { type: 'leave' }],
+    ['tipo desconhecido', { v: PROTOCOL_VERSION, type: 'hackear' }],
+    ['token curto', { v: PROTOCOL_VERSION, type: 'hello', identity: { ...identity, token: 'x' } }],
+    [
+      'cartas demais',
+      {
+        v: PROTOCOL_VERSION,
+        type: 'intent',
+        intent: { type: 'playCards', cardIds: ['1', '2', '3', '4'] },
+      },
+    ],
+    [
+      'resposta negativa',
+      { v: PROTOCOL_VERSION, type: 'intent', intent: { type: 'chooseWinner', answerIndex: -1 } },
+    ],
+    ['não é objeto', 'olá'],
+  ])('recusa mensagem inválida: %s', (_, data) => {
+    expect(parseClientMessage(data)).toEqual({ ok: false, reason: 'invalid' });
+  });
+
+  it('identifica versão diferente do protocolo', () => {
+    expect(parseClientMessage({ v: PROTOCOL_VERSION + 1, type: 'leave' })).toEqual({
+      ok: false,
+      reason: 'version-mismatch',
+    });
+  });
+});
+
+describe('mensagens do anfitrião', () => {
+  const deck: Deck = {
+    id: 't',
+    name: 'Teste',
+    language: 'pt-BR',
+    black: [{ id: 'b1', text: '___ e ___.', pick: 2 }],
+    white: Array.from({ length: 60 }, (_, i) => ({ id: `w${i}`, text: `Resposta ${i}` })),
+  };
+  const ctx = { now: 1000, random: createSeededRandom(1) };
+  const run = (state: GameState, action: GameAction) => {
+    const result = applyAction(state, action, ctx);
+    if (!result.ok) throw new Error(result.error);
+    return result.state;
+  };
+
+  it('aceita a visão real produzida pelo motor', () => {
+    let state = createGame([deck]);
+    for (const name of ['Ana', 'Bia', 'Caio']) {
+      state = run(state, { type: 'addPlayer', playerId: name, name });
+    }
+    state = run(state, { type: 'startGame' });
+
+    const message = { type: 'state' as const, view: getPlayerView(state, 'Ana'), hostNow: 1000 };
+    expect(parseHostMessage(encodeMessage(message))).toEqual({ ok: true, message });
+  });
+
+  it('recusa visão adulterada', () => {
+    const data = { v: PROTOCOL_VERSION, type: 'state', view: { playerId: 'p1' }, hostNow: 0 };
+    expect(parseHostMessage(data)).toEqual({ ok: false, reason: 'invalid' });
+  });
+
+  it('aceita rejeição e erro de jogada', () => {
+    for (const message of [
+      { type: 'rejected' as const, reason: 'room-full' as const },
+      { type: 'intentRejected' as const, error: 'not-czar' as const },
+      { type: 'welcome' as const, playerId: 'p1' },
+    ]) {
+      expect(parseHostMessage(encodeMessage(message))).toEqual({ ok: true, message });
+    }
+  });
+});
