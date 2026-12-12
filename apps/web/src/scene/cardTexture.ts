@@ -1,6 +1,7 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import { fitText } from './canvasText';
 import { readCssToken } from './cssTokens';
+import { drawGameLogo } from './gameLogo';
 
 /** Cor da carta: preta (pergunta) ou branca (resposta). */
 export type CardColor = 'black' | 'white';
@@ -12,6 +13,13 @@ const PADDING = 44;
 const FOOTER_SIZE = 22;
 const LINE_HEIGHT = 1.25;
 const GAME_TITLE = 'Cartas Contra a Humanidade';
+/** Verso: tamanho do logo, onde fica o centro dele e o título embaixo. */
+const BACK_LOGO_SIZE = 280;
+const BACK_LOGO_CENTER_Y = 290;
+const BACK_TITLE_SIZE = 38;
+const BACK_TITLE_LINES = ['Cartas Contra', 'a Humanidade'] as const;
+/** Moldura fininha a esta distância da borda. */
+const BACK_FRAME_INSET = 22;
 
 interface CardPalette {
   readonly background: string;
@@ -94,7 +102,7 @@ export function createCardFaceTexture(color: CardColor, text: string, footer = G
 /** Versos já desenhados: são iguais para todas as cartas da mesma cor, então ficam compartilhados. */
 const backTextures = new Map<CardColor, CanvasTexture>();
 
-/** Verso da carta (compartilhado): o nome do jogo em letras grandes, como no baralho de verdade. */
+/** Verso da carta (compartilhado): o logo do jogo e o nome, como no baralho de verdade. */
 export function cardBackTexture(color: CardColor): CanvasTexture {
   const cached = backTextures.get(color);
   if (cached) return cached;
@@ -109,11 +117,32 @@ function createCardBackTexture(color: CardColor) {
   context.fillStyle = palette.background;
   context.fillRect(0, 0, WIDTH, HEIGHT);
 
-  context.font = cardFont(64);
+  context.strokeStyle = palette.text;
+  context.globalAlpha = 0.25;
+  context.lineWidth = 4;
+  context.beginPath();
+  context.roundRect(
+    BACK_FRAME_INSET,
+    BACK_FRAME_INSET,
+    WIDTH - 2 * BACK_FRAME_INSET,
+    HEIGHT - 2 * BACK_FRAME_INSET,
+    BACK_FRAME_INSET,
+  );
+  context.stroke();
+  context.globalAlpha = 1;
+
+  drawGameLogo(context, { x: WIDTH / 2, y: BACK_LOGO_CENTER_Y }, BACK_LOGO_SIZE, {
+    paper: palette.background,
+    ink: palette.text,
+  });
+
+  context.font = cardFont(BACK_TITLE_SIZE);
   context.fillStyle = palette.text;
+  context.textAlign = 'center';
   context.textBaseline = 'top';
-  ['Cartas', 'Contra a', 'Humani-', 'dade'].forEach((line, index) => {
-    context.fillText(line, PADDING, PADDING + index * 64 * LINE_HEIGHT);
+  const titleTop = BACK_LOGO_CENTER_Y + BACK_LOGO_SIZE / 2 + PADDING;
+  BACK_TITLE_LINES.forEach((line, index) => {
+    context.fillText(line, WIDTH / 2, titleTop + index * BACK_TITLE_SIZE * LINE_HEIGHT);
   });
   return toTexture(canvas);
 }

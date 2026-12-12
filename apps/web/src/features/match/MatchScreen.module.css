@@ -88,13 +88,25 @@
   zoom: 0.85;
 }
 
-/* "Pular cena" no alto do meio da tela, onde não cobre painel nem mão. */
-.skip {
+/* Mão em leque (3D): fica colada na borda de baixo; só as cartas e a faixa recebem cliques. */
+.fan {
+  grid-area: hand;
+  display: grid;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+
+/* Legenda da cena e "Pular cena" no alto do meio da tela, onde não cobrem painel nem placar. */
+.cinema {
   grid-row: 2;
   grid-column: 2;
   justify-self: center;
   align-self: start;
   margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .loading {

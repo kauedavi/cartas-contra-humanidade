@@ -1,6 +1,7 @@
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import { DoubleSide, MathUtils, PlaneGeometry, type Group } from 'three';
+import { FLIP_DURATION_S, FLIP_HEIGHT, flipPose } from './cardFlip';
 import { cardBackTexture, type CardColor } from './cardTexture';
 import { readCssToken } from './cssTokens';
 import type { Vec3 } from './seating';
@@ -39,7 +40,10 @@ export interface PlayingCard3DProps {
   onSelect?: () => void;
 }
 
-/** Carta deitada na mesa, que desliza e vira com animação ao mudar de posição ou de face. */
+/**
+ * Carta deitada na mesa, que desliza ao mudar de posição e, ao mudar de face,
+ * sobe, vira no ar e desce de volta.
+ */
 export function PlayingCard3D({
   color,
   text,
@@ -53,6 +57,7 @@ export function PlayingCard3D({
   onSelect,
 }: PlayingCard3DProps) {
   const root = useRef<Group>(null);
+  const lifter = useRef<Group>(null);
   const flip = useRef<Group>(null);
   const face = useCardFaceTexture(color, text, footer);
   // Posição inicial fixa (um pouco acima do destino): a carta aparece caindo na mesa.
@@ -63,22 +68,29 @@ export function PlayingCard3D({
     flip: isFaceUp ? 0 : Math.PI,
   }));
   const [accent] = useState(() => readCssToken('--color-card-highlight', '#ff006e'));
+  // Virada em andamento: de qual giro saiu, para qual vai e quanto já andou (1 = parada).
+  const flipState = useRef({ from: initial.flip, to: initial.flip, progress: 1 });
 
   useFrame((_, delta) => {
     const group = root.current;
-    if (!group || !flip.current) return;
+    if (!group || !lifter.current || !flip.current) return;
     const lift = isHighlighted ? LIFT_HEIGHT : 0;
     group.position.x = MathUtils.damp(group.position.x, position[0], MOVE_SPEED, delta);
     group.position.y = MathUtils.damp(group.position.y, position[1] + lift, MOVE_SPEED, delta);
     group.position.z = MathUtils.damp(group.position.z, position[2], MOVE_SPEED, delta);
     group.rotation.y = MathUtils.damp(group.rotation.y, rotationY, MOVE_SPEED, delta);
+
+    const state = flipState.current;
     const flipTarget = isFaceUp ? 0 : Math.PI;
-    flip.current.rotation.y = MathUtils.damp(
-      flip.current.rotation.y,
-      flipTarget,
-      MOVE_SPEED,
-      delta,
-    );
+    if (flipTarget !== state.to) {
+      state.from = flip.current.rotation.y;
+      state.to = flipTarget;
+      state.progress = 0;
+    }
+    state.progress = Math.min(1, state.progress + delta / FLIP_DURATION_S);
+    const pose = flipPose(state.progress);
+    flip.current.rotation.y = state.from + (state.to - state.from) * pose.turn;
+    lifter.current.position.y = pose.lift * FLIP_HEIGHT;
   });
 
   useClickableCursor(onSelect !== undefined);
@@ -105,8 +117,8 @@ export function PlayingCard3D({
       onPointerOver={handlePointerOver}
       onPointerOut={() => setCursor('auto')}
     >
-      {/* Deita a carta na mesa: a frente passa a olhar para cima. */}
-      <group rotation-x={-Math.PI / 2}>
+      {/* Deita a carta na mesa (a frente olha para cima); `lifter` a ergue durante a virada. */}
+      <group ref={lifter} rotation-x={-Math.PI / 2}>
         <group ref={flip} rotation-y={initial.flip}>
           <mesh geometry={CARD_GEOMETRY} position-z={0.004}>
             <meshStandardMaterial map={face} roughness={0.8} />

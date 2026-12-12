@@ -4,13 +4,17 @@ import { isHostSession, type GameSession } from '@cah/protocol';
 import { useSessionControl } from '@/shared/session';
 import { GAME_ERROR_TEXT } from '@/shared/text/messages';
 import { usePrefersReducedMotion } from '@/shared/ui';
+import { CinematicCaption } from './components/CinematicCaption';
 import { ErrorToast } from './components/ErrorToast';
+import { FanHand } from './components/FanHand';
 import { Hand } from './components/Hand';
+import { HandPrompt } from './components/HandPrompt';
 import { RoundStage } from './components/RoundStage';
 import { Scoreboard } from './components/Scoreboard';
 import { SkipCinematic } from './components/SkipCinematic';
 import { TopBar } from './components/TopBar';
 import { czarIdOf, hasSubmitted, nameOf, roundNumberOf, roundRole } from './matchView';
+import { captionFor } from './table/cinematicCaption';
 import type { CardAction } from './table/tableLayout';
 import { useCinematic } from './table/useCinematic';
 import { useAnswerChoice } from './useAnswerChoice';
@@ -55,6 +59,11 @@ export function MatchScreen({ session, view, clockOffsetMs, lastError }: MatchSc
   });
   const isChoosingCards = phase.kind === 'playing' && role === 'player' && !hasSubmitted(view);
   const czarId = czarIdOf(phase);
+  const hand = {
+    cards: view.hand,
+    selected: isChoosingCards ? selection.selected : [],
+    onToggle: isChoosingCards ? selection.toggle : undefined,
+  };
 
   function playSelected() {
     session.send({ type: 'playCards', cardIds: [...selection.selected] });
@@ -119,17 +128,27 @@ export function MatchScreen({ session, view, clockOffsetMs, lastError }: MatchSc
       )}
       <Scoreboard view={view} host={host} />
       {/* O Czar não joga nesta rodada: esconder a mão deixa a tela focada na carta preta e nas respostas. */}
-      {role !== 'czar' && (
+      {role !== 'czar' && !is3D && (
         <div className={styles.hand}>
-          <Hand
-            cards={view.hand}
-            selected={isChoosingCards ? selection.selected : []}
-            onToggle={isChoosingCards ? selection.toggle : undefined}
-          />
+          <Hand {...hand} />
+        </div>
+      )}
+      {/* No 3D, a mão em leque sai de cena durante o cinema e volta quando a câmera retorna ao lugar. */}
+      {role !== 'czar' && is3D && !cinematic && (
+        <div className={styles.fan}>
+          {isChoosingCards && (
+            <HandPrompt
+              pick={pick}
+              missing={pick - selection.selected.length}
+              onPlay={playSelected}
+            />
+          )}
+          <FanHand {...hand} />
         </div>
       )}
       {cinematic && (
-        <div className={styles.skip}>
+        <div className={styles.cinema}>
+          <CinematicCaption key={cinematic.key} caption={captionFor(cinematic, view)} />
           <SkipCinematic onSkip={skip} />
         </div>
       )}
