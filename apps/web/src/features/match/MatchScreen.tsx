@@ -47,6 +47,8 @@ export function MatchScreen({ session, view, clockOffsetMs, lastError }: MatchSc
   const isReducedMotion = usePrefersReducedMotion();
   const { cinematic, skip } = useCinematic(phase, is3D && !isReducedMotion);
   const [isPanelOpen, setPanelOpen] = useState(true);
+  // Fica aqui (e não no leque) para ser lembrado quando a mão some durante as cenas.
+  const [isHandLowered, setHandLowered] = useState(false);
 
   const role = roundRole(view);
   const round = roundNumberOf(phase) ?? 0;
@@ -143,7 +145,11 @@ export function MatchScreen({ session, view, clockOffsetMs, lastError }: MatchSc
               onPlay={playSelected}
             />
           )}
-          <FanHand {...hand} />
+          <FanHand
+            {...hand}
+            isLowered={isHandLowered}
+            onToggleLowered={() => setHandLowered(!isHandLowered)}
+          />
         </div>
       )}
       {cinematic && (

@@ -5,15 +5,45 @@
  */
 .hand {
   --fan-card-width: clamp(6.5rem, 9vw, 8.5rem);
+  --fan-card-height: calc(var(--fan-card-width) * 1.4);
   /* Quanto da carta fica escondido abaixo da tela, em repouso. */
-  --fan-card-sink: 6rem;
-  --fan-selected-lift: 2.5rem;
+  --fan-card-sink: 3.5rem;
+  --fan-selected-lift: 2rem;
+  /* Distância do topo da carta até o ponto em que o leque gira, em alturas de carta
+     (o mesmo número do `transform-origin` de .slot). */
+  --fan-pivot: 4;
+  /* Quanto da queda das cartas inclinadas é desfeita (1 = todas na mesma altura; menos = arco). */
+  --fan-flatten: 0.8;
 
   position: relative;
-  height: 5.5rem;
+  height: calc(var(--fan-card-height) - var(--fan-card-sink));
   /* O espaço entre as cartas continua clicável na mesa 3D. */
   pointer-events: none;
   animation: rise 400ms ease-out;
+  transition: height var(--transition-fast);
+}
+
+/* Mão abaixada: só uma faixa com o comecinho das cartas, para ver a mesa. */
+.lowered {
+  --fan-card-sink: calc(var(--fan-card-height) - 2.25rem);
+}
+
+.toggle {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 2;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-overlay);
+  color: var(--color-text);
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+.toggle:hover {
+  background: var(--color-input-bg);
 }
 
 .fan {
@@ -28,8 +58,17 @@
   bottom: calc(-1 * var(--fan-card-sink));
   width: var(--fan-card-width);
   margin-left: calc(var(--fan-card-width) / -2);
-  transform: rotate(var(--fan-angle));
+  /* Girar em torno de um ponto lá embaixo faz as cartas da ponta descerem
+     (pivô × (1 − cos ângulo)); o translate desfaz quase toda essa queda, para dar para ler. */
+  transform: translateY(
+      calc(
+        -1 * var(--fan-flatten) * var(--fan-pivot) * var(--fan-card-height) *
+          (1 - cos(var(--fan-angle)))
+      )
+    )
+    rotate(var(--fan-angle));
   transform-origin: 50% 400%;
+  transition: bottom var(--transition-fast);
 }
 
 /* A carta em foco passa por cima das vizinhas. */
@@ -121,8 +160,10 @@
 @media (prefers-reduced-motion: reduce) {
   .hand {
     animation: none;
+    transition: none;
   }
 
+  .slot,
   .card,
   .selected {
     transition: none;

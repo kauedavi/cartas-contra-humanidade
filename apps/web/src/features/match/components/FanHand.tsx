@@ -9,6 +9,9 @@ interface FanHandProps {
   selected: readonly CardId[];
   /** Sem `onToggle`, a mão fica só para leitura (não é a sua vez). */
   onToggle?: (cardId: CardId) => void;
+  /** Mão abaixada: só uma faixa das cartas aparece. */
+  isLowered: boolean;
+  onToggleLowered: () => void;
 }
 
 /** Variável CSS com o giro da carta no leque (valor dinâmico, por isso fica no `style`). */
@@ -17,13 +20,25 @@ type FanCardStyle = CSSProperties & { '--fan-angle': string };
 /**
  * Mão em leque do modo 3D: as cartas ficam abertas em arco, meio escondidas na borda da tela.
  * Passando o mouse (ou o foco do teclado), a carta sobe, endireita e mostra o texto inteiro.
+ * O jogador pode abaixar a mão até sobrar só uma faixa, para ver melhor a mesa.
  */
-export function FanHand({ cards, selected, onToggle }: FanHandProps) {
+export function FanHand({ cards, selected, onToggle, isLowered, onToggleLowered }: FanHandProps) {
   const canPick = onToggle !== undefined;
   const angles = fanAngles(cards.length);
 
   return (
-    <section className={styles.hand} aria-label="Sua mão">
+    <section
+      className={isLowered ? `${styles.hand} ${styles.lowered}` : styles.hand}
+      aria-label="Sua mão"
+    >
+      <button
+        type="button"
+        className={styles.toggle}
+        aria-expanded={!isLowered}
+        onClick={onToggleLowered}
+      >
+        {isLowered ? 'Levantar cartas ▴' : 'Abaixar cartas ▾'}
+      </button>
       <ul className={styles.fan}>
         {cards.map((card, index) => {
           const order = selected.indexOf(card.id);
