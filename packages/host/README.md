@@ -8,19 +8,26 @@ net (conexão) ──► protocol (valida) ──► game-host ──► engine 
                 visão filtrada de cada um ◄─┘
 ```
 
-| Arquivo           | O que faz                                                                          |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| `game-host.ts`    | `createGameHost`: entrada, reconexão, saída, expulsão, jogadas e envio das visões. |
-| `registry.ts`     | Liga cada jogador (id + token secreto) à conexão atual dele.                       |
-| `phase-timers.ts` | Prazos automáticos: estouro de tempo e próxima rodada depois de 7 s de resultado.  |
-| `rate-limit.ts`   | Anti-spam: rajada de até 30 mensagens, depois 15 por segundo por conexão.          |
-| `skin-sync.ts`    | Guarda a skin de cada jogador e a reenvia a todos só quando muda.                  |
+| Arquivo             | O que faz                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `game-host.ts`      | `createGameHost`: entrada, reconexão, saída, expulsão, jogadas e envio das visões. |
+| `registry.ts`       | Liga cada jogador (id + token secreto) à conexão atual dele.                       |
+| `phase-timers.ts`   | Prazos automáticos: estouro de tempo e próxima rodada depois de 7 s de resultado.  |
+| `rate-limit.ts`     | Anti-spam: rajada de até 30 mensagens, depois 15 por segundo por conexão.          |
+| `skin-sync.ts`      | Guarda a skin de cada jogador e a reenvia a todos só quando muda.                  |
+| `presence-relay.ts` | Repassa a presença (olhar, mãos, carta em foco) de cada um para os outros.         |
 
 ## Skins
 
 - Cada jogador envia a sua (`setSkin`) ao entrar; o anfitrião repassa (`skin`) a todos os conectados.
 - Quem chega (ou reconecta) recebe as skins de todos logo após o `welcome`.
 - Trocas seguidas são limitadas (4 de uma vez, depois uma a cada 4 s); a mesma skin não é reenviada.
+
+## Presença
+
+- Cada jogador envia a sua (`presence`) quando muda (no máximo ~7 por segundo); o anfitrião repassa aos outros.
+- Quem chega (ou reconecta) recebe a presença de todos logo após o `welcome`. Quem sai é esquecido.
+- Não entra no estado da partida nem dispara renderização: a mesa 3D lê com `readPresence()` a cada quadro.
 
 ## Regras de entrada e reconexão
 

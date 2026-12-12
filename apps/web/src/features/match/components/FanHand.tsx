@@ -12,6 +12,8 @@ interface FanHandProps {
   /** Mão abaixada: só uma faixa das cartas aparece. */
   isLowered: boolean;
   onToggleLowered: () => void;
+  /** Avisa qual carta está com o mouse ou o foco em cima (`null` = nenhuma). */
+  onHover?: (index: number | null) => void;
 }
 
 /** Variável CSS com o giro da carta no leque (valor dinâmico, por isso fica no `style`). */
@@ -22,7 +24,14 @@ type FanCardStyle = CSSProperties & { '--fan-angle': string };
  * Passando o mouse (ou o foco do teclado), a carta sobe, endireita e mostra o texto inteiro.
  * O jogador pode abaixar a mão até sobrar só uma faixa, para ver melhor a mesa.
  */
-export function FanHand({ cards, selected, onToggle, isLowered, onToggleLowered }: FanHandProps) {
+export function FanHand({
+  cards,
+  selected,
+  onToggle,
+  isLowered,
+  onToggleLowered,
+  onHover,
+}: FanHandProps) {
   const canPick = onToggle !== undefined;
   const angles = fanAngles(cards.length);
 
@@ -52,6 +61,10 @@ export function FanHand({ cards, selected, onToggle, isLowered, onToggleLowered 
                 aria-disabled={!canPick}
                 aria-pressed={canPick ? isSelected : undefined}
                 onClick={() => onToggle?.(card.id)}
+                onMouseEnter={() => onHover?.(index)}
+                onMouseLeave={() => onHover?.(null)}
+                onFocus={() => onHover?.(index)}
+                onBlur={() => onHover?.(null)}
               >
                 {isSelected && (
                   <span className={styles.order} aria-label={`escolha ${order + 1}`}>

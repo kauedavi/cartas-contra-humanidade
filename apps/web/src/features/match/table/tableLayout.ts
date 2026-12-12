@@ -14,6 +14,7 @@ import {
   type Vec3,
 } from '@/scene/lite';
 import { nameOf } from '../matchView';
+import { BLACK_DRAW_S, seatHandsPoint } from './tablePoints';
 
 /**
  * Onde cada coisa fica na mesa 3D, calculado a partir da visão do jogador.
@@ -45,6 +46,10 @@ export interface TableCardModel {
   readonly isFaceUp: boolean;
   readonly isHighlighted: boolean;
   readonly stackSize: number;
+  /** De onde a carta sai ao aparecer (ex.: a mão de quem jogou); sem isso, cai do alto. */
+  readonly from?: Vec3;
+  /** Espera antes de aparecer, em segundos (ex.: a preta espera o Czar pegá-la do monte). */
+  readonly delayS?: number;
   /** Ação ao clicar; `null` = a carta não é clicável. */
   readonly action: CardAction | null;
 }
@@ -135,7 +140,13 @@ export function tableCardsOf(
           ? [playedPile(phase.roundNumber, playerId, seat.angle, radius, phase.blackCard.pick)]
           : [];
       });
-      return [blackCardModel(phase.roundNumber, phase.blackCard, [0, TABLE_HEIGHT, 0]), ...played];
+      // O Czar pega a preta do monte e a põe no centro: a carta sai da mão dele.
+      const czarSeat = seats.find((seat) => seat.player.id === phase.czarId);
+      const black: TableCardModel = {
+        ...blackCardModel(phase.roundNumber, phase.blackCard, [0, TABLE_HEIGHT, 0]),
+        ...(czarSeat && { from: seatHandsPoint(czarSeat.angle, radius), delayS: BLACK_DRAW_S }),
+      };
+      return [black, ...played];
     }
     case 'judging': {
       const isCzar = phase.czarId === view.playerId;
@@ -228,6 +239,7 @@ function playedPile(
     color: 'white',
     text: '',
     position: pointOnCircle(angle, radius * PLAYED_CARD_DISTANCE, TABLE_HEIGHT),
+    from: seatHandsPoint(angle, radius),
     rotationY: angle,
     width: PLAYED_CARD_WIDTH,
     isFaceUp: false,

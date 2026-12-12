@@ -2,7 +2,7 @@ import type { ExpressionId, Skin } from '@cah/customization';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { ConeGeometry, CylinderGeometry, MathUtils, type Group } from 'three';
-import { Avatar, HEAD_RADIUS, hatTop, headTopY } from './avatar';
+import { Avatar, HEAD_RADIUS, hatTop, headTopY, type AvatarLive } from './avatar';
 import { NameLabel } from './NameLabel';
 
 // Geometrias da coroa do Czar, compartilhadas por todos os peões.
@@ -28,13 +28,29 @@ export interface PawnProps {
   isCelebrating: boolean;
   /** Desconectado: fica meio transparente. */
   isDimmed: boolean;
+  /** Quantas cartas ele tem na mão. */
+  cardCount: number;
+  /** O que o jogador está fazendo agora (olhar, cartas), lido a cada quadro. */
+  readLive: () => AvatarLive | null;
+  /** Semente das ações à toa (cada lugar da mesa faz coisas diferentes). */
+  seed: number;
 }
 
 /**
- * Peão de um jogador na mesa: o boneco com a skin dele, a coroa quando é o Czar
+ * Lugar de um jogador na mesa: o boneco com a skin dele, a coroa quando é o Czar
  * e a plaquinha de nome. A frente aponta para +Z; quem posiciona gira o peão para a mesa.
  */
-export function Pawn({ skin, expression, label, isCzar, isCelebrating, isDimmed }: PawnProps) {
+export function Pawn({
+  skin,
+  expression,
+  label,
+  isCzar,
+  isCelebrating,
+  isDimmed,
+  cardCount,
+  readLive,
+  seed,
+}: PawnProps) {
   const body = useRef<Group>(null);
   const crown = useRef<Group>(null);
   const top = headTopY(hatTop(skin.hat, HEAD_RADIUS));
@@ -63,7 +79,11 @@ export function Pawn({ skin, expression, label, isCzar, isCelebrating, isDimmed 
       <Avatar
         skin={skin}
         expression={expression}
-        pose={isCelebrating ? 'celebrate' : 'idle'}
+        place="table"
+        isCelebrating={isCelebrating}
+        cardCount={cardCount}
+        readLive={readLive}
+        seed={seed}
         isDimmed={isDimmed}
       />
       <group ref={crown} position-y={top + CROWN_GAP} scale={0}>

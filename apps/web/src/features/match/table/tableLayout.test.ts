@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS, type PhaseView, type PlayerView, type PublicPlayer } from '@cah/engine';
 import { describe, expect, it } from 'vitest';
-import { answerPositions, answerText, seatsOf, tableCardsOf } from './tableLayout';
+import { answerPositions, answerText, seatsOf, tableCardsOf, tableRadiusOf } from './tableLayout';
+import { seatHandsPoint } from './tablePoints';
 
 const player = (id: string): PublicPlayer => ({
   id,
@@ -66,6 +67,32 @@ describe('tableCardsOf', () => {
     expect(cards.map((card) => card.color)).toEqual(['black', 'white']);
     expect(cards[1]?.isFaceUp).toBe(false);
     expect(cards[1]?.text).toBe('');
+  });
+
+  it('a pilha jogada sai da mão de quem jogou, e a preta sai da mão do Czar', () => {
+    const phase: PhaseView = {
+      kind: 'playing',
+      roundNumber: 1,
+      czarId: 'ana',
+      blackCard,
+      participants: ['bia', 'caio'],
+      submittedIds: ['bia'],
+      deadline: null,
+      yourSubmission: null,
+    };
+    const view = viewOf('caio', phase);
+    const seats = seatsOf(view);
+    const handsOf = (id: string) =>
+      seatHandsPoint(seats.find((seat) => seat.player.id === id)!.angle, tableRadiusOf(view));
+    const [black, played] = tableCardsOf(view, null);
+    expect(black?.from).toEqual(handsOf('ana'));
+    expect(black?.delayS).toBeGreaterThan(0);
+    expect(played?.from).toEqual(handsOf('bia'));
+  });
+
+  it('no julgamento, a carta preta já está na mesa (não sai de mão nenhuma)', () => {
+    const [black] = tableCardsOf(viewOf('bia', judging(0)), null);
+    expect(black?.from).toBeUndefined();
   });
 
   it('a carta preta mostra a lacuna como traço comprido', () => {

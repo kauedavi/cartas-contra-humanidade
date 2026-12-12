@@ -1,19 +1,32 @@
-import { isFaceImageVisible, type ExpressionId, type Skin } from '@cah/customization';
-import { accessoryLook } from './accessories';
-import { HEAD_SCALE, HEAD_Y } from './dimensions';
-import { inkFor } from './face/palette';
-import { FloatingHands, type HandsPose } from './FloatingHands';
-import { HAT_MODELS } from './hats';
-import { PartsModel } from './PartsModel';
-import { FACE_GEOMETRY, HEAD_GEOMETRY, PawnBody } from './PawnBody';
-import { useFaceTexture } from './useFaceTexture';
-import { useLoadedImage } from './useLoadedImage';
+import type { ExpressionId, Skin } from '@cah/customization';
+import { useFrame } from '@react-three/fiber';
+import { useState } from 'react';
+import { Arms } from './Arms';
+import { BeanBody } from './BeanBody';
+import { Head } from './Head';
+import { HeldCards } from './HeldCards';
+import { createAvatarRig } from './rig/avatarRig';
+import type { AvatarPlace } from './rig/idleActions';
+import { rigTargets, type AvatarLive, type RigInput } from './rig/rigTargets';
 
 export interface AvatarProps {
   skin: Skin;
   /** Expressão atual (muda com os eventos do jogo; o padrão vem da skin). */
   expression: ExpressionId;
-  pose?: HandsPose;
+  /** Em pé (lobby, editor) ou à mesa da partida. */
+  place?: AvatarPlace;
+  isCelebrating?: boolean;
+  /** Cartas na mão do jogador (aparecem só o verso, na mão ou na mesa). */
+  cardCount?: number;
+  /**
+   * O que o jogador está fazendo (olhar, mãos, carta em foco), lido a cada quadro,
+   * sem re-renderizar. Sem isso, o boneco olha para a frente e larga as cartas na mesa.
+   */
+  readLive?: () => AvatarLive | null;
+  /** Semente das ações à toa: bonecos diferentes fazem coisas diferentes. */
+  seed?: number;
+  /** Faz coisas à toa (coçar a cabeça, se espreguiçar...). Falso = só respira. */
+  isFidgeting?: boolean;
   /** Meio transparente (ex.: jogador desconectado). */
   isDimmed?: boolean;
 }
@@ -21,47 +34,46 @@ export interface AvatarProps {
 const DIMMED_OPACITY = 0.35;
 
 /**
- * O boneco completo (etapa 5): peão na cor da skin, rosto em camadas (foto, olhos, boca,
- * decalques), chapéu, acessório e as mãos flutuantes. A frente aponta para +Z.
+ * O boneco completo: corpo de feijão na cor da skin, cabeça com rosto, chapéu e acessório,
+ * braços finos com mãos de quatro dedos e, à mesa, as cartas dele. A frente aponta para +Z.
+ * A animação (olhar, mãos, ações à toa) é calculada pelo rig e só mexe em refs.
  */
-export function Avatar({ skin, expression, pose = 'idle', isDimmed = false }: AvatarProps) {
+export function Avatar({
+  skin,
+  expression,
+  place = 'standing',
+  isCelebrating = false,
+  cardCount = 0,
+  readLive,
+  seed = 0,
+  isFidgeting = true,
+  isDimmed = false,
+}: AvatarProps) {
   const opacity = isDimmed ? DIMMED_OPACITY : 1;
-  const accessory = accessoryLook(skin.faceAccessory);
-  const image = useLoadedImage(isFaceImageVisible(skin) ? skin.face.image : null);
-  const faceTexture = useFaceTexture({
-    expression,
-    image,
-    showEyes: skin.face.showEyes,
-    showMouth: skin.face.showMouth,
-    ink: inkFor(skin.bodyColor),
-    decal: accessory?.decal ?? null,
+  const hasCards = place === 'table' && cardCount > 0;
+  const inputAt = (time: number): RigInput => ({
+    place,
+    isCelebrating,
+    live: readLive?.() ?? null,
+    hasCards,
+    isFidgeting,
+    time,
+    seed,
+  });
+  const [rig] = useState(() => createAvatarRig(rigTargets(inputAt(0))));
+
+  useFrame(({ clock }, delta) => {
+    rig.step(rigTargets(inputAt(clock.elapsedTime)), delta);
   });
 
   return (
     <group>
-      <PawnBody color={skin.bodyColor} opacity={opacity} />
-      <group position-y={HEAD_Y} scale={HEAD_SCALE}>
-        <mesh geometry={HEAD_GEOMETRY}>
-          <meshStandardMaterial
-            color={skin.bodyColor}
-            roughness={0.45}
-            transparent={opacity < 1}
-            opacity={opacity}
-          />
-        </mesh>
-        <mesh geometry={FACE_GEOMETRY}>
-          <meshStandardMaterial
-            map={faceTexture}
-            transparent
-            opacity={opacity}
-            roughness={0.6}
-            depthWrite={false}
-          />
-        </mesh>
-        {skin.hat !== 'none' && <PartsModel key={skin.hat} model={HAT_MODELS[skin.hat]} />}
-        {accessory?.model && <PartsModel key={skin.faceAccessory} model={accessory.model} />}
-      </group>
-      <FloatingHands color={skin.handColor} opacity={opacity} pose={pose} />
+      <BeanBody color={skin.bodyColor} opacity={opacity} />
+      <Head skin={skin} expression={expression} opacity={opacity} rig={rig} />
+      <Arms rig={rig} armColor={skin.bodyColor} handColor={skin.handColor} opacity={opacity} />
+      {hasCards && (
+        <HeldCards rig={rig} count={cardCount} readHover={() => readLive?.()?.hover ?? null} />
+      )}
     </group>
   );
 }

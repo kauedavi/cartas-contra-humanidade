@@ -3,6 +3,7 @@ import type { PlayerId, PlayerView, PublicPlayer } from '@cah/engine';
 import { Canvas } from '@react-three/fiber';
 import {
   CameraRig,
+  CardDeck3D,
   Pawn,
   PlayingCard3D,
   Room,
@@ -10,12 +11,16 @@ import {
   Table,
   facingCenter,
   pointOnCircle,
+  type AvatarLive,
 } from '@/scene';
 import { playerSkin } from '@/shared/skin';
 import { czarIdOf } from '../matchView';
 import { shotFor, showsOwnPawn, type Cinematic } from './cinematics';
+import { FlyingCards } from './FlyingCards';
 import { pawnExpression } from './pawnExpression';
 import { seatsOf, tableCardsOf, tableRadiusOf, type CardAction } from './tableLayout';
+import { DECK_POINTS } from './tablePoints';
+import { useCardFlights } from './useCardFlights';
 import styles from './MatchTable3D.module.css';
 
 const CAMERA = { fov: 55, near: 0.05, far: 40, position: [0, 2.5, 4] as [number, number, number] };
@@ -26,18 +31,22 @@ interface MatchTable3DProps {
   /** Resposta marcada pelo Czar (destacada na mesa). */
   chosenAnswer: number | null;
   cinematic: Cinematic | null;
+  /** O que cada jogador está fazendo agora (olhar, cartas na mão), lido a cada quadro. */
+  readPresence: (playerId: PlayerId) => AvatarLive | null;
   onCardAction: (action: CardAction) => void;
 }
 
 /**
- * Mesa 3D da partida: os bonecos de cada jogador nos lugares, cartas na mesa e a câmera em primeira pessoa
- * ou num momento de cinema. Só desenha: as regras continuam no anfitrião.
+ * Mesa 3D da partida: os bonecos de cada jogador nos lugares (olhando e segurando as cartas
+ * como o jogador de verdade), os montes de compra, as cartas na mesa e a câmera em primeira
+ * pessoa ou num momento de cinema. Só desenha: as regras continuam no anfitrião.
  */
 export function MatchTable3D({
   view,
   skins,
   chosenAnswer,
   cinematic,
+  readPresence,
   onCardAction,
 }: MatchTable3DProps) {
   const seats = seatsOf(view);
@@ -52,12 +61,15 @@ export function MatchTable3D({
     seats.find((seat) => seat.player.id === cinematic?.focusPlayerId)?.angle ?? null;
   const shot = shotFor(cinematic, { radius, focusAngle });
   const visibleSeats = seats.filter((seat) => !seat.isMe || showsOwnPawn(cinematic));
+  const flights = useCardFlights(view);
 
   return (
     <div className={styles.scene} role="img" aria-label="Mesa 3D da partida">
       <Canvas camera={CAMERA} dpr={[1, 2]}>
         <Room />
         <Table radius={radius} />
+        <CardDeck3D color="white" position={DECK_POINTS.white} rotationY={0.12} />
+        <CardDeck3D color="black" position={DECK_POINTS.black} rotationY={-0.1} />
         {visibleSeats.map((seat) => {
           const skin = playerSkin(skins, seat.player.id, seat.index);
           return (
@@ -73,6 +85,9 @@ export function MatchTable3D({
                 isCzar={seat.player.id === czarId}
                 isCelebrating={seat.player.id === roundWinnerId}
                 isDimmed={!seat.player.connected}
+                cardCount={seat.player.handSize}
+                readLive={() => readPresence(seat.player.id)}
+                seed={seat.index + 1}
               />
             </group>
           );
@@ -84,6 +99,7 @@ export function MatchTable3D({
             onSelect={action ? () => onCardAction(action) : undefined}
           />
         ))}
+        <FlyingCards batch={flights} seats={seats} radius={radius} />
         <CameraRig shot={shot} />
       </Canvas>
     </div>

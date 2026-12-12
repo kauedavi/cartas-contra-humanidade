@@ -8,7 +8,7 @@
 ## 1. Visão geral
 
 Jogo de cartas multiplayer **3D no navegador (PC)**, de 3 a 10 jogadores, baseado em _Cartas Contra a Humanidade_.
-Os jogadores são bonecos em formato de **peão com mãos flutuantes**, sentados ao redor de uma mesa em uma sala
+Os jogadores são bonecos cartoon em formato de **feijão** (cabeção, braços finos e perninhas, estilo Fall Guys), sentados ao redor de uma mesa em uma sala
 temática ("o quarto de um viciado em jogos"), em visão de **primeira pessoa**.
 
 - **Sem servidor de jogo:** o navegador de um jogador (o **anfitrião**) controla a partida; os demais se conectam a ele por **WebRTC (P2P)**.
@@ -90,7 +90,8 @@ temática ("o quarto de um viciado em jogos"), em visão de **primeira pessoa**.
 
 ### 2.6 Personagem e personalização
 
-**Corpo:** peão cartoon com cabeça esférica, corpo afunilado e base, mais **duas mãos flutuantes** de 4 dedos (cartoon).
+**Corpo:** boneco cartoon em formato de feijão: cabeça redonda que se funde num corpo de pera, braços finos com mãos de
+4 dedos, perninhas curtas e pés arredondados (referência: Fall Guys).
 
 | ID    | Requisito                                                                                                                                                                                                         |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -113,6 +114,13 @@ temática ("o quarto de um viciado em jogos"), em visão de **primeira pessoa**.
 convencido; o vencedor da rodada ri e os outros reagem (triste, bravo, chocado ou enojado); no fim, o campeão fica
 com estrelas nos olhos e os outros choram; quem cai "dorme". Fora disso, vale a expressão padrão da skin.
 
+**Presença na mesa:** cada boneco mostra o que o jogador está fazendo de verdade. A cabeça segue o mouse dele (o
+mesmo olhar da câmera em primeira pessoa); enquanto ele olha a mão, o boneco segura o leque de cartas (só o verso)
+e levanta a carta que está com o mouse em cima; ao abaixar as cartas, ele as larga na mesa e volta a olhar ao
+redor. Parado, o boneco faz coisas à toa (coçar a cabeça, se espreguiçar, tamborilar na mesa, mão no queixo...).
+Os montes de compra ficam na mesa: as cartas voam do monte para a mão de quem compra, e o Czar pega a carta preta
+do monte e a põe no centro. Essas informações vão por uma mensagem leve (`presence`), fora do estado da partida.
+
 ### 2.7 Emotes, animações e chat
 
 | ID    | Requisito                                                                                                                                                                                             |
@@ -120,7 +128,8 @@ com estrelas nos olhos e os outros choram; quem cai "dorme". Fora disso, vale a 
 | RE-01 | **Roda de emotes** (tecla de atalho, ex.: segurar `E`) com 8 a 12 opções.                                                                                                                             |
 | RE-02 | Emotes de **mão:** dedo do meio, joinha, joinha para baixo, aplauso, facepalm, acenar, apontar, socar a mesa, "chef's kiss", dar de ombros, mão no queixo (pensativo), contar dinheiro (para o Czar). |
 | RE-03 | Emotes de **rosto:** trocam a expressão por alguns segundos (irritado, rindo, chocado...).                                                                                                            |
-| RE-04 | **Animações automáticas:** segurar o leque de cartas, jogar a carta na mesa, coroa aparecendo no Czar, comemorar ao ganhar ponto, cara de entediado quando estiver esperando muito tempo.             |
+| RE-04 | **Animações automáticas:** segurar o leque de cartas, jogar a carta na mesa, coroa aparecendo no Czar, comemorar ao ganhar ponto, cara de entediado quando estiver esperando muito tempo. ✅          |
+| RE-07 | Ao fazer um emote de mão, o boneco larga as cartas na mesa; uma tecla volta a pegá-las.                                                                                                               |
 | RE-05 | **Chat lateral retrátil** no canto, com notificação de mensagem nova quando fechado. Mensagens também aparecem como balão rápido acima do boneco.                                                     |
 | RE-06 | Limite de frequência para emotes e chat (evitar spam).                                                                                                                                                |
 
@@ -225,7 +234,7 @@ Cada etapa termina com algo **jogável ou testável**.
 | 2   | ✅ **Rede**                   | Criar e entrar em sala por código, anfitrião autoritativo, reconexão, entrada no meio da partida.                  |
 | 3   | ✅ **Protótipo 2D** ⭐        | **Partida completa jogável em 2D** (cartas na tela, sem 3D). Primeiro teste real com os amigos na mesma rede.      |
 | 4   | ✅ **Mesa 3D**                | Mesa, lugares de 3 a 10, cartas 3D animadas, câmera em primeira pessoa e momentos cinematográficos. Peões simples. |
-| 5   | ✅ **Personagem**             | Peão + mãos flutuantes, editor de skin, upload com recorte, expressões, chapéus e acessórios.                      |
+| 5   | ✅ **Personagem**             | Boneco feijão com braços (IK), olhar e leque sincronizados, ações à toa, montes de compra, editor de skin e foto.  |
 | 6   | **Social**                    | Emotes (mão e rosto), roda de emotes, chat lateral, sons e música.                                                 |
 | 7   | **A sala**                    | Quarto do viciado em jogos, iluminação, pôsteres, qualidade gráfica.                                               |
 | 8   | **Regras da casa + migração** | Reiniciar o Universo, Deus Está Morto, "Assumir controle".                                                         |

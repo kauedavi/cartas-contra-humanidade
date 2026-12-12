@@ -70,6 +70,7 @@ export function AvatarShowcase({
             phase={index}
             spin={spin}
             isSwaying={motion === 'sway'}
+            isAnimated={motion !== 'still'}
           />
         ))}
       </Canvas>
@@ -83,9 +84,11 @@ interface ShowcaseSlotProps {
   phase: number;
   spin: SpinControl;
   isSwaying: boolean;
+  /** Faz as ações à toa (falso para quem pede menos movimento). */
+  isAnimated: boolean;
 }
 
-function ShowcaseSlot({ avatar, x, phase, spin, isSwaying }: ShowcaseSlotProps) {
+function ShowcaseSlot({ avatar, x, phase, spin, isSwaying, isAnimated }: ShowcaseSlotProps) {
   const group = useRef<Group>(null);
 
   useFrame(({ clock }) => {
@@ -100,7 +103,12 @@ function ShowcaseSlot({ avatar, x, phase, spin, isSwaying }: ShowcaseSlotProps) 
         <meshBasicMaterial color="#000000" transparent opacity={0.25} />
       </mesh>
       <group ref={group}>
-        <Avatar skin={avatar.skin} expression={avatar.expression} />
+        <Avatar
+          skin={avatar.skin}
+          expression={avatar.expression}
+          seed={phase}
+          isFidgeting={isAnimated}
+        />
       </group>
       {avatar.label && (
         <NameLabel

@@ -2,3 +2,4 @@ export { Button, type ButtonProps } from './Button';
 export { Card, type CardProps } from './Card';
 export { FilledSentence, type FilledSentenceProps } from './FilledSentence';
 export { usePrefersReducedMotion } from './usePrefersReducedMotion';
+export { useWindowPointer, type WindowPointer } from './useWindowPointer';

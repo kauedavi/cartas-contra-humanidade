@@ -36,6 +36,10 @@ export interface PlayingCard3DProps {
   isHighlighted?: boolean;
   /** Quantas cartas formam esta pilha (respostas de "Escolha 2" ou "Escolha 3"). */
   stackSize?: number;
+  /** De onde a carta sai ao aparecer (ex.: a mão de quem jogou). Sem isso, ela cai do alto. */
+  from?: Vec3;
+  /** Segundos escondida antes de aparecer e começar a ir para o lugar. */
+  delayS?: number;
   /** Com `onSelect`, a carta é clicável (o cursor vira "mãozinha"). */
   onSelect?: () => void;
 }
@@ -54,26 +58,32 @@ export function PlayingCard3D({
   isFaceUp,
   isHighlighted = false,
   stackSize = 1,
+  from,
+  delayS = 0,
   onSelect,
 }: PlayingCard3DProps) {
   const root = useRef<Group>(null);
   const lifter = useRef<Group>(null);
   const flip = useRef<Group>(null);
   const face = useCardFaceTexture(color, text, footer);
-  // Posição inicial fixa (um pouco acima do destino): a carta aparece caindo na mesa.
+  // Posição inicial fixa (a origem pedida ou um pouco acima do destino, caindo na mesa).
   // Ela não muda depois, para o React não sobrescrever a animação a cada renderização.
   const [initial] = useState((): { position: Vec3; rotationY: number; flip: number } => ({
-    position: [position[0], position[1] + DROP_HEIGHT, position[2]],
+    position: from ?? [position[0], position[1] + DROP_HEIGHT, position[2]],
     rotationY,
     flip: isFaceUp ? 0 : Math.PI,
   }));
   const [accent] = useState(() => readCssToken('--color-card-highlight', '#ff006e'));
   // Virada em andamento: de qual giro saiu, para qual vai e quanto já andou (1 = parada).
   const flipState = useRef({ from: initial.flip, to: initial.flip, progress: 1 });
+  const waited = useRef(0);
 
   useFrame((_, delta) => {
     const group = root.current;
     if (!group || !lifter.current || !flip.current) return;
+    waited.current += delta;
+    group.visible = waited.current >= delayS;
+    if (!group.visible) return;
     const lift = isHighlighted ? LIFT_HEIGHT : 0;
     group.position.x = MathUtils.damp(group.position.x, position[0], MOVE_SPEED, delta);
     group.position.y = MathUtils.damp(group.position.y, position[1] + lift, MOVE_SPEED, delta);

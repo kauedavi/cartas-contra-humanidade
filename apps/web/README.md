@@ -10,14 +10,22 @@ src/
 │               match (partida: mesa 3D com a interface 2D por cima, ou só 2D),
 │               skin-editor (personalizar o boneco, com recorte da foto);
 │               depois: chat, emotes...
-├── scene/      peças 3D genéricas: sala, mesa, peões, cartas, câmera (index.ts)
+├── scene/      peças 3D genéricas: sala, mesa, bonecos, cartas, montes, câmera (index.ts)
 │   │           e cálculos sem Three.js (lite.ts, para a lógica e os testes)
-│   └── avatar/ o boneco: corpo, mãos, rosto em camadas (canvas), chapéus e acessórios
+│   └── avatar/ o boneco: corpo, braços (IK), rosto em camadas (canvas), chapéus e acessórios
 └── shared/     ui/ (componentes genéricos), styles/ (tokens + global), session/, skin/
 
 ## O boneco (`scene/avatar`)
 
-- **Corpo:** peão torneado (`PawnBody`) + duas mãos de 4 dedos flutuando (`FloatingHands`).
+- **Corpo:** feijão torneado (`BeanBody`) que se funde na cabeça pela tangente, perninhas e pés.
+  A cabeça (`Head`) gira inteira com o chapéu e o acessório para onde o boneco olha.
+- **Braços:** IK de dois ossos (`rig/armIk.ts`): o rig diz onde cada punho deve ficar e o cotovelo é calculado.
+  Mãos de 4 dedos (`HandModel`) e o leque de cartas (`HeldCards`), que vira um montinho na mesa.
+- **Animação (`rig/`):** tudo em funções puras e testadas. `rigTargets` decide a pose-alvo (em pé, à mesa,
+  segurando as cartas, comemorando) e mistura as ações à toa de `idleActions` (sorteadas pelo tempo e por uma
+  semente, sem estado); `avatarRig` persegue a pose suavemente. Os componentes só leem o rig no `useFrame`.
+- **Presença:** à mesa, o boneco lê a cada quadro o que o jogador está fazendo (`readLive`), sem re-renderizar.
+  O jogador local publica a dele em `features/match/usePresence.ts` (mouse, mãos, carta em foco).
 - **Rosto:** uma calota na frente da cabeça com uma textura desenhada num `<canvas>`, em camadas:
   foto → decalque de baixo → olhos e sobrancelhas → boca → extras (lágrimas, rubor...) → decalque de cima.
   Cada expressão é uma combinação de peças (`face/expressionFaces.ts`).

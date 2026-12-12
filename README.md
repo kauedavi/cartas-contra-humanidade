@@ -1,7 +1,7 @@
 # 🃏 Cartas Contra a Humanidade 3D
 
 Jogo de cartas multiplayer **3D no navegador**, de 3 a 10 amigos, baseado em _Cartas Contra a Humanidade_.
-Cada jogador é um peão cartoon personalizável, sentado ao redor de uma mesa num quarto bagunçado de gamer.
+Cada jogador é um boneco cartoon personalizável (formato de feijão, estilo Fall Guys), sentado ao redor de uma mesa num quarto bagunçado de gamer.
 
 - **Sem servidor de jogo:** o navegador de um dos jogadores (o **anfitrião**) controla a partida, e os outros se conectam direto a ele por **WebRTC (P2P)**.
 - **Hospedagem grátis:** a página é estática e fica no **GitHub Pages**.

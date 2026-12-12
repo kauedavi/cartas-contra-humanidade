@@ -1,6 +1,7 @@
 import type { Skin } from '@cah/customization';
 import type { GameError, GameSettings, PlayerId, PlayerView } from '@cah/engine';
 import type { JoinRejection, PlayerIntent } from './messages';
+import type { Presence } from './schemas/presence';
 
 /**
  * Contrato entre a "sessão" (rede + anfitrião) e a interface.
@@ -48,6 +49,13 @@ export interface GameSession {
   send(intent: PlayerIntent): void;
   /** Troca a aparência do próprio boneco (os outros jogadores recebem a nova). */
   setSkin(skin: Skin): void;
+  /** Atualiza a própria presença (olhar e cartas); os outros recebem. */
+  setPresence(presence: Presence): void;
+  /**
+   * Presença dos jogadores (a do próprio jogador pode não estar). Muda muitas vezes por segundo,
+   * por isso não avisa o `subscribe` (não re-renderiza a interface): a cena 3D lê a cada quadro.
+   */
+  readPresence(): Readonly<Record<PlayerId, Presence>>;
   /** Sai da sala. No anfitrião, fecha a sala para todos. */
   leave(): void;
 }

@@ -27,6 +27,7 @@ import {
 } from '@cah/protocol';
 import { DEFAULT_TIMING, createPhaseTimers, type HostTiming } from './phase-timers';
 import { createRateLimiter } from './rate-limit';
+import { createPresenceRelay } from './presence-relay';
 import { createRegistry } from './registry';
 import { createSkinSync } from './skin-sync';
 
@@ -70,6 +71,10 @@ export function createGameHost(options: GameHostOptions): HostSession {
     now,
   );
 
+  const presence = createPresenceRelay({
+    send: (peer, message) => send(peer, message),
+    attached: () => registry.attached(),
+  });
   const skins = createSkinSync({
     send: (peer, message) => send(peer, message),
     attached: () => registry.attached(),
@@ -196,6 +201,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
 
     send(peer, { type: 'welcome', playerId });
     skins.sendAllTo(peer);
+    presence.sendAllTo(peer, playerId);
     const before = state;
     dispatch({ type: 'setConnected', playerId, connected: true });
     if (state === before) sendView(playerId, peer); // sem mudança, o dispatch não enviou a visão
@@ -226,6 +232,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
     if (peer) transport.disconnect(peer);
     dispatch({ type: 'removePlayer', playerId });
     skins.forget(playerId);
+    presence.forget(playerId);
   }
 
   // ─── Mensagens dos jogadores ────────────────────────────────────────────
@@ -246,6 +253,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
     if (!playerId) return; // precisa se identificar antes
 
     if (message.type === 'leave') return removePlayer(playerId);
+    if (message.type === 'presence') return presence.update(playerId, message.presence);
     if (message.type === 'setSkin') {
       if (skinLimiter.allow(peer)) skins.update(playerId, message.skin);
       return;
@@ -266,6 +274,10 @@ export function createGameHost(options: GameHostOptions): HostSession {
       return () => listeners.delete(listener);
     },
     send: (intent) => runLocal(intentToAction(hostId, intent)),
+    setPresence(next) {
+      if (!closed) presence.update(hostId, next);
+    },
+    readPresence: () => presence.all(),
     setSkin(skin) {
       if (!closed) skins.update(hostId, skin);
     },

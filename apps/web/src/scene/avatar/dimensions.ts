@@ -1,7 +1,7 @@
-import type { Vec3 } from '../seating';
+import { TABLE_HEIGHT, type Vec3 } from '../seating';
 
 /**
- * Medidas do peão (em metros) e onde o rosto fica na cabeça.
+ * Medidas do boneco (em metros) e onde o rosto fica na cabeça.
  *
  * Chapéus e acessórios são desenhados em relação ao CENTRO DA CABEÇA, com a frente em +Z,
  * para uma cabeça de raio `HEAD_RADIUS`. A cabeça inteira (com chapéu e acessório) é então
@@ -10,12 +10,22 @@ import type { Vec3 } from '../seating';
 
 /** Raio da cabeça "de projeto", usado nos chapéus e acessórios. */
 export const HEAD_RADIUS = 0.2;
-/** Ampliação da cabeça no boneco (cabeção de desenho animado). */
-export const HEAD_SCALE = 1.25;
+/** Ampliação da cabeça no boneco (cabeção de desenho animado, que se funde no corpo). */
+export const HEAD_SCALE = 1.5;
 /** Altura do centro da cabeça, a partir do chão. */
-export const HEAD_Y = 1.12;
-/** Altura das mãos flutuantes paradas. */
-export const HANDS_Y = 0.78;
+export const HEAD_Y = 1.05;
+
+/**
+ * Ombros: de onde os braços saem do corpo. `x` é a distância até o meio
+ * (o lado +X é a esquerda do boneco, que olha para +Z).
+ */
+export const SHOULDER = { x: 0.22, y: 0.72, z: 0 } as const;
+/** Braço (ombro → cotovelo) e antebraço (cotovelo → punho). */
+export const ARM_LENGTHS = { upper: 0.28, lower: 0.28 } as const;
+/** Onde o boneco segura o leque de cartas: no meio, na frente do peito. */
+export const HELD_CARDS_POINT: Vec3 = [0, 0.78, 0.4];
+/** Onde ficam as cartas quando ele as põe na mesa (logo além da borda, entre as mãos). */
+export const TABLE_CARDS_POINT: Vec3 = [0, TABLE_HEIGHT + 0.006, 0.62];
 
 /**
  * O rosto é uma "calota" na frente da cabeça (um pedaço de esfera) com uma textura desenhada

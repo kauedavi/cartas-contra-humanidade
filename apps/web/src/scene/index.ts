@@ -4,10 +4,12 @@
  * Para cálculos sem carregar o Three.js, use `@/scene/lite`.
  */
 export * from './lite';
-export { Avatar, type AvatarProps, type HandsPose } from './avatar';
+export { Avatar, type AvatarLive, type AvatarPlace, type AvatarProps } from './avatar';
 export { AvatarShowcase, type ShowcaseAvatar, type ShowcaseMotion } from './AvatarShowcase';
 export { CameraRig } from './CameraRig';
 export { Pawn, type PawnProps } from './Pawn';
 export { PlayingCard3D, type PlayingCard3DProps } from './PlayingCard3D';
 export { Room } from './Room';
 export { Table } from './Table';
+export { CardDeck3D } from './CardDeck3D';
+export { FlyingCard3D, type FlyingCard3DProps } from './FlyingCard3D';

@@ -26,6 +26,7 @@ describe('mensagens do jogador', () => {
     { type: 'intent', intent: { type: 'revealNext' } },
     { type: 'intent', intent: { type: 'chooseWinner', answerIndex: 2 } },
     { type: 'setSkin', skin: { ...DEFAULT_SKIN, hat: 'pirate' } },
+    { type: 'presence', presence: { lookX: 0.5, lookY: -1, hands: 'holding', hover: 3 } },
     { type: 'leave' },
   ])('aceita $type', (message) => {
     expect(parseClientMessage(encodeMessage(message))).toEqual({ ok: true, message });
@@ -50,6 +51,22 @@ describe('mensagens do jogador', () => {
     [
       'skin com chapéu desconhecido',
       { v: PROTOCOL_VERSION, type: 'setSkin', skin: { ...DEFAULT_SKIN, hat: 'chapeu-hacker' } },
+    ],
+    [
+      'presença fora do limite',
+      {
+        v: PROTOCOL_VERSION,
+        type: 'presence',
+        presence: { lookX: 2, lookY: 0, hands: 'holding', hover: null },
+      },
+    ],
+    [
+      'presença com estado de mãos desconhecido',
+      {
+        v: PROTOCOL_VERSION,
+        type: 'presence',
+        presence: { lookX: 0, lookY: 0, hands: 'dançando', hover: null },
+      },
     ],
     ['não é objeto', 'olá'],
   ])('recusa mensagem inválida: %s', (_, data) => {
@@ -101,6 +118,11 @@ describe('mensagens do anfitrião', () => {
       { type: 'intentRejected' as const, error: 'not-czar' as const },
       { type: 'welcome' as const, playerId: 'p1' },
       { type: 'skin' as const, playerId: 'p1', skin: DEFAULT_SKIN },
+      {
+        type: 'presence' as const,
+        playerId: 'p1',
+        presence: { lookX: 0, lookY: 0, hands: 'resting' as const, hover: null },
+      },
     ]) {
       expect(parseHostMessage(encodeMessage(message))).toEqual({ ok: true, message });
     }

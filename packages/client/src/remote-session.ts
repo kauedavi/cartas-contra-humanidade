@@ -7,6 +7,7 @@ import {
   type ClientMessage,
   type GameSession,
   type HostMessage,
+  type Presence,
   type PlayerIdentity,
   type SessionCloseReason,
   type SessionSnapshot,
@@ -33,6 +34,8 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
   const listeners = new Set<() => void>();
   let identity = options.identity;
   let skin = options.skin ? skinForSharing(options.skin) : null;
+  let others: Readonly<Record<PlayerId, Presence>> = {};
+  let ownPresence: Presence | null = null;
 
   let snapshot: SessionSnapshot = {
     status: 'connecting',
@@ -86,6 +89,7 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
         update({ status: 'connected', playerId: message.playerId });
         // A cada (re)entrada: o anfitrião pode ser outro ou ter esquecido a skin.
         if (skin) sendMessage({ type: 'setSkin', skin });
+        if (ownPresence) sendMessage({ type: 'presence', presence: ownPresence });
         return;
       case 'rejected':
         update({ status: 'rejected', rejection: message.reason });
@@ -96,6 +100,10 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
         return;
       case 'intentRejected':
         update({ lastError: message.error });
+        return;
+      case 'presence':
+        // Não chama `update`: presença muda demais para re-renderizar a interface.
+        others = { ...others, [message.playerId]: message.presence };
         return;
       case 'skin':
         update({ skins: { ...snapshot.skins, [message.playerId]: message.skin } });
@@ -127,6 +135,11 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
       if (snapshot.lastError) update({ lastError: null });
       sendMessage({ type: 'intent', intent });
     },
+    setPresence(presence) {
+      ownPresence = presence;
+      if (snapshot.status === 'connected') sendMessage({ type: 'presence', presence });
+    },
+    readPresence: () => others,
     setSkin(next) {
       skin = skinForSharing(next);
       if (snapshot.status === 'connected') sendMessage({ type: 'setSkin', skin });

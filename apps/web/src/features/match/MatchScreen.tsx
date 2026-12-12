@@ -20,6 +20,7 @@ import type { CardAction } from './table/tableLayout';
 import { useCinematic } from './table/useCinematic';
 import { useAnswerChoice } from './useAnswerChoice';
 import { useCardSelection } from './useCardSelection';
+import { usePresence } from './usePresence';
 import { useViewMode } from './useViewMode';
 import styles from './MatchScreen.module.css';
 
@@ -63,6 +64,11 @@ export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: 
   });
   const isChoosingCards = phase.kind === 'playing' && role === 'player' && !hasSubmitted(view);
   const czarId = czarIdOf(phase);
+  // O boneco segura o leque enquanto o jogador olha a mão; abaixou as cartas, elas vão para a mesa.
+  const presence = usePresence(session, view.playerId, {
+    isHoldingCards: role !== 'czar' && !cinematic && (!is3D || !isHandLowered),
+    tracksPointer: is3D && !cinematic,
+  });
   const hand = {
     cards: view.hand,
     selected: isChoosingCards ? selection.selected : [],
@@ -103,6 +109,7 @@ export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: 
             skins={skins}
             chosenAnswer={answerChoice.chosen}
             cinematic={cinematic}
+            readPresence={presence.read}
             onCardAction={handleCardAction}
           />
         </Suspense>
@@ -152,6 +159,7 @@ export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: 
             {...hand}
             isLowered={isHandLowered}
             onToggleLowered={() => setHandLowered(!isHandLowered)}
+            onHover={presence.setHover}
           />
         </div>
       )}

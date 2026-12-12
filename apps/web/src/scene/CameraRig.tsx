@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { MathUtils, Vector3 } from 'three';
+import { useWindowPointer } from '@/shared/ui';
 import { resolveShot, type CameraShot } from './cameraShot';
 
 /** Quão rápido a câmera alcança o enquadramento (maior = mais rápido). */
@@ -48,20 +49,4 @@ export function CameraRig({ shot }: { shot: CameraShot }) {
   });
 
   return null;
-}
-
-/** Posição do mouse na janela, de -1 a 1 (y positivo = para cima). Guardada em ref, sem re-renderizar. */
-function useWindowPointer() {
-  const pointer = useRef({ x: 0, y: 0 });
-  useEffect(() => {
-    function handleMove(event: PointerEvent) {
-      pointer.current = {
-        x: (event.clientX / window.innerWidth) * 2 - 1,
-        y: -((event.clientY / window.innerHeight) * 2 - 1),
-      };
-    }
-    window.addEventListener('pointermove', handleMove);
-    return () => window.removeEventListener('pointermove', handleMove);
-  }, []);
-  return pointer;
 }
