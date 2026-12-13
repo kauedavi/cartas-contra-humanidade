@@ -108,6 +108,7 @@ function ActiveSession({ session }: { session: GameSession }) {
         players={view.players}
         skins={snapshot.skins}
         isActive={editingSkin === null}
+        aimsWithPointer={view.phase.kind !== 'lobby'}
       />
       {editingSkin && (
         <SkinEditor

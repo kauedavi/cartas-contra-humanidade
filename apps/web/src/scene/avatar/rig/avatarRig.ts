@@ -35,6 +35,8 @@ export interface AvatarRig {
 const HAND_SPEED = 7;
 const HEAD_SPEED = 5;
 const CARDS_SPEED = 4;
+/** O corpo é mais pesado que a cabeça: gira um pouco mais devagar. */
+const BODY_SPEED = 4;
 
 /** Cria o rig já parado na pose `initial` (os pedaços podem ler antes do primeiro `step`). */
 export function createAvatarRig(initial: RigPose): AvatarRig {
@@ -68,12 +70,14 @@ function approach(current: ResolvedPose, target: ResolvedPose, delta: number): R
   const hand = damping(HAND_SPEED, delta);
   const head = damping(HEAD_SPEED, delta);
   const cards = damping(CARDS_SPEED, delta);
+  const body = damping(BODY_SPEED, delta);
   return {
     left: approachHand(current.left, target.left, hand),
     right: approachHand(current.right, target.right, hand),
     headYaw: mix(current.headYaw, target.headYaw, head),
     headPitch: mix(current.headPitch, target.headPitch, head),
     headRoll: mix(current.headRoll, target.headRoll, head),
+    bodyYaw: mix(current.bodyYaw, target.bodyYaw, body),
     cardsInHand: mix(current.cardsInHand, target.cardsInHand, cards),
   };
 }

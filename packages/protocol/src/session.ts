@@ -2,7 +2,7 @@ import type { EmoteId, Skin } from '@cah/customization';
 import type { GameError, GameSettings, PlayerId, PlayerView } from '@cah/engine';
 import type { JoinRejection, PlayerIntent } from './messages';
 import type { Presence } from './schemas/presence';
-import type { ChatMessage } from './schemas/social';
+import type { ChatMessage, EmoteAim } from './schemas/social';
 
 /**
  * Contrato entre a "sessão" (rede + anfitrião) e a interface.
@@ -54,6 +54,8 @@ export type SocialSendResult = 'sent' | 'empty' | 'too-fast' | 'offline';
 export interface EmoteEvent {
   readonly playerId: PlayerId;
   readonly emote: EmoteId;
+  /** Para onde o emote foi mirado. */
+  readonly aim: EmoteAim;
 }
 
 export interface GameSession {
@@ -72,8 +74,8 @@ export interface GameSession {
   readPresence(): Readonly<Record<PlayerId, Presence>>;
   /** Envia uma mensagem no chat (RE-05). */
   sendChat(text: string): SocialSendResult;
-  /** Faz um emote (RE-01). */
-  sendEmote(emote: EmoteId): SocialSendResult;
+  /** Faz um emote (RE-01), mirado em `aim` (o boneco vira o corpo e o gesto para lá). */
+  sendEmote(emote: EmoteId, aim: EmoteAim): SocialSendResult;
   /**
    * Últimas mensagens do chat, das mais antigas para as mais novas (lista nova a cada mudança).
    * Fica fora do `getSnapshot` para uma mensagem não re-renderizar a partida inteira:

@@ -1,5 +1,6 @@
 import type { HandEmoteId } from '@cah/customization';
 import { TABLE_HEIGHT } from '../../seating';
+import { aimPose, type Aim } from './emoteAim';
 import { BACKWARD, DOWN, FORWARD, UP, blendPoses, envelope, hand, smoothstep } from './poseMath';
 import type { RigPose } from './rigTargets';
 
@@ -13,7 +14,18 @@ export interface HandEmotePlayback {
   readonly id: HandEmoteId;
   /** 0 no começo do emote, 1 no fim. */
   readonly progress: number;
+  /** Para onde o jogador mirou o emote. */
+  readonly aim: Aim;
 }
+
+/** Gestos que sobem ou descem conforme a altura do alvo (os outros só giram para ele). */
+const FOLLOWS_PITCH: ReadonlySet<HandEmoteId> = new Set([
+  'point',
+  'middle-finger',
+  'thumbs-up',
+  'thumbs-down',
+  'wave',
+]);
 
 /** Fração do emote usada para entrar e sair da pose (mais rápido que as ações à toa). */
 const EMOTE_EDGE = 0.12;
@@ -25,7 +37,9 @@ const REACH_Z = 0.45;
 
 /** A pose de base com o emote por cima. */
 export function withHandEmote(base: RigPose, emote: HandEmotePlayback, time: number): RigPose {
-  const target = emoteTarget(base, emote, time);
+  // O gesto é desenhado olhando para a frente (sem o olhar atual) e depois virado para a mira.
+  const forward = emoteTarget({ ...base, headYaw: 0, bodyYaw: 0 }, emote, time);
+  const target = aimPose(forward, emote.aim, FOLLOWS_PITCH.has(emote.id));
   return blendPoses(base, target, envelope(emote.progress, EMOTE_EDGE));
 }
 

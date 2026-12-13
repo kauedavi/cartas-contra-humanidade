@@ -264,7 +264,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
     if (message.type === 'leave') return removePlayer(playerId);
     if (message.type === 'presence') return presence.update(playerId, message.presence);
     if (message.type === 'chat') return void social.chat(playerId, message.text);
-    if (message.type === 'emote') return void social.emote(playerId, message.emote);
+    if (message.type === 'emote') return void social.emote(playerId, message.emote, message.aim);
     if (message.type === 'setSkin') {
       if (skinLimiter.allow(peer)) skins.update(playerId, message.skin);
       return;
@@ -290,7 +290,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
     },
     readPresence: () => presence.all(),
     sendChat: (text) => (closed ? 'offline' : social.chat(hostId, text)),
-    sendEmote: (emote) => (closed ? 'offline' : social.emote(hostId, emote)),
+    sendEmote: (emote, aim) => (closed ? 'offline' : social.emote(hostId, emote, aim)),
     getChat: social.getChat,
     subscribeChat: social.subscribeChat,
     onEmote: social.onEmote,

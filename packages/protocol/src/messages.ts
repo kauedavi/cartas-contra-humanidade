@@ -7,6 +7,7 @@ import {
   CHAT_HISTORY_SIZE,
   chatMessageSchema,
   chatTextSchema,
+  emoteAimSchema,
   emoteIdSchema,
 } from './schemas/social';
 
@@ -14,7 +15,7 @@ import {
  * Versão do protocolo. Aumente sempre que uma mensagem mudar de forma incompatível:
  * jogadores com versões diferentes do site recebem o aviso "version-mismatch".
  */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 
 // ─── Jogador → Anfitrião ────────────────────────────────────────────────────
 
@@ -45,7 +46,7 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
   /** Mensagem no chat (o anfitrião limpa o texto e carimba autor e horário). */
   z.object({ type: z.literal('chat'), text: chatTextSchema }),
   /** Gesto ou careta do boneco (RE-01). */
-  z.object({ type: z.literal('emote'), emote: emoteIdSchema }),
+  z.object({ type: z.literal('emote'), emote: emoteIdSchema, aim: emoteAimSchema }),
   /** Saída voluntária (diferente de cair: o lugar é liberado). */
   z.object({ type: z.literal('leave') }),
 ]);
@@ -88,7 +89,12 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
     messages: z.array(chatMessageSchema).max(CHAT_HISTORY_SIZE),
   }),
   /** Emote de um jogador (vai para todos, inclusive o autor). */
-  z.object({ type: z.literal('emote'), playerId: idSchema, emote: emoteIdSchema }),
+  z.object({
+    type: z.literal('emote'),
+    playerId: idSchema,
+    emote: emoteIdSchema,
+    aim: emoteAimSchema,
+  }),
 ]);
 export type HostMessage = z.infer<typeof hostMessageSchema>;
 

@@ -122,9 +122,11 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
       case 'chatHistory':
         social.replaceChat(message.messages);
         return;
-      case 'emote':
-        social.emitEmote({ playerId: message.playerId, emote: message.emote });
+      case 'emote': {
+        const { playerId, emote, aim } = message;
+        social.emitEmote({ playerId, emote, aim });
         return;
+      }
     }
   }
 
@@ -164,10 +166,10 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
       sendMessage({ type: 'chat', text: check.text });
       return 'sent';
     },
-    sendEmote(emote): SocialSendResult {
+    sendEmote(emote, aim): SocialSendResult {
       if (snapshot.status !== 'connected') return 'offline';
       if (!limits.allowEmote(SELF)) return 'too-fast';
-      sendMessage({ type: 'emote', emote });
+      sendMessage({ type: 'emote', emote, aim });
       return 'sent';
     },
     getChat: social.getChat,

@@ -62,6 +62,8 @@ export interface RigPose {
   readonly headYaw: number;
   readonly headPitch: number;
   readonly headRoll: number;
+  /** Giro do corpo para os lados (positivo = para a esquerda dele), para virar para onde mira. */
+  readonly bodyYaw: number;
   /** 1 = cartas no leque, na mão; 0 = cartas empilhadas na mesa. */
   readonly cardsInHand: number;
 }
@@ -74,6 +76,8 @@ const BREATH_SPEED = 1.6;
 const BREATH = 0.008;
 /** Distância entre as mãos que seguram o leque. */
 const HOLD_GRIP = 0.085;
+/** Fora dos emotes, o corpo acompanha só um pouco o olhar; a cabeça faz o resto. */
+const BODY_FOLLOW = 0.35;
 
 /** Os alvos do boneco neste instante. */
 export function rigTargets(input: RigInput): RigPose {
@@ -104,6 +108,7 @@ function standingPose(breath: number): RigPose {
     headYaw: 0,
     headPitch: 0.05,
     headRoll: 0,
+    bodyYaw: 0,
     cardsInHand: 0,
   };
 }
@@ -111,12 +116,14 @@ function standingPose(breath: number): RigPose {
 /** À mesa, com as cartas na mesa: mãos apoiadas e a cabeça segue o mouse do jogador. */
 function tablePose(breath: number, live: AvatarLive | null): RigPose {
   const handY = TABLE_HEIGHT + 0.04;
+  const lookYaw = -(live?.lookX ?? 0) * MOUSE_LOOK_LIMIT.yaw;
   return {
     left: hand([0.2, handY, 0.47 + breath], DOWN),
     right: hand([-0.2, handY, 0.47 + breath], DOWN),
-    headYaw: -(live?.lookX ?? 0) * MOUSE_LOOK_LIMIT.yaw,
+    headYaw: lookYaw,
     headPitch: TABLE_PITCH - (live?.lookY ?? 0) * MOUSE_LOOK_LIMIT.pitch,
     headRoll: 0,
+    bodyYaw: lookYaw * BODY_FOLLOW,
     cardsInHand: 0,
   };
 }
@@ -130,6 +137,7 @@ function holdingPose(breath: number, lookX: number): RigPose {
     headYaw: -lookX * 0.15,
     headPitch: CARDS_PITCH,
     headRoll: 0,
+    bodyYaw: 0,
     cardsInHand: 1,
   };
 }
@@ -142,6 +150,7 @@ function celebratePose(time: number): RigPose {
     headYaw: 0,
     headPitch: -0.2,
     headRoll: Math.sin(time * 6) * 0.12,
+    bodyYaw: 0,
     cardsInHand: 0,
   };
 }

@@ -12,7 +12,7 @@ e a interface `GameSession` que a interface (React) usa.
 | jogador → anfitrião | `setSkin`        | aparência do boneco (ao entrar e ao salvar o editor)        |
 | jogador → anfitrião | `presence`       | o que ele está fazendo: olhar, cartas na mão, carta em foco |
 | jogador → anfitrião | `chat`           | texto de uma mensagem do chat (até 200 caracteres)          |
-| jogador → anfitrião | `emote`          | id do emote (catálogo em `@cah/customization`)              |
+| jogador → anfitrião | `emote`          | id do emote (catálogo em `@cah/customization`) + mira       |
 | jogador → anfitrião | `leave`          | saída voluntária                                            |
 | anfitrião → jogador | `welcome`        | entrada aceita (com o `playerId` definitivo)                |
 | anfitrião → jogador | `rejected`       | motivo: sala cheia, nome em uso, versão diferente, expulso… |
@@ -22,7 +22,7 @@ e a interface `GameSession` que a interface (React) usa.
 | anfitrião → jogador | `presence`       | presença de outro jogador (`playerId` + presença)           |
 | anfitrião → jogador | `chat`           | mensagem nova (id, autor, nome, texto limpo, horário)       |
 | anfitrião → jogador | `chatHistory`    | últimas 50 mensagens, para quem entra ou reconecta          |
-| anfitrião → jogador | `emote`          | emote de um jogador (`playerId` + emote)                    |
+| anfitrião → jogador | `emote`          | emote de um jogador (`playerId` + emote + mira)             |
 
 Toda mensagem leva `v: PROTOCOL_VERSION`. **Mudou o formato? Aumente a versão**: assim, quem está
 com o site desatualizado recebe "version-mismatch" em vez de um erro estranho.
@@ -38,6 +38,9 @@ com o site desatualizado recebe "version-mismatch" em vez de um erro estranho.
   autor e horário e devolve a **todos, inclusive ao autor**. Os limites de frequência (`CHAT_RATE_LIMIT`,
   `EMOTE_RATE_LIMIT`) ficam aqui porque valem dos dois lados: o jogador confere antes de enviar (para
   avisar "calma!") e o anfitrião confere de novo ao receber (nunca confie na rede).
+- A mira do emote (`aim`: `yaw` de -1,8 a 1,8 e `pitch` de -1,2 a 1,2, em radianos; `yaw` positivo = para a
+  esquerda do boneco) diz para onde o boneco vira o corpo, a cabeça e o gesto (apontar, dedo do meio…).
+  `FORWARD_AIM` é olhar reto para a frente.
 - Os schemas usam os tipos do motor (`satisfies` / anotação), então o TypeScript avisa se ficarem desatualizados.
 
 ## `GameSession` (session.ts)

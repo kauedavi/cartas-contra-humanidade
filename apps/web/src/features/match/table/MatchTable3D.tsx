@@ -4,6 +4,7 @@ import { Canvas } from '@react-three/fiber';
 import {
   CameraRig,
   CardDeck3D,
+  FIRST_PERSON_FOV,
   Pawn,
   PlayingCard3D,
   Room,
@@ -24,7 +25,12 @@ import { DECK_POINTS } from './tablePoints';
 import { useCardFlights } from './useCardFlights';
 import styles from './MatchTable3D.module.css';
 
-const CAMERA = { fov: 55, near: 0.05, far: 40, position: [0, 2.5, 4] as [number, number, number] };
+const CAMERA = {
+  fov: FIRST_PERSON_FOV,
+  near: 0.05,
+  far: 40,
+  position: [0, 2.5, 4] as [number, number, number],
+};
 
 interface MatchTable3DProps {
   view: PlayerView;

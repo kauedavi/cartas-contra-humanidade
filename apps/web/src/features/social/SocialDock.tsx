@@ -1,11 +1,12 @@
 import { emoteById, type EmoteKind, type Skin } from '@cah/customization';
 import type { PlayerId, PublicPlayer } from '@cah/engine';
-import type { GameSession } from '@cah/protocol';
-import { useState } from 'react';
+import { FORWARD_AIM, type EmoteAim, type GameSession } from '@cah/protocol';
+import { useEffect, useState } from 'react';
+import { aimFromPointer } from '@/scene/lite';
 import { useBackgroundMusic } from '@/shared/audio';
 import { playerSkin } from '@/shared/skin';
 import { useSocialActivity } from '@/shared/social';
-import { isTypingTarget, useWindowKeys } from '@/shared/ui';
+import { freezeWindowPointer, isTypingTarget, useWindowKeys, useWindowPointer } from '@/shared/ui';
 import { ChatPanel } from './ChatPanel';
 import { EmoteWheel, emotesOf } from './EmoteWheel';
 import { SoundSettings } from './SoundSettings';
@@ -23,17 +24,42 @@ interface SocialDockProps {
   skins: Readonly<Record<PlayerId, Skin>>;
   /** Falso enquanto outra janela (ex.: editor de skin) está aberta: os atalhos param. */
   isActive: boolean;
+  /**
+   * Os emotes miram onde o mouse estava ao abrir a roda (na mesa em primeira pessoa).
+   * Falso no lobby, onde os bonecos estão de frente para quem olha.
+   */
+  aimsWithPointer: boolean;
 }
 
 /**
  * Canto social da tela (etapa 6): chat lateral retrátil, roda de emotes e volumes.
  * Atalhos: Enter abre o chat, segurar E abre a roda de emotes.
  */
-export function SocialDock({ session, playerId, players, skins, isActive }: SocialDockProps) {
+export function SocialDock({
+  session,
+  playerId,
+  players,
+  skins,
+  isActive,
+  aimsWithPointer,
+}: SocialDockProps) {
   const chat = useChatPanel(session, playerId);
   const [isSoundOpen, setSoundOpen] = useState(false);
   const { notice, show } = useNotice();
   const wheel = useEmoteWheel(sendEmote, isActive);
+  const pointer = useWindowPointer();
+
+  // Com a roda aberta, mexer o mouse para escolher não vira a câmera nem estraga a mira.
+  useEffect(() => {
+    freezeWindowPointer(wheel.state.isOpen);
+    return () => freezeWindowPointer(false);
+  }, [wheel.state.isOpen]);
+
+  /** Para onde mirar: o que estava debaixo do mouse quando a tecla E abriu a roda. */
+  function currentAim(): EmoteAim {
+    if (!aimsWithPointer || wheel.state.openedBy === 'button') return FORWARD_AIM;
+    return aimFromPointer(pointer.current, window.innerWidth / Math.max(1, window.innerHeight));
+  }
   const { emotes } = useSocialActivity(session);
   useSocialSounds(session, playerId);
   useBackgroundMusic();
@@ -41,7 +67,7 @@ export function SocialDock({ session, playerId, players, skins, isActive }: Soci
   function sendEmote(page: EmoteKind, index: number) {
     const emote = emotesOf(page)[index];
     if (!emote) return;
-    const result = session.sendEmote(emote.id);
+    const result = session.sendEmote(emote.id, currentAim());
     if (result !== 'sent') show(SEND_PROBLEM_TEXT[result]);
   }
 

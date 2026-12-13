@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveShot, type CameraShot } from './cameraShot';
+import { MOUSE_LOOK_LIMIT, aimFromPointer, resolveShot, type CameraShot } from './cameraShot';
 
 const center = { x: 0, y: 0 };
 
@@ -53,5 +53,23 @@ describe('resolveShot', () => {
     expect(later).not.toEqual(start);
     expect(Math.hypot(later[0], later[2])).toBeCloseTo(3);
     expect(later[1]).toBe(2);
+  });
+});
+
+describe('mira com o mouse', () => {
+  it('mouse no centro mira para a frente, um pouco para baixo', () => {
+    const aim = aimFromPointer({ x: 0, y: 0 }, 16 / 10);
+    expect(aim.yaw).toBeCloseTo(0);
+    expect(aim.pitch).toBeLessThan(0);
+  });
+
+  it('mouse na borda direita mira bem para a direita do boneco (yaw negativo)', () => {
+    const aim = aimFromPointer({ x: 1, y: 0 }, 16 / 10);
+    expect(aim.yaw).toBeLessThan(-MOUSE_LOOK_LIMIT.yaw);
+    expect(aim.yaw).toBeGreaterThan(-Math.PI / 2);
+  });
+
+  it('mouse em cima mira para cima', () => {
+    expect(aimFromPointer({ x: 0, y: 1 }, 1).pitch).toBeGreaterThan(0.5);
   });
 });

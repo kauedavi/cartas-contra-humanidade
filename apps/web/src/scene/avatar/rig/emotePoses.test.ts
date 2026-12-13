@@ -14,12 +14,13 @@ const HOLDING: RigInput = {
   time: 1,
   seed: 1,
 };
+const FORWARD = { yaw: 0, pitch: 0 };
 /** Sem braços, a mão não pode "descolar" do boneco. */
 const MAX_REACH = 0.6;
 
 const midway = (id: (typeof HAND_EMOTES)[number]['id']): RigInput => ({
   ...HOLDING,
-  emote: { id, progress: 0.5 },
+  emote: { id, progress: 0.5, aim: FORWARD },
 });
 
 describe('emotes de mão', () => {
@@ -49,8 +50,8 @@ describe('emotes de mão', () => {
   });
 
   it('entra e sai suavemente: no começo e no fim vale a pose normal', () => {
-    const start = rigTargets({ ...HOLDING, emote: { id: 'wave', progress: 0 } });
-    const end = rigTargets({ ...HOLDING, emote: { id: 'wave', progress: 1 } });
+    const start = rigTargets({ ...HOLDING, emote: { id: 'wave', progress: 0, aim: FORWARD } });
+    const end = rigTargets({ ...HOLDING, emote: { id: 'wave', progress: 1, aim: FORWARD } });
     const wave = rigTargets(midway('wave'));
     expect(start.right.wrist).toEqual(end.right.wrist);
     expect(wave.right.wrist[1]).toBeGreaterThan(start.right.wrist[1] + 0.2);
@@ -59,5 +60,32 @@ describe('emotes de mão', () => {
   it('o emote vale mais que a comemoração', () => {
     const celebrating = { ...midway('facepalm'), isCelebrating: true };
     expect(rigTargets(celebrating).headPitch).toBeGreaterThan(0.3); // cabeça baixa
+  });
+
+  it('vira o corpo, a cabeça e o gesto para onde o jogador mirou', () => {
+    const aimed = (yaw: number, pitch = 0): RigInput => ({
+      ...HOLDING,
+      emote: { id: 'point', progress: 0.5, aim: { yaw, pitch } },
+    });
+    const ahead = rigTargets(aimed(0));
+    const left = rigTargets(aimed(1));
+    expect(left.bodyYaw).toBeGreaterThan(0.8);
+    expect(left.headYaw).toBeGreaterThan(ahead.headYaw + 0.8);
+    // O dedo que apontava para a frente (+Z) agora aponta para a esquerda (+X).
+    expect(left.right.fingers?.[0]).toBeGreaterThan(0.5);
+    expect(rigTargets(aimed(-1)).right.fingers?.[0]).toBeLessThan(-0.5);
+  });
+
+  it('mirar para cima levanta a mão que aponta', () => {
+    const point = (pitch: number) =>
+      rigTargets({ ...HOLDING, emote: { id: 'point', progress: 0.5, aim: { yaw: 0, pitch } } });
+    expect(point(0.6).right.wrist[1]).toBeGreaterThan(point(0).right.wrist[1] + 0.1);
+    expect(point(0.6).right.fingers?.[1]).toBeGreaterThan(0.4);
+  });
+
+  it('gestos que não apontam só giram, sem inclinar', () => {
+    const clap = (pitch: number) =>
+      rigTargets({ ...HOLDING, emote: { id: 'clap', progress: 0.5, aim: { yaw: 0, pitch } } });
+    expect(clap(0.8).right.wrist[1]).toBeCloseTo(clap(0).right.wrist[1]);
   });
 });

@@ -79,3 +79,31 @@ function lookAround(
     eye[2] + Math.cos(yaw) * horizontal,
   ];
 }
+
+/** Abertura vertical da câmera em primeira pessoa (graus). */
+export const FIRST_PERSON_FOV = 55;
+/**
+ * Inclinação da câmera em primeira pessoa com o mouse no centro (rad, negativo = para baixo).
+ * Varia um pouco com o tamanho da mesa; para mirar um gesto, esta média basta.
+ */
+const FIRST_PERSON_BASE_PITCH = -0.2;
+
+/**
+ * Para onde o jogador mira, a partir do próprio lugar, com o mouse em `pointer` (-1 a 1):
+ * a direção da câmera (que já segue o mouse) mais o desvio do cursor dentro da tela.
+ * Assim o boneco aponta para o que está debaixo do cursor. `aspect` = largura / altura.
+ * `yaw` positivo = para a esquerda do boneco; `pitch` positivo = para cima.
+ */
+export function aimFromPointer(
+  pointer: { readonly x: number; readonly y: number },
+  aspect: number,
+): { yaw: number; pitch: number } {
+  const halfHeight = Math.tan(((FIRST_PERSON_FOV / 2) * Math.PI) / 180);
+  const halfWidth = halfHeight * aspect;
+  const x = Math.min(Math.max(pointer.x, -1), 1);
+  const y = Math.min(Math.max(pointer.y, -1), 1);
+  return {
+    yaw: -(x * MOUSE_LOOK_LIMIT.yaw + Math.atan(x * halfWidth)),
+    pitch: FIRST_PERSON_BASE_PITCH + y * MOUSE_LOOK_LIMIT.pitch + Math.atan(y * halfHeight),
+  };
+}

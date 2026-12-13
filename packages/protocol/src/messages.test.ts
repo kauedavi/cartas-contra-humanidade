@@ -28,7 +28,7 @@ describe('mensagens do jogador', () => {
     { type: 'setSkin', skin: { ...DEFAULT_SKIN, hat: 'pirate' } },
     { type: 'presence', presence: { lookX: 0.5, lookY: -1, hands: 'holding', hover: 3 } },
     { type: 'chat', text: 'kkkkkk' },
-    { type: 'emote', emote: 'middle-finger' },
+    { type: 'emote', emote: 'middle-finger', aim: { yaw: -1.2, pitch: 0.3 } },
     { type: 'leave' },
   ])('aceita $type', (message) => {
     expect(parseClientMessage(encodeMessage(message))).toEqual({ ok: true, message });
@@ -72,7 +72,15 @@ describe('mensagens do jogador', () => {
     ],
     ['chat vazio', { v: PROTOCOL_VERSION, type: 'chat', text: '' }],
     ['chat longo demais', { v: PROTOCOL_VERSION, type: 'chat', text: 'a'.repeat(201) }],
-    ['emote desconhecido', { v: PROTOCOL_VERSION, type: 'emote', emote: 'dancinha' }],
+    [
+      'emote desconhecido',
+      { v: PROTOCOL_VERSION, type: 'emote', emote: 'dancinha', aim: { yaw: 0, pitch: 0 } },
+    ],
+    ['emote sem mira', { v: PROTOCOL_VERSION, type: 'emote', emote: 'wave' }],
+    [
+      'mira fora do limite',
+      { v: PROTOCOL_VERSION, type: 'emote', emote: 'wave', aim: { yaw: 9, pitch: 0 } },
+    ],
     ['não é objeto', 'olá'],
   ])('recusa mensagem inválida: %s', (_, data) => {
     expect(parseClientMessage(data)).toEqual({ ok: false, reason: 'invalid' });
@@ -132,7 +140,12 @@ describe('mensagens do anfitrião', () => {
       },
       { type: 'chat' as const, message: chat },
       { type: 'chatHistory' as const, messages: [chat] },
-      { type: 'emote' as const, playerId: 'p1', emote: 'face-laugh' as const },
+      {
+        type: 'emote' as const,
+        playerId: 'p1',
+        emote: 'face-laugh' as const,
+        aim: { yaw: 0.5, pitch: -0.2 },
+      },
     ]) {
       expect(parseHostMessage(encodeMessage(message))).toEqual({ ok: true, message });
     }

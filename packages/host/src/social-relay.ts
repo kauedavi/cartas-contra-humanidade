@@ -2,6 +2,7 @@ import type { EmoteId } from '@cah/customization';
 import type { PlayerId } from '@cah/engine';
 import type { PeerId } from '@cah/net';
 import {
+  type EmoteAim,
   createSocialFeed,
   createSocialLimits,
   type HostMessage,
@@ -55,11 +56,11 @@ export function createSocialRelay(deps: SocialRelayDeps) {
       return 'sent';
     },
 
-    emote(playerId: PlayerId, emote: EmoteId): SocialSendResult {
+    emote(playerId: PlayerId, emote: EmoteId, aim: EmoteAim): SocialSendResult {
       if (deps.nameOf(playerId) === null) return 'offline';
       if (!limits.allowEmote(playerId)) return 'too-fast';
-      feed.emitEmote({ playerId, emote });
-      broadcast({ type: 'emote', playerId, emote });
+      feed.emitEmote({ playerId, emote, aim });
+      broadcast({ type: 'emote', playerId, emote, aim });
       return 'sent';
     },
 

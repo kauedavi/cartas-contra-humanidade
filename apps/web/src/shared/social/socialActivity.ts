@@ -1,11 +1,13 @@
 import { emoteById, type EmoteId } from '@cah/customization';
 import type { PlayerId } from '@cah/engine';
-import type { ChatMessage, EmoteEvent, GameSession } from '@cah/protocol';
+import type { ChatMessage, EmoteAim, EmoteEvent, GameSession } from '@cah/protocol';
 
 /** Emote que um jogador está fazendo agora. `key` muda a cada emote (o mesmo pode se repetir). */
 export interface ActiveEmote {
   readonly key: number;
   readonly emote: EmoteId;
+  /** Para onde o jogador mirou o emote. */
+  readonly aim: EmoteAim;
 }
 
 /** Mensagem que está num balão acima do boneco. `key` é o id da mensagem. */
@@ -66,9 +68,9 @@ export function createSocialActivity(session: SocialSource) {
     timers.add(timer);
   }
 
-  function handleEmote({ playerId, emote }: EmoteEvent): void {
+  function handleEmote({ playerId, emote, aim }: EmoteEvent): void {
     const key = ++emoteCount;
-    set({ ...activity, emotes: { ...activity.emotes, [playerId]: { key, emote } } });
+    set({ ...activity, emotes: { ...activity.emotes, [playerId]: { key, emote, aim } } });
     expire('emotes', playerId, key, emoteById(emote).durationMs);
   }
 

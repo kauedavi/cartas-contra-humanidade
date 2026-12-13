@@ -45,3 +45,17 @@ export function lerpVec(a: Vec3, b: Vec3, t: number): Vec3 {
 export function withoutComponent(a: Vec3, unit: Vec3): Vec3 {
   return sub(a, scale(unit, dot(a, unit)));
 }
+
+/** Gira em torno do eixo vertical (positivo = a frente, +Z, vai para a esquerda, +X). */
+export function rotateY(a: Vec3, angle: number): Vec3 {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return [a[0] * cos + a[2] * sin, a[1], -a[0] * sin + a[2] * cos];
+}
+
+/** Inclina para cima (positivo = a frente, +Z, vai para o alto, +Y). */
+export function pitchUp(a: Vec3, angle: number): Vec3 {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return [a[0], a[1] * cos + a[2] * sin, -a[1] * sin + a[2] * cos];
+}

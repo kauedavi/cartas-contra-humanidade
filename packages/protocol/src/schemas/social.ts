@@ -9,6 +9,25 @@ export const CHAT_HISTORY_SIZE = 50;
 
 export const emoteIdSchema = z.enum(EMOTE_IDS);
 
+/** Maior giro da mira para os lados (rad): um pouco além de 90°, para mirar quem está do lado. */
+export const MAX_AIM_YAW = 1.8;
+/** Maior inclinação da mira para cima ou para baixo (rad). */
+export const MAX_AIM_PITCH = 1.2;
+
+/**
+ * Para onde o jogador mira o emote, em radianos, a partir do próprio lugar: `yaw` positivo =
+ * para a esquerda dele, `pitch` positivo = para cima. O boneco vira o corpo e o gesto para lá.
+ */
+export const emoteAimSchema = z.object({
+  yaw: z.number().min(-MAX_AIM_YAW).max(MAX_AIM_YAW),
+  pitch: z.number().min(-MAX_AIM_PITCH).max(MAX_AIM_PITCH),
+});
+
+export type EmoteAim = z.infer<typeof emoteAimSchema>;
+
+/** Mira reta para a frente (o centro da mesa). */
+export const FORWARD_AIM: EmoteAim = { yaw: 0, pitch: 0 };
+
 export const chatTextSchema = z.string().min(1).max(MAX_CHAT_LENGTH);
 
 /** Mensagem do chat como o anfitrião distribui (autor e horário carimbados por ele). */

@@ -6,6 +6,7 @@ import { Head } from './Head';
 import { Hands } from './Hands';
 import { HeldCards } from './HeldCards';
 import { createAvatarRig } from './rig/avatarRig';
+import type { Aim } from './rig/emoteAim';
 import type { HandEmotePlayback } from './rig/emotePoses';
 import type { AvatarPlace } from './rig/idleActions';
 import { rigTargets, type AvatarLive, type RigInput } from './rig/rigTargets';
@@ -14,6 +15,8 @@ import { rigTargets, type AvatarLive, type RigInput } from './rig/rigTargets';
 export interface AvatarEmote {
   readonly key: number;
   readonly id: HandEmoteId;
+  /** Para onde o gesto foi mirado (o boneco vira o corpo para lá). */
+  readonly aim: Aim;
 }
 
 export interface AvatarProps {
@@ -79,7 +82,7 @@ export function Avatar({
     if (!emote) return null;
     if (emoteStart.current?.key !== emote.key) emoteStart.current = { key: emote.key, time };
     const progress = (time - emoteStart.current.time) / (HAND_EMOTE_MS / 1000);
-    return progress < 1 ? { id: emote.id, progress } : null;
+    return progress < 1 ? { id: emote.id, progress, aim: emote.aim } : null;
   }
   const [rig] = useState(() => createAvatarRig(rigTargets(inputAt(0))));
 
@@ -90,7 +93,7 @@ export function Avatar({
 
   return (
     <group>
-      <BeanBody color={skin.bodyColor} opacity={opacity} />
+      <BeanBody color={skin.bodyColor} opacity={opacity} rig={rig} />
       <Head skin={skin} expression={expression} opacity={opacity} rig={rig} />
       <Hands rig={rig} color={skin.handColor} opacity={opacity} />
       {hasCards && (

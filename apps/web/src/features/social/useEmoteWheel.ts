@@ -16,9 +16,17 @@ export interface WheelState {
    * sem apontar nada): escolhe-se com clique ou teclado, e fecha com Esc.
    */
   readonly isSticky: boolean;
+  /** Aberta pela tecla (o mouse estava mirando alguém) ou pelo botão (mouse no botão). */
+  readonly openedBy: 'key' | 'button';
 }
 
-const CLOSED: WheelState = { isOpen: false, page: 'hand', highlighted: null, isSticky: false };
+const CLOSED: WheelState = {
+  isOpen: false,
+  page: 'hand',
+  highlighted: null,
+  isSticky: false,
+  openedBy: 'key',
+};
 
 /**
  * Comportamento da roda de emotes: segurar `E` abre; mirar com o mouse e soltar faz o emote.
@@ -43,7 +51,7 @@ export function useEmoteWheel(
         if (event.key.toLowerCase() !== WHEEL_KEY || event.repeat) return;
         if (isTypingTarget(event.target) || event.ctrlKey || event.altKey || event.metaKey) return;
         event.preventDefault();
-        if (!state.isOpen) setState({ ...CLOSED, page: state.page, isOpen: true });
+        if (!state.isOpen) setState({ ...CLOSED, page: state.page, isOpen: true, openedBy: 'key' });
         else if (state.isSticky) close();
       },
       onKeyUp(event) {
@@ -60,7 +68,9 @@ export function useEmoteWheel(
     /** Abre (ou fecha) pelo botão, já no modo de clicar. */
     toggle: () =>
       setState(
-        state.isOpen ? { ...CLOSED, page: state.page } : { ...state, isOpen: true, isSticky: true },
+        state.isOpen
+          ? { ...CLOSED, page: state.page }
+          : { ...state, isOpen: true, isSticky: true, openedBy: 'button' },
       ),
     close,
     pick,

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CHAT_RATE_LIMIT, createRateLimiter } from './rate-limit';
 import {
   CHAT_HISTORY_SIZE,
+  FORWARD_AIM,
   MAX_CHAT_LENGTH,
   appendChat,
   normalizeChatText,
@@ -52,9 +53,9 @@ describe('histórico do chat', () => {
 
     feed.addChat(message(1));
     feed.replaceChat([message(7)]);
-    feed.emitEmote({ playerId: 'p1', emote: 'wave' });
+    feed.emitEmote({ playerId: 'p1', emote: 'wave', aim: FORWARD_AIM });
     stop();
-    feed.emitEmote({ playerId: 'p1', emote: 'wave' });
+    feed.emitEmote({ playerId: 'p1', emote: 'wave', aim: FORWARD_AIM });
 
     expect(onChat).toHaveBeenCalledTimes(2);
     expect(feed.getChat()).toEqual([message(7)]);

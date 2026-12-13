@@ -32,6 +32,7 @@ export function blendPoses(from: RigPose, to: RigPose, weight: number): RigPose 
     headYaw: mix(from.headYaw, to.headYaw, weight),
     headPitch: mix(from.headPitch, to.headPitch, weight),
     headRoll: mix(from.headRoll, to.headRoll, weight),
+    bodyYaw: mix(from.bodyYaw, to.bodyYaw, weight),
     cardsInHand: mix(from.cardsInHand, to.cardsInHand, weight),
   };
 }

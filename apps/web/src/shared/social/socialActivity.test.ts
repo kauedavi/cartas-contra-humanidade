@@ -1,5 +1,5 @@
 import { HAND_EMOTE_MS } from '@cah/customization';
-import { createSocialFeed, type ChatMessage, type SocialFeed } from '@cah/protocol';
+import { FORWARD_AIM, createSocialFeed, type ChatMessage, type SocialFeed } from '@cah/protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bubbleDurationMs, createSocialActivity } from './socialActivity';
 
@@ -24,7 +24,7 @@ function setup(feed: SocialFeed = createSocialFeed()) {
 describe('atividade social dos bonecos', () => {
   it('o emote fica ativo até o tempo dele acabar', () => {
     const { feed, activity } = setup();
-    feed.emitEmote({ playerId: 'ana', emote: 'clap' });
+    feed.emitEmote({ playerId: 'ana', emote: 'clap', aim: FORWARD_AIM });
     expect(activity.getSnapshot().emotes.ana?.emote).toBe('clap');
 
     vi.advanceTimersByTime(HAND_EMOTE_MS);
@@ -33,10 +33,10 @@ describe('atividade social dos bonecos', () => {
 
   it('um emote novo do mesmo jogador troca a chave e não é apagado pelo anterior', () => {
     const { feed, activity } = setup();
-    feed.emitEmote({ playerId: 'ana', emote: 'wave' });
+    feed.emitEmote({ playerId: 'ana', emote: 'wave', aim: FORWARD_AIM });
     const first = activity.getSnapshot().emotes.ana?.key;
     vi.advanceTimersByTime(HAND_EMOTE_MS - 100);
-    feed.emitEmote({ playerId: 'ana', emote: 'wave' });
+    feed.emitEmote({ playerId: 'ana', emote: 'wave', aim: FORWARD_AIM });
     vi.advanceTimersByTime(200); // o tempo do primeiro acabou
     expect(activity.getSnapshot().emotes.ana?.key).not.toBe(first);
   });
@@ -68,7 +68,7 @@ describe('atividade social dos bonecos', () => {
   it('para de escutar a sessão quando ninguém mais acompanha', () => {
     const { feed, activity, listener, stop } = setup();
     stop();
-    feed.emitEmote({ playerId: 'ana', emote: 'clap' });
+    feed.emitEmote({ playerId: 'ana', emote: 'clap', aim: FORWARD_AIM });
     expect(listener).not.toHaveBeenCalled();
     expect(activity.getSnapshot().emotes).toEqual({});
   });

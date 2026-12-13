@@ -1,5 +1,6 @@
 import {
   CHAT_RATE_LIMIT,
+  FORWARD_AIM,
   EMOTE_RATE_LIMIT,
   PROTOCOL_VERSION,
   type EmoteEvent,
@@ -9,6 +10,9 @@ import { ROOM, identityFor, setupRoom } from './testing/setup';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
+
+/** Mira bem para a esquerda e um pouco para cima. */
+const AIM_LEFT = { yaw: 1.2, pitch: 0.3 };
 
 const textsOf = (chat: readonly { text: string }[]) => chat.map((message) => message.text);
 
@@ -118,12 +122,12 @@ describe('emotes', () => {
     ana.session.onEmote((event) => seen[1]?.push(event));
     bia.session.onEmote((event) => seen[2]?.push(event));
 
-    expect(ana.session.sendEmote('middle-finger')).toBe('sent');
-    host.sendEmote('face-laugh');
+    expect(ana.session.sendEmote('middle-finger', AIM_LEFT)).toBe('sent');
+    host.sendEmote('face-laugh', FORWARD_AIM);
 
     const expected = [
-      { playerId: 'id-Ana', emote: 'middle-finger' },
-      { playerId: 'host', emote: 'face-laugh' },
+      { playerId: 'id-Ana', emote: 'middle-finger', aim: AIM_LEFT },
+      { playerId: 'host', emote: 'face-laugh', aim: FORWARD_AIM },
     ];
     expect(seen).toEqual([expected, expected, expected]);
   });
@@ -134,7 +138,7 @@ describe('emotes', () => {
     const received = vi.fn();
     host.onEmote(received);
     const results = Array.from({ length: EMOTE_RATE_LIMIT.capacity + 1 }, () =>
-      ana.session.sendEmote('clap'),
+      ana.session.sendEmote('clap', FORWARD_AIM),
     );
     expect(results.at(-1)).toBe('too-fast');
     expect(received).toHaveBeenCalledTimes(EMOTE_RATE_LIMIT.capacity);
@@ -146,7 +150,7 @@ describe('emotes', () => {
     host.onEmote(received);
     const raw = network.connect(ROOM);
     raw.send({ v: PROTOCOL_VERSION, type: 'hello', identity: identityFor('Ana') });
-    raw.send({ v: PROTOCOL_VERSION, type: 'emote', emote: 'dancinha' });
+    raw.send({ v: PROTOCOL_VERSION, type: 'emote', emote: 'dancinha', aim: FORWARD_AIM });
     expect(received).not.toHaveBeenCalled();
   });
 });
