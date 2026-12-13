@@ -1,6 +1,7 @@
 import { HAND_EMOTES } from '@cah/customization';
 import { describe, expect, it } from 'vitest';
 import { createAvatarRig } from './avatarRig';
+import { slamShake } from './emotePoses';
 import { fingerCurls, handAnchor } from './hands';
 import { rigTargets, type RigInput } from './rigTargets';
 import { distanceBetween } from './vec3';
@@ -87,5 +88,22 @@ describe('emotes de mão', () => {
     const clap = (pitch: number) =>
       rigTargets({ ...HOLDING, emote: { id: 'clap', progress: 0.5, aim: { yaw: 0, pitch } } });
     expect(clap(0.8).right.wrist[1]).toBeCloseTo(clap(0).right.wrist[1]);
+  });
+
+  it('o soco na mesa treme logo depois da batida e acalma antes da próxima', () => {
+    // Os punhos-alvo tocam a mesa quando sin(6t) passa por zero; o desenho chega um pouco depois.
+    const impact = Math.PI / 6 + 0.08;
+    expect(slamShake(impact + 0.01)).toBeGreaterThan(0.8);
+    expect(slamShake(impact + 0.45)).toBeLessThan(0.1);
+  });
+
+  it('só o soco na mesa faz o boneco tremer', () => {
+    const impact = Math.PI / 6 + 0.1;
+    const at = (id: (typeof HAND_EMOTES)[number]['id']) =>
+      rigTargets({ ...midway(id), time: impact }).shake;
+    expect(at('slam')).toBeGreaterThan(0.5);
+    for (const { id } of HAND_EMOTES.filter((emote) => emote.id !== 'slam')) {
+      expect(at(id)).toBe(0);
+    }
   });
 });

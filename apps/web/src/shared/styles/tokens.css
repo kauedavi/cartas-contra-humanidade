@@ -4,25 +4,30 @@
  * e permitir mudar o tema em um só lugar.
  */
 :root {
-  --color-bg: #1b1426;
-  --color-surface: #2a2038;
+  /* Tema "fliperama retrô": azul-noite com destaque ciano, combinando com o quarto gamer. */
+  --color-bg: #0d0b1e;
+  --color-surface: #1b1740;
   /* Painéis por cima da mesa 3D: a mesma cor da superfície, um pouco transparente. */
-  --color-overlay: rgb(42 32 56 / 0.88);
-  --color-text: #f5f0ff;
-  --color-text-muted: #b3a6c9;
-  --color-accent: #ff006e;
-  --color-accent-contrast: #ffffff;
-  --color-danger: #d62839;
-  --color-success: #2ec27e;
-  --color-warning: #f4a261;
-  --color-input-bg: #3a2d4d;
+  --color-overlay: rgb(27 23 64 / 0.88);
+  --color-text: #eef4ff;
+  --color-text-muted: #9aa3c7;
+  --color-accent: #00e5ff;
+  /* O ciano é claro: o texto por cima dele precisa ser escuro para ter contraste. */
+  --color-accent-contrast: #04121a;
+  /* Vermelho bem diferente do destaque, para "perigo" nunca parecer "ação principal". */
+  --color-danger: #e5383b;
+  --color-danger-contrast: #ffffff;
+  --color-success: #9be564;
+  --color-warning: #ffb347;
+  --color-input-bg: #262056;
   /* Fundo escurecido atrás de janelas (editor de skin) e fora do recorte da foto. */
-  --color-backdrop: rgb(12 8 20 / 0.72);
+  --color-backdrop: rgb(6 5 16 / 0.72);
 
   --color-card-black: #111111;
   --color-card-black-text: #ffffff;
   --color-card-white: #fdfdfd;
   --color-card-white-text: #111111;
+  /* Magenta (a cor secundária do tema): legível tanto na carta preta quanto na branca. */
   --color-card-highlight: #ff006e;
 
   --font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;

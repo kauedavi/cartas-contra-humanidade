@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TABLE_HEIGHT } from '../../seating';
 import { HAND_ANCHOR } from '../dimensions';
+import { fingerCurls } from './hands';
 import { IDLE_ACTIONS, idleActionAt } from './idleActions';
 import { rigTargets, type AvatarLive, type RigInput } from './rigTargets';
 import { distanceBetween } from './vec3';
@@ -28,6 +29,19 @@ describe('poses do boneco', () => {
     const pose = rigTargets(input({ live: HOLDING }));
     expect(pose.cardsInHand).toBe(1);
     expect(pose.headPitch).toBeGreaterThan(0.3);
+  });
+
+  it('segurando as cartas, os dedos se fecham em volta do leque', () => {
+    const pose = rigTargets(input({ live: HOLDING }));
+    const curls = fingerCurls(pose.left.gesture ?? 'open');
+    expect(curls.index).toBeGreaterThan(0.3);
+    expect(curls.index).toBeLessThan(1); // segura, mas não fecha o punho
+  });
+
+  it('parado, as mãos ficam relaxadas e o boneco não treme', () => {
+    const pose = rigTargets(input());
+    expect(pose.right.gesture).toBe('relaxed');
+    expect(pose.shake).toBe(0);
   });
 
   it('sem cartas na mão, não fica segurando nada', () => {

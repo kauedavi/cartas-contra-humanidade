@@ -79,6 +79,7 @@ function approach(current: ResolvedPose, target: ResolvedPose, delta: number): R
     headRoll: mix(current.headRoll, target.headRoll, head),
     bodyYaw: mix(current.bodyYaw, target.bodyYaw, body),
     cardsInHand: mix(current.cardsInHand, target.cardsInHand, cards),
+    shake: target.shake,
   };
 }
 

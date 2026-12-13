@@ -30,5 +30,5 @@
 
 .danger {
   background: var(--color-danger);
-  color: var(--color-accent-contrast);
+  color: var(--color-danger-contrast);
 }

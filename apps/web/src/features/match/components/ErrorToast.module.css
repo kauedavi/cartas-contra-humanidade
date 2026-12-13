@@ -6,7 +6,7 @@
   padding: var(--space-3) var(--space-6);
   border-radius: var(--radius-sm);
   background: var(--color-danger);
-  color: var(--color-accent-contrast);
+  color: var(--color-danger-contrast);
   font-weight: 700;
   box-shadow: var(--shadow-card);
 }

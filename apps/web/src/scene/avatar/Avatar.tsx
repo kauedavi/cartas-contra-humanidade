@@ -1,6 +1,7 @@
 import { HAND_EMOTE_MS, type ExpressionId, type HandEmoteId, type Skin } from '@cah/customization';
 import { useFrame } from '@react-three/fiber';
 import { useRef, useState } from 'react';
+import type { Group } from 'three';
 import { BeanBody } from './BeanBody';
 import { Head } from './Head';
 import { Hands } from './Hands';
@@ -10,6 +11,7 @@ import type { Aim } from './rig/emoteAim';
 import type { HandEmotePlayback } from './rig/emotePoses';
 import type { AvatarPlace } from './rig/idleActions';
 import { rigTargets, type AvatarLive, type RigInput } from './rig/rigTargets';
+import { shakeOffset } from './rig/shake';
 
 /** Emote de mão em andamento. `key` muda a cada emote novo (o mesmo gesto pode se repetir). */
 export interface AvatarEmote {
@@ -85,14 +87,19 @@ export function Avatar({
     return progress < 1 ? { id: emote.id, progress, aim: emote.aim } : null;
   }
   const [rig] = useState(() => createAvatarRig(rigTargets(inputAt(0))));
+  const shaker = useRef<Group>(null);
 
   useFrame(({ clock }, delta) => {
     const time = clock.elapsedTime;
     rig.step(rigTargets(inputAt(time, emoteAt(time))), delta);
+    if (!shaker.current) return;
+    const shake = shakeOffset(rig.pose.shake, time);
+    shaker.current.position.set(shake.x, shake.y, 0);
+    shaker.current.rotation.z = shake.roll;
   });
 
   return (
-    <group>
+    <group ref={shaker}>
       <BeanBody color={skin.bodyColor} opacity={opacity} rig={rig} />
       <Head skin={skin} expression={expression} opacity={opacity} rig={rig} />
       <Hands rig={rig} color={skin.handColor} opacity={opacity} />

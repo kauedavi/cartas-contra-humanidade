@@ -53,7 +53,26 @@ export const LEG_GEOMETRY = new CapsuleGeometry(0.055, 0.1, 6, 14);
 export const FOOT_GEOMETRY = new SphereGeometry(0.075, 18, 12);
 
 export const PALM_GEOMETRY = new SphereGeometry(0.055, 18, 12);
-export const FINGER_GEOMETRY = new CapsuleGeometry(0.017, 0.04, 4, 10);
+/**
+ * Cada dedo tem duas falanges: a de baixo (base) e a da ponta. As pontas arredondadas das
+ * cápsulas se encontram na articulação, então o dedo dobra sem abrir um buraco no meio.
+ */
+export const FINGER_SEGMENTS = {
+  base: { radius: 0.017, length: 0.028 },
+  tip: { radius: 0.016, length: 0.022 },
+} as const;
+export const FINGER_BASE_GEOMETRY = new CapsuleGeometry(
+  FINGER_SEGMENTS.base.radius,
+  FINGER_SEGMENTS.base.length,
+  4,
+  10,
+);
+export const FINGER_TIP_GEOMETRY = new CapsuleGeometry(
+  FINGER_SEGMENTS.tip.radius,
+  FINGER_SEGMENTS.tip.length,
+  4,
+  10,
+);
 export const THUMB_GEOMETRY = new CapsuleGeometry(0.016, 0.03, 4, 10);
 
 export const HEAD_GEOMETRY = new SphereGeometry(HEAD_RADIUS, 40, 28);

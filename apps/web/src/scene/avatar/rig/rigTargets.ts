@@ -66,6 +66,11 @@ export interface RigPose {
   readonly bodyYaw: number;
   /** 1 = cartas no leque, na mão; 0 = cartas empilhadas na mesa. */
   readonly cardsInHand: number;
+  /**
+   * Tremida do boneco inteiro (0 = parado, 1 = forte), como no soco na mesa. Vale na hora,
+   * sem a perseguição suave: suavizada, uma vibração rápida simplesmente sumiria.
+   */
+  readonly shake: number;
 }
 
 /** Inclinação da cabeça para olhar o meio da mesa (positivo = para baixo). */
@@ -78,6 +83,10 @@ const BREATH = 0.008;
 const HOLD_GRIP = 0.085;
 /** Fora dos emotes, o corpo acompanha só um pouco o olhar; a cabeça faz o resto. */
 const BODY_FOLLOW = 0.35;
+/** Mãos paradas ficam com os dedos levemente dobrados, como mãos de verdade. */
+const RELAXED = { gesture: 'relaxed' } as const;
+/** Dedos fechados em volta do leque de cartas. */
+const GRIP = { gesture: 'grip' } as const;
 
 /** Os alvos do boneco neste instante. */
 export function rigTargets(input: RigInput): RigPose {
@@ -103,13 +112,14 @@ function restingPose(breath: number, input: RigInput): RigPose {
 
 function standingPose(breath: number): RigPose {
   return {
-    left: hand([0.39, 0.45 + breath, 0.06], [-1, 0, 0.2]),
-    right: hand([-0.39, 0.45 + breath, 0.06], [1, 0, 0.2]),
+    left: hand([0.39, 0.45 + breath, 0.06], [-1, 0, 0.2], RELAXED),
+    right: hand([-0.39, 0.45 + breath, 0.06], [1, 0, 0.2], RELAXED),
     headYaw: 0,
     headPitch: 0.05,
     headRoll: 0,
     bodyYaw: 0,
     cardsInHand: 0,
+    shake: 0,
   };
 }
 
@@ -118,13 +128,14 @@ function tablePose(breath: number, live: AvatarLive | null): RigPose {
   const handY = TABLE_HEIGHT + 0.04;
   const lookYaw = -(live?.lookX ?? 0) * MOUSE_LOOK_LIMIT.yaw;
   return {
-    left: hand([0.2, handY, 0.47 + breath], DOWN),
-    right: hand([-0.2, handY, 0.47 + breath], DOWN),
+    left: hand([0.2, handY, 0.47 + breath], DOWN, RELAXED),
+    right: hand([-0.2, handY, 0.47 + breath], DOWN, RELAXED),
     headYaw: lookYaw,
     headPitch: TABLE_PITCH - (live?.lookY ?? 0) * MOUSE_LOOK_LIMIT.pitch,
     headRoll: 0,
     bodyYaw: lookYaw * BODY_FOLLOW,
     cardsInHand: 0,
+    shake: 0,
   };
 }
 
@@ -132,13 +143,14 @@ function tablePose(breath: number, live: AvatarLive | null): RigPose {
 function holdingPose(breath: number, lookX: number): RigPose {
   const [x, y, z] = HELD_CARDS_POINT;
   return {
-    left: hand([x + HOLD_GRIP, y + breath, z - 0.02], [-1, 0.2, 0.3]),
-    right: hand([x - HOLD_GRIP, y + breath, z - 0.02], [1, 0.2, 0.3]),
+    left: hand([x + HOLD_GRIP, y + breath, z - 0.02], [-1, 0.2, 0.3], GRIP),
+    right: hand([x - HOLD_GRIP, y + breath, z - 0.02], [1, 0.2, 0.3], GRIP),
     headYaw: -lookX * 0.15,
     headPitch: CARDS_PITCH,
     headRoll: 0,
     bodyYaw: 0,
     cardsInHand: 1,
+    shake: 0,
   };
 }
 
@@ -152,6 +164,7 @@ function celebratePose(time: number): RigPose {
     headRoll: Math.sin(time * 6) * 0.12,
     bodyYaw: 0,
     cardsInHand: 0,
+    shake: 0,
   };
 }
 

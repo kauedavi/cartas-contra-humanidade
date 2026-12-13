@@ -34,6 +34,16 @@ const CHEST_Y = 0.9;
 const FACE_Y = 0.95;
 /** Distância das mãos para a frente do corpo. */
 const REACH_Z = 0.45;
+/** Soco na mesa: ritmo das batidas (rad/s), altura que os punhos sobem e a tremida. */
+const SLAM_SPEED = 6;
+const SLAM_LIFT = 0.25;
+/** Quão rápido a tremida some depois de cada batida (maior = some mais rápido). */
+const SLAM_SHAKE_DECAY = 7;
+/**
+ * Atraso entre o punho-alvo tocar a mesa e o punho desenhado chegar lá (o rig persegue o alvo
+ * com suavidade). Sem isso, o boneco tremeria um pouco antes da batida.
+ */
+const SLAM_IMPACT_LAG = 0.08;
 
 /** A pose de base com o emote por cima. */
 export function withHandEmote(base: RigPose, emote: HandEmotePlayback, time: number): RigPose {
@@ -104,13 +114,15 @@ function emoteTarget(base: RigPose, { id, progress }: HandEmotePlayback, time: n
       };
     }
     case 'slam': {
-      const lift = TABLE_HEIGHT + 0.05 + Math.sqrt(Math.abs(Math.sin(time * 6))) * 0.25;
+      const lift =
+        TABLE_HEIGHT + 0.05 + Math.sqrt(Math.abs(Math.sin(time * SLAM_SPEED))) * SLAM_LIFT;
       const fist = { fingers: [0, 0.3, 1] as const, gesture: 'fist' as const };
       return {
         ...still,
         left: hand([0.18, lift, 0.5], DOWN, fist),
         right: hand([-0.18, lift, 0.5], DOWN, fist),
         headPitch: base.headPitch + 0.2,
+        shake: slamShake(time),
       };
     }
     case 'chefs-kiss': {
@@ -163,4 +175,14 @@ function emoteTarget(base: RigPose, { id, progress }: HandEmotePlayback, time: n
       };
     }
   }
+}
+
+/**
+ * Tremida do soco na mesa: forte logo depois de cada batida, sumindo até a próxima.
+ * Os punhos tocam a mesa quando `sin(tempo × ritmo)` passa por zero, a cada π de fase.
+ */
+export function slamShake(time: number): number {
+  const phase = ((time - SLAM_IMPACT_LAG) * SLAM_SPEED) % Math.PI;
+  const sinceImpact = (phase < 0 ? phase + Math.PI : phase) / SLAM_SPEED;
+  return Math.exp(-sinceImpact * SLAM_SHAKE_DECAY);
 }
