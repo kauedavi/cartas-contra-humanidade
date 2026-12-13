@@ -29,6 +29,8 @@ interface SocialDockProps {
    * Falso no lobby, onde os bonecos estão de frente para quem olha.
    */
   aimsWithPointer: boolean;
+  /** Abre os créditos (botão no painel de ajustes). */
+  onShowCredits: () => void;
 }
 
 /**
@@ -42,6 +44,7 @@ export function SocialDock({
   skins,
   isActive,
   aimsWithPointer,
+  onShowCredits,
 }: SocialDockProps) {
   const chat = useChatPanel(session, playerId);
   const [isSettingsOpen, setSettingsOpen] = useState(false);
@@ -106,7 +109,7 @@ export function SocialDock({
             onClose={chat.close}
           />
         )}
-        {isSettingsOpen && <SettingsPanel />}
+        {isSettingsOpen && <SettingsPanel onShowCredits={onShowCredits} />}
         {/* Emotes em andamento: o próprio jogador não vê o seu boneco, e no 2D ninguém vê. */}
         <ul className={styles.feed} aria-live="polite" aria-label="Emotes">
           {Object.entries(emotes).map(([id, { key, emote }]) => (

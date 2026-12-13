@@ -1,0 +1,60 @@
+.dialog {
+  /* O reset global zera as margens; "auto" centraliza a janela na tela. */
+  margin: auto;
+  width: min(40rem, 100dvw - 2rem);
+  max-height: min(44rem, 100dvh - 2rem);
+  padding: var(--space-6);
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-card);
+}
+
+.dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+/* Só o miolo rola: o título e o botão de fechar ficam sempre à vista. */
+.body {
+  display: grid;
+  gap: var(--space-6);
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-2);
+  /* Ao abrir pelo teclado, o foco fica aqui (dá para rolar com as setas): contorno arredondado. */
+  border-radius: var(--radius-sm);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+.link {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.license,
+.note {
+  color: var(--color-text-muted);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+}

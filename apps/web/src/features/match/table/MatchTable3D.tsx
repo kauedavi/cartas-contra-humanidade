@@ -89,7 +89,9 @@ export function MatchTable3D({
         key={quality}
         camera={CAMERA}
         dpr={[1, profile.maxDpr]}
-        shadows={profile.shadowMapSize !== null}
+        // 'percentage' = PCFShadowMap. O padrão do R3F (PCFSoft) foi removido do three r18x:
+        // ele cai no mesmo PCF, só que avisando no console a cada cena.
+        shadows={profile.shadowMapSize !== null && 'percentage'}
       >
         <Room profile={profile} rotationY={roomRotationOf(view)} />
         <Table radius={radius} />

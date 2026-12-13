@@ -50,6 +50,7 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
     playerId: identity.playerId,
     roomCode,
     isHost: false,
+    hostId: null,
     view: null,
     skins: {},
     clockOffsetMs: 0,
@@ -95,7 +96,7 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
           identity = { ...identity, playerId: message.playerId };
           options.onIdentityChange?.(message.playerId);
         }
-        update({ status: 'connected', playerId: message.playerId });
+        update({ status: 'connected', playerId: message.playerId, hostId: message.hostId });
         // A cada (re)entrada: o anfitrião pode ser outro ou ter esquecido a skin.
         if (skin) sendMessage({ type: 'setSkin', skin });
         if (ownPresence) sendMessage({ type: 'presence', presence: ownPresence });
@@ -192,6 +193,8 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
 function toCloseReason(reason: CloseReason | null): SessionCloseReason {
   switch (reason) {
     case 'room-not-found':
+    case 'server-unreachable':
+    case 'host-unreachable':
     case 'unsupported':
       return reason;
     case 'closed-by-client':

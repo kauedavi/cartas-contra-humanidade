@@ -75,7 +75,14 @@ export function RoundStage({
       );
     case 'roundOver':
     case 'gameOver':
-      return <ResultStage phase={phase} players={view.players} onNewGame={onBackToLobby} />;
+      return (
+        <ResultStage
+          phase={phase}
+          players={view.players}
+          playerId={view.playerId}
+          onNewGame={onBackToLobby}
+        />
+      );
     case 'waitingForPlayers':
     case 'lobby':
       return (

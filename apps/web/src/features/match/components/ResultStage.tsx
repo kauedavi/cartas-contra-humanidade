@@ -8,15 +8,17 @@ import styles from './ResultStage.module.css';
 interface ResultStageProps {
   phase: ResultPhase;
   players: readonly PublicPlayer[];
+  /** Jogador local: se ele venceu, o título diz "Você". */
+  playerId: PlayerId;
   /** Presente só no anfitrião: começa uma nova partida no fim do jogo. */
   onNewGame?: () => void;
 }
 
 /** Fim da rodada (ou da partida): vencedora em destaque e autoria de todas as respostas (RJ-06). */
-export function ResultStage({ phase, players, onNewGame }: ResultStageProps) {
+export function ResultStage({ phase, players, playerId, onNewGame }: ResultStageProps) {
   const { result } = phase;
   const isGameOver = phase.kind === 'gameOver';
-  const winnerName = nameOf(players, result.winnerId);
+  const winnerName = result.winnerId === playerId ? 'Você' : nameOf(players, result.winnerId);
   const winning = result.answers.find((answer) => answer.playerId === result.winnerId);
   // Sem Czar ("Deus Está Morto"), a vencedora saiu da votação: mostra os votos de cada uma.
   const hasVotes = result.czarId === null;

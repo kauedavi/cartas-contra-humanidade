@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { FACE_ACCESSORIES, HATS, type Skin } from '@cah/customization';
-import { Button } from '@/shared/ui';
+import { Button, useModalDialog } from '@/shared/ui';
 import { BodyPanel } from './BodyPanel';
 import { ChoiceGrid } from './ChoiceGrid';
 import { EditorTabs, panelId, tabId, type EditorTab } from './EditorTabs';
@@ -21,15 +21,10 @@ interface SkinEditorProps {
  * e as abas de personalização do outro. Nada muda no jogo até clicar em "Salvar".
  */
 export function SkinEditor({ initialSkin, onSave, onClose }: SkinEditorProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  // O <dialog> nativo prende o foco dentro da janela e fecha com Esc.
+  const dialog = useModalDialog();
   const [tab, setTab] = useState<EditorTab>('body');
   const { draft, update, randomize } = useSkinDraft(initialSkin);
-
-  // O <dialog> nativo prende o foco dentro da janela e fecha com Esc.
-  useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
-  }, []);
 
   return (
     <dialog

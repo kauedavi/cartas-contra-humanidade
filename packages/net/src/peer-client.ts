@@ -1,9 +1,16 @@
 import { Peer, type DataConnection } from 'peerjs';
+import {
+  giveUpAfterMs,
+  giveUpReason,
+  givesUpOnMissingRoom,
+  isReturning,
+  type ConnectHistory,
+} from './connect-policy';
 import { createEmitter } from './emitter';
 import type { PeerNetworkOptions } from './peer-options';
 import { isPeerError, safeSend, sendPayload } from './peer-utils';
 import { roomCodeToPeerId } from './room-code';
-import type { ClientTransport, CloseReason, ConnectionStatus } from './transport';
+import type { ClientTransport, CloseReason, ConnectOptions, ConnectionStatus } from './transport';
 import {
   HEARTBEAT_INTERVAL_MS,
   HEARTBEAT_TIMEOUT_MS,
@@ -17,10 +24,6 @@ import {
 const RETRY_DELAY_MS = 1_500;
 /** Uma tentativa sem resposta por esse tempo é abandonada e refeita. */
 const ATTEMPT_TIMEOUT_MS = 10_000;
-/** Desiste da primeira conexão depois desse tempo. */
-const FIRST_CONNECT_GIVE_UP_MS = 25_000;
-/** Depois de uma queda, tenta voltar por até esse tempo. */
-const RECONNECT_GIVE_UP_MS = 90_000;
 
 /**
  * Conecta ao anfitrião da sala `roomCode`. Se a conexão cair, tenta voltar sozinho
@@ -29,6 +32,7 @@ const RECONNECT_GIVE_UP_MS = 90_000;
 export function connectToPeerHost(
   roomCode: string,
   options: PeerNetworkOptions = {},
+  { isResuming = false }: ConnectOptions = {},
 ): ClientTransport {
   const hostId = roomCodeToPeerId(roomCode);
   const messages = createEmitter<[unknown]>();
@@ -39,11 +43,20 @@ export function connectToPeerHost(
   let closeReason: CloseReason | null = null;
   let peer: Peer | null = null;
   let conn: DataConnection | null = null;
-  let everConnected = false;
+  let history: ConnectHistory = {
+    everConnected: false,
+    reachedServer: false,
+    roomWasMissing: false,
+    isResuming,
+  };
   let lastSeen = 0;
   let attemptStartedAt = Date.now();
   let troubleSince: number | null = Date.now();
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function remember(patch: Partial<ConnectHistory>): void {
+    history = { ...history, ...patch };
+  }
 
   function setStatus(next: ConnectionStatus): void {
     if (status === next) return;
@@ -71,12 +84,16 @@ export function connectToPeerHost(
       return peer;
     }
     const created = new Peer(options);
+    created.on('open', () => remember({ reachedServer: true }));
     created.on('error', (error) => {
-      if (isPeerError(error, 'browser-incompatible')) shutdown('unsupported');
-      else if (isPeerError(error, 'peer-unavailable') && !everConnected) shutdown('room-not-found');
+      if (isPeerError(error, 'browser-incompatible')) return shutdown('unsupported');
+      if (isPeerError(error, 'peer-unavailable')) {
+        remember({ roomWasMissing: true });
+        if (givesUpOnMissingRoom(history)) return shutdown('room-not-found');
+      }
       // Já conectado: erros do servidor de sinalização NÃO afetam o canal direto com o
       // anfitrião. Quedas reais do canal são detectadas pelo 'close' e pelo heartbeat.
-      else if (status !== 'connected') connectionLost();
+      if (status !== 'connected') connectionLost();
     });
     // Perdeu o servidor de sinalização: tenta voltar com calma (só é preciso para reconectar).
     created.on('disconnected', () => {
@@ -107,7 +124,7 @@ export function connectToPeerHost(
     conn = created;
     created.on('open', () => {
       if (conn !== created) return;
-      everConnected = true;
+      remember({ everConnected: true });
       troubleSince = null;
       lastSeen = Date.now();
       setStatus('connected');
@@ -130,12 +147,11 @@ export function connectToPeerHost(
     current?.close();
 
     troubleSince ??= Date.now();
-    const giveUpAfter = everConnected ? RECONNECT_GIVE_UP_MS : FIRST_CONNECT_GIVE_UP_MS;
-    if (Date.now() - troubleSince > giveUpAfter) {
-      shutdown(everConnected ? 'connection-lost' : 'room-not-found');
+    if (Date.now() - troubleSince > giveUpAfterMs(history)) {
+      shutdown(giveUpReason(history));
       return;
     }
-    if (everConnected) setStatus('reconnecting');
+    if (isReturning(history)) setStatus('reconnecting');
     clearTimeout(retryTimer);
     retryTimer = setTimeout(attempt, RETRY_DELAY_MS);
   }

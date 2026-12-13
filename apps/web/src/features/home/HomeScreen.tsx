@@ -18,13 +18,15 @@ interface HomeScreenProps {
   skin: Skin;
   /** Abre o editor do boneco. */
   onEditSkin: () => void;
+  /** Abre os créditos (cartas, licença e bibliotecas). */
+  onShowCredits: () => void;
 }
 
 /**
  * Tela inicial: à esquerda, o seu boneco e o botão para personalizar; à direita, o nome
  * e as opções de criar uma sala ou entrar em uma.
  */
-export function HomeScreen({ skin, onEditSkin }: HomeScreenProps) {
+export function HomeScreen({ skin, onEditSkin, onShowCredits }: HomeScreenProps) {
   const { start } = useSessionControl();
   const [name, setName] = useState(lastUsedName);
   const [code, setCode] = useState(roomCodeFromUrl);
@@ -44,7 +46,7 @@ export function HomeScreen({ skin, onEditSkin }: HomeScreenProps) {
     } catch (cause) {
       console.error('Falha ao criar a sala:', cause);
       setError(
-        'Não foi possível criar a sala. Verifique a conexão com a internet e tente de novo.',
+        'Não foi possível criar a sala. Confira a internet (redes de escola ou empresa às vezes bloqueiam) e tente de novo.',
       );
     } finally {
       setCreating(false);
@@ -118,6 +120,13 @@ export function HomeScreen({ skin, onEditSkin }: HomeScreenProps) {
           )}
         </section>
       </div>
+
+      <footer className={styles.footer}>
+        <span>Projeto de fãs, gratuito e sem fins comerciais.</span>
+        <button type="button" className={styles.footerLink} onClick={onShowCredits}>
+          Créditos e licença
+        </button>
+      </footer>
     </main>
   );
 }

@@ -158,6 +158,35 @@ describe('conexão', () => {
     expect(viewOf(host).players).toHaveLength(1);
   });
 
+  it('quem caiu na partida e não volta perde o lugar depois que a sala volta ao lobby', () => {
+    const { host, join } = setupRoom({ timing: { lobbyGraceMs: 5_000 } });
+    const ana = join(identityFor('Ana'));
+    join(identityFor('Bia'));
+    join(identityFor('Caio'));
+    host.command({ type: 'startGame' });
+    ana.transport.simulateDrop();
+    vi.advanceTimersByTime(5_001); // na partida, o lugar fica guardado
+
+    host.command({ type: 'resetToLobby' });
+    expect(viewOf(host).players.map((p) => p.name)).toContain('Ana');
+    vi.advanceTimersByTime(5_001);
+    expect(viewOf(host).players.map((p) => p.name)).toEqual(['Anfitrião', 'Bia', 'Caio']);
+  });
+
+  it('quem caiu na partida e volta a tempo continua no lobby', () => {
+    const { host, join } = setupRoom({ timing: { lobbyGraceMs: 5_000 } });
+    const ana = join(identityFor('Ana'));
+    join(identityFor('Bia'));
+    join(identityFor('Caio'));
+    host.command({ type: 'startGame' });
+    ana.transport.simulateDrop();
+    host.command({ type: 'resetToLobby' });
+
+    ana.transport.simulateReconnect();
+    vi.advanceTimersByTime(5_001);
+    expect(viewOf(host).players.find((p) => p.name === 'Ana')?.connected).toBe(true);
+  });
+
   it('sair da sala libera o lugar', () => {
     const { host, join } = setupRoom();
     join(identityFor('Ana')).session.leave();

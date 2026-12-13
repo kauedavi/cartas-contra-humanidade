@@ -149,7 +149,9 @@ export function createGameHost(options: GameHostOptions): HostSession {
   function dispatch(action: GameAction): ActionResult {
     const result = applyAction(state, action, { now: now(), random });
     if (result.ok && result.state !== state) {
+      const wasInLobby = state.phase.kind === 'lobby';
       state = result.state;
+      if (!wasInLobby && state.phase.kind === 'lobby') scheduleAbsentRemovals();
       for (const [playerId, peer] of registry.attached()) sendView(playerId, peer);
       timers.sync(state);
       refreshSnapshot();
@@ -163,6 +165,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
       playerId: hostId,
       roomCode: transport.roomCode,
       isHost: true,
+      hostId,
       view: getPlayerView(state, hostId),
       skins: skins.all(),
       clockOffsetMs: 0,
@@ -254,7 +257,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
     const previous = registry.attach(playerId, peer);
     if (previous) reject(previous, 'replaced');
 
-    send(peer, { type: 'welcome', playerId });
+    send(peer, { type: 'welcome', playerId, hostId });
     skins.sendAllTo(peer);
     presence.sendAllTo(peer, playerId);
     social.sendHistoryTo(peer);
@@ -271,6 +274,16 @@ export function createGameHost(options: GameHostOptions): HostSession {
     dispatch({ type: 'setConnected', playerId, connected: false });
 
     if (state.phase.kind === 'lobby') scheduleLobbyRemoval(playerId);
+  }
+
+  /**
+   * De volta ao lobby: quem caiu durante a partida (o lugar ficou guardado) ganha o mesmo prazo
+   * de quem cai no lobby. Sem isso, viraria um "fantasma" ocupando vaga na sala para sempre.
+   */
+  function scheduleAbsentRemovals(): void {
+    for (const player of state.players) {
+      if (!player.connected && !removalTimers.has(player.id)) scheduleLobbyRemoval(player.id);
+    }
   }
 
   /** No lobby, quem não volta em `lobbyGraceMs` perde o lugar. */

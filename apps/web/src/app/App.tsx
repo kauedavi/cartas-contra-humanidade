@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Skin } from '@cah/customization';
 import type { GameSession } from '@cah/protocol';
+import { CreditsDialog } from '@/features/credits';
 import { HomeScreen } from '@/features/home';
 import { HostLostOverlay } from '@/features/host-migration';
 import { LobbyScreen } from '@/features/lobby';
@@ -30,6 +31,7 @@ function Router() {
 function Home() {
   const [skin, setSkin] = useState(loadSavedSkin);
   const [isEditing, setEditing] = useState(false);
+  const [isShowingCredits, setShowingCredits] = useState(false);
 
   function saveEditedSkin(edited: Skin) {
     saveSkin(edited);
@@ -39,10 +41,15 @@ function Home() {
 
   return (
     <>
-      <HomeScreen skin={skin} onEditSkin={() => setEditing(true)} />
+      <HomeScreen
+        skin={skin}
+        onEditSkin={() => setEditing(true)}
+        onShowCredits={() => setShowingCredits(true)}
+      />
       {isEditing && (
         <SkinEditor initialSkin={skin} onSave={saveEditedSkin} onClose={() => setEditing(false)} />
       )}
+      {isShowingCredits && <CreditsDialog onClose={() => setShowingCredits(false)} />}
     </>
   );
 }
@@ -54,6 +61,7 @@ function ActiveSession({ session }: { session: GameSession }) {
   const { status, view, roomCode } = snapshot;
   /** Skin em edição (o editor está aberto) ou `null`. */
   const [editingSkin, setEditingSkin] = useState<Skin | null>(null);
+  const [isShowingCredits, setShowingCredits] = useState(false);
 
   function saveEditedSkin(skin: Skin) {
     saveSkin(skin);
@@ -73,9 +81,18 @@ function ActiveSession({ session }: { session: GameSession }) {
     );
   }
   if (!view) {
+    // Voltando depois de um F5 e a sala sumiu: o anfitrião saiu e alguém pode assumir.
+    const isWaitingForHost = status === 'reconnecting';
     return (
       <StatusScreen
-        message={`Conectando à sala ${roomCode}…`}
+        message={
+          isWaitingForHost ? `Voltando para a sala ${roomCode}…` : `Conectando à sala ${roomCode}…`
+        }
+        hint={
+          isWaitingForHost
+            ? 'O anfitrião não está respondendo. Se ele saiu (ou era você e a página recarregou), a partida volta quando outro jogador clicar em “Assumir controle”.'
+            : undefined
+        }
         onBack={end}
         backLabel="Cancelar"
         loading
@@ -91,6 +108,7 @@ function ActiveSession({ session }: { session: GameSession }) {
           view={view}
           skins={snapshot.skins}
           roomCode={roomCode}
+          hostId={snapshot.hostId}
           onEditSkin={() => setEditingSkin(loadSavedSkin())}
         />
       ) : (
@@ -100,6 +118,7 @@ function ActiveSession({ session }: { session: GameSession }) {
           skins={snapshot.skins}
           clockOffsetMs={snapshot.clockOffsetMs}
           lastError={snapshot.lastError}
+          hostId={snapshot.hostId}
         />
       )}
       <SocialDock
@@ -107,8 +126,9 @@ function ActiveSession({ session }: { session: GameSession }) {
         playerId={view.playerId}
         players={view.players}
         skins={snapshot.skins}
-        isActive={editingSkin === null}
+        isActive={editingSkin === null && !isShowingCredits}
         aimsWithPointer={view.phase.kind !== 'lobby'}
+        onShowCredits={() => setShowingCredits(true)}
       />
       {editingSkin && (
         <SkinEditor
@@ -117,6 +137,7 @@ function ActiveSession({ session }: { session: GameSession }) {
           onClose={() => setEditingSkin(null)}
         />
       )}
+      {isShowingCredits && <CreditsDialog onClose={() => setShowingCredits(false)} />}
       {/* Sem o anfitrião, a partida pausa e alguém pode assumir o controle (RF-07). */}
       {status === 'reconnecting' && <HostLostOverlay session={session} />}
     </>

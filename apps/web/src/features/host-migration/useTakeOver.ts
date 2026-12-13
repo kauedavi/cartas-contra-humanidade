@@ -28,7 +28,11 @@ export function useTakeOver(session: GameSession) {
 
     const result = await takeOverRoom(session, controller.signal);
     attempt.current = null;
-    if (controller.signal.aborted) return;
+    if (controller.signal.aborted) {
+      // Cancelado no último instante (o jogador saiu): libera o código da sala.
+      if (result.ok) result.session.leave();
+      return;
+    }
     if (!result.ok) {
       setStatus('failed');
       return;

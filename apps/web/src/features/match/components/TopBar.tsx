@@ -28,7 +28,7 @@ export function TopBar({ view, clockOffsetMs, isHost, onLeave, viewToggle }: Top
   function confirmLeave() {
     const question = isHost
       ? 'Sair da sala? A partida pausa até outro jogador assumir o controle.'
-      : 'Sair da partida? Seus pontos ficam guardados se você voltar.';
+      : 'Sair da partida? Você deixa a mesa e perde seus pontos e suas cartas.';
     if (window.confirm(question)) onLeave();
   }
 

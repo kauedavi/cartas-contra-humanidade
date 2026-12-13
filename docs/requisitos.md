@@ -89,7 +89,7 @@ prazo da votação (ao acabar, valem os votos dados) e quem cai deixa de ser esp
 | RD-01 | Usar **somente as cartas em português** do repositório.                                                                                                                                                                               |
 | RD-02 | Um script de importação converte os CSVs em `cartas.json`, corrigindo encoding quebrado (`‚` → `é` etc.), espaços duplos e lacunas de tamanhos diferentes, e detectando quantas respostas cada carta pede (lacunas + marcador `(2)`). |
 | RD-03 | **Preparado para baralhos extras:** formato de baralho com `id`, `nome` e listas de cartas, para no futuro ser possível ativar ou desativar pacotes (ex.: "piadas internas").                                                         |
-| RD-04 | Tela de **créditos** com a licença CC BY-NC-SA e os autores das cartas e dos recursos usados.                                                                                                                                         |
+| RD-04 | Tela de **créditos** com a licença CC BY-NC-SA e os autores das cartas e dos recursos usados. ✅                                                                                                                                      |
 
 **Conteúdo atual:** 115 pretas (96 pedem 1 resposta, 16 pedem 2 e 3 pedem 3) e 491 brancas. Arquivo gerado: `packages/cards/data/br-base.json`.
 
@@ -227,10 +227,13 @@ porque o navegador não informa nada sobre a placa de vídeo.
    código, então **o primeiro vence**; os outros acabam reconectando a ele sozinhos, e o link de convite continua
    valendo. Se o anfitrião caiu sem fechar a aba, o código só é liberado quando o servidor percebe (até ~1 min).
 4. O novo anfitrião começa com o que ele já sabia (placar, jogadores, regras, skins e chat). Ao reconectar, cada
-   jogador envia **a própria mão** junto com a identificação (`hello`).
+   jogador envia **a própria mão** junto com a identificação (`hello`). A resposta (`welcome`) diz quem é o
+   anfitrião atual, e o lobby e o placar passam a marcá-lo com 🏠.
 5. O novo anfitrião refaz o baralho (todas as cartas − a mão dele), devolve a cada um só as cartas que ainda estão no
    monte (ninguém "pega" a carta de outro) e **reinicia a rodada** quando houver 3 jogadores conectados.
-6. Limites conhecidos: o descarte não é público, então cartas já usadas podem voltar mais cedo; e, como o novo
+6. Se o anfitrião **recarregar a página (F5)**, a aba dele volta como jogador: mostra "Voltando para a sala…" até
+   alguém assumir e então reencontra a mesa, com os pontos (a mão é nova: ela só existia na memória da página).
+7. Limites conhecidos: o descarte não é público, então cartas já usadas podem voltar mais cedo; e, como o novo
    anfitrião não conhece os tokens secretos, o primeiro a se apresentar com o id de um jogador fica com o lugar.
 
 ### Pilha tecnológica
@@ -239,14 +242,14 @@ porque o navegador não informa nada sobre a placa de vídeo.
 | ----------------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
 | Linguagem / build | **TypeScript + Vite**                                         | Tipagem, build rápido, deploy estático.                         |
 | Interface         | **React**                                                     | Lobby, editor de skin, mão de cartas, chat e menus.             |
-| 3D                | **Three.js** via **React Three Fiber** + **drei**             | Cena declarativa integrada ao React.                            |
-| Estado local      | **Zustand**                                                   | Estado simples compartilhado entre UI e cena.                   |
+| 3D                | **Three.js** via **React Three Fiber**                        | Cena declarativa integrada ao React.                            |
+| Estado local      | Lojas próprias + `useSyncExternalStore` do React              | Estado simples compartilhado entre UI e cena, sem dependência.  |
 | Rede              | **PeerJS** (WebRTC)                                           | P2P com sinalização gratuita.                                   |
 | Recorte de imagem | **Canvas próprio** (sem biblioteca)                           | RP-02: mover, zoom e girar em ~150 linhas testadas.             |
 | Áudio             | **Web Audio API** (do navegador)                              | Efeitos e música gerados na hora: sem arquivos nem dependência. |
-| Testes            | **Vitest**                                                    | Motor de regras.                                                |
+| Testes            | **Vitest**                                                    | Motor, protocolo, rede, anfitrião e lógica da interface.        |
 | Deploy            | **GitHub Actions → GitHub Pages**                             | Publica a cada push.                                            |
-| Assets 3D/som     | Kenney.nl, Quaternius, Poly Pizza (CC0) + modelos procedurais | Gratuitos, estilo cartoon.                                      |
+| Assets 3D/som     | **Gerados em código** (geometrias, texturas em canvas, áudio) | Sem arquivos de terceiros: nada a licenciar e carrega rápido.   |
 
 ---
 
@@ -276,4 +279,4 @@ Cada etapa termina com algo **jogável ou testável**.
 | 6   | ✅ **Social**                    | Emotes (mão e rosto), roda de emotes, chat lateral, sons e música.                                                    |
 | 7   | ✅ **A sala**                    | Quarto do viciado em jogos, iluminação, pôsteres, qualidade gráfica.                                                  |
 | 8   | ✅ **Regras da casa + migração** | Reiniciar o Universo, Deus Está Morto, "Assumir controle".                                                            |
-| 9   | **Polimento**                    | Créditos, ajustes, correção de bugs, testes com 10 jogadores.                                                         |
+| 9   | ✅ **Polimento**                 | Créditos, ajustes, correção de bugs, testes com 10 jogadores.                                                         |

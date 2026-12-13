@@ -1,4 +1,4 @@
-import { parseSkin, skinSchema, starterSkin, type Skin } from '@cah/customization';
+import { parseSkin, salvageSkin, skinSchema, starterSkin, type Skin } from '@cah/customization';
 
 /**
  * A skin fica salva neste navegador (RP-07), no `localStorage`: vale para todas as salas
@@ -11,11 +11,16 @@ export function loadSavedSkin(): Skin {
   try {
     const stored = localStorage.getItem(SKIN_KEY);
     if (stored) {
-      const parsed = skinSchema.safeParse(JSON.parse(stored));
+      const data: unknown = JSON.parse(stored);
+      const parsed = skinSchema.safeParse(data);
       if (parsed.success) return parsed.data;
+      // Salva por outra versão do jogo: mantém o que ainda vale (e a foto) e completa o resto.
+      const repaired = salvageSkin(data, starterSkin(Math.random));
+      saveSkin(repaired);
+      return repaired;
     }
   } catch {
-    // Dado corrompido ou armazenamento bloqueado: começa com uma skin nova.
+    // Dado corrompido (JSON quebrado) ou armazenamento bloqueado: começa com uma skin nova.
   }
   const created = starterSkin(Math.random);
   saveSkin(created);

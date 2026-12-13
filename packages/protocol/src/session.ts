@@ -21,7 +21,15 @@ export type SessionStatus =
   /** Sessão encerrada (veja `closeReason`). */
   | 'closed';
 
-export type SessionCloseReason = 'room-not-found' | 'connection-lost' | 'left' | 'unsupported';
+export type SessionCloseReason =
+  | 'room-not-found'
+  /** Sem acesso ao servidor que apresenta os navegadores (internet, firewall). */
+  | 'server-unreachable'
+  /** A sala existe, mas a rede não deixou abrir a conexão direta com o anfitrião. */
+  | 'host-unreachable'
+  | 'connection-lost'
+  | 'left'
+  | 'unsupported';
 
 /** Foto imutável da sessão. Um objeto novo é criado a cada mudança. */
 export interface SessionSnapshot {
@@ -29,6 +37,8 @@ export interface SessionSnapshot {
   readonly playerId: PlayerId;
   readonly roomCode: string;
   readonly isHost: boolean;
+  /** Jogador que é o anfitrião da sala (`null` enquanto o anfitrião não respondeu). */
+  readonly hostId: PlayerId | null;
   readonly view: PlayerView | null;
   /** Aparência de cada jogador que já enviou a sua (quem não enviou usa uma padrão). */
   readonly skins: Readonly<Record<PlayerId, Skin>>;

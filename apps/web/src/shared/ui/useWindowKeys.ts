@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /** O jogador está digitando (campo de texto, lista, área editável)? Aí atalhos não valem. */
 export function isTypingTarget(target: EventTarget | null): boolean {
@@ -17,7 +17,9 @@ export interface WindowKeyHandlers {
  */
 export function useWindowKeys(handlers: WindowKeyHandlers, isEnabled = true): void {
   const latest = useRef(handlers);
-  useEffect(() => {
+  // Layout effect: os handlers novos valem assim que a renderização é aplicada, sem esperar
+  // os efeitos comuns (que podem atrasar e deixar uma tecla seguinte ver o estado antigo).
+  useLayoutEffect(() => {
     latest.current = handlers;
   });
 

@@ -27,11 +27,14 @@ export async function hostRoom(name: string): Promise<HostSession> {
   });
 }
 
-/** Entra na sala de outro jogador pelo código. */
-export function joinRoom(roomCode: string, name: string): GameSession {
+/**
+ * Entra na sala de outro jogador pelo código. `isResuming` = voltando depois de recarregar
+ * a página: se a sala sumiu (o anfitrião saiu), espera alguém assumir em vez de desistir.
+ */
+export function joinRoom(roomCode: string, name: string, isResuming = false): GameSession {
   rememberRoom(roomCode);
   return createRemoteSession({
-    transport: connectToPeerHost(roomCode, PEER_OPTIONS),
+    transport: connectToPeerHost(roomCode, PEER_OPTIONS, { isResuming }),
     roomCode,
     identity: loadIdentity(name),
     skin: loadSavedSkin(),
@@ -41,11 +44,12 @@ export function joinRoom(roomCode: string, name: string): GameSession {
 
 /**
  * Depois de um F5, volta para a sala em que esta aba estava, sempre como jogador.
- * (Se era o anfitrião, a sala só continua se outro jogador assumir o controle.)
+ * (Se era o anfitrião, a sala só continua quando outro jogador assumir o controle:
+ * até lá, esta aba fica esperando.)
  */
 export function resumeSession(): GameSession | null {
   const room = resumableRoom();
-  return room ? joinRoom(room.roomCode, room.name) : null;
+  return room ? joinRoom(room.roomCode, room.name, true) : null;
 }
 
 export type TakeOverResult =

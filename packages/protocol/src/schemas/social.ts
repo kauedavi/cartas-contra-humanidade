@@ -50,7 +50,20 @@ export type ChatMessage = z.infer<typeof chatMessageSchema>;
  */
 export function normalizeChatText(text: string): string {
   const visible = Array.from(text, (char) => (isControl(char) ? ' ' : char)).join('');
-  return visible.replace(/\s+/g, ' ').trim().slice(0, MAX_CHAT_LENGTH);
+  return cutAt(visible.replace(/\s+/g, ' ').trim(), MAX_CHAT_LENGTH);
+}
+
+/**
+ * Corta em `max` unidades de texto sem partir um emoji ao meio. Emojis ocupam duas unidades
+ * (um "par substituto"); a metade que sobra apareceria como "�" para todo mundo.
+ */
+function cutAt(text: string, max: number): string {
+  const cut = text.slice(0, max);
+  return isHighSurrogate(cut.charCodeAt(cut.length - 1)) ? cut.slice(0, -1) : cut;
+}
+
+function isHighSurrogate(code: number): boolean {
+  return code >= 0xd800 && code <= 0xdbff;
 }
 
 /** Caracteres invisíveis de controle (quebra de linha, tab, "apagar"...). */

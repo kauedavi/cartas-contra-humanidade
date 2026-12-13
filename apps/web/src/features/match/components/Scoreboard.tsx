@@ -1,4 +1,4 @@
-import type { PlayerView, PublicPlayer } from '@cah/engine';
+import type { PlayerId, PlayerView, PublicPlayer } from '@cah/engine';
 import type { HostSession } from '@cah/protocol';
 import { czarIdOf } from '../matchView';
 import styles from './Scoreboard.module.css';
@@ -7,10 +7,12 @@ interface ScoreboardProps {
   view: PlayerView;
   /** Presente só no anfitrião: habilita o botão de remover jogador (RF-08). */
   host: HostSession | null;
+  /** Quem é o anfitrião (todos veem quem controla a partida). */
+  hostId: PlayerId | null;
 }
 
 /** Placar lateral, na ordem dos lugares da mesa, com a situação de cada um na rodada. */
-export function Scoreboard({ view, host }: ScoreboardProps) {
+export function Scoreboard({ view, host, hostId }: ScoreboardProps) {
   const czarId = czarIdOf(view.phase);
   const submitted = view.phase.kind === 'playing' ? view.phase.submittedIds : [];
   const voted = view.phase.kind === 'judging' ? view.phase.votedIds : [];
@@ -31,6 +33,12 @@ export function Scoreboard({ view, host }: ScoreboardProps) {
             <span className={styles.name}>
               {player.name}
               {player.id === view.playerId && <small> (você)</small>}
+              {player.id === hostId && (
+                <small role="img" aria-label="anfitrião" title="Anfitrião: controla a partida">
+                  {' '}
+                  🏠
+                </small>
+              )}
             </span>
             <PlayerBadge
               isCzar={player.id === czarId}

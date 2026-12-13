@@ -1,4 +1,5 @@
 import type { GameSession } from '@cah/protocol';
+import { useSessionControl } from '@/shared/session';
 import { Button } from '@/shared/ui';
 import { useAfterDelay } from './useAfterDelay';
 import { useTakeOver } from './useTakeOver';
@@ -9,9 +10,10 @@ const OFFER_DELAY_MS = 3_000;
 
 /**
  * Conexão com o anfitrião perdida (RF-07): a partida fica pausada e, se ele não voltar,
- * qualquer jogador pode assumir o controle da sala.
+ * qualquer jogador pode assumir o controle da sala. Quem não quiser esperar pode sair.
  */
 export function HostLostOverlay({ session }: { session: GameSession }) {
+  const { end } = useSessionControl();
   const { status, takeOver } = useTakeOver(session);
   const canOffer = useAfterDelay(OFFER_DELAY_MS);
 
@@ -39,6 +41,9 @@ export function HostLostOverlay({ session }: { session: GameSession }) {
                 Não deu para assumir a sala. Tente de novo.
               </p>
             )}
+            <Button variant="secondary" onClick={end}>
+              Sair da sala
+            </Button>
           </>
         )}
       </section>

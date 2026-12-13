@@ -5,6 +5,11 @@
   overflow-x: auto;
 }
 
+.empty {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
 .cards {
   list-style: none;
   padding: var(--space-3) 0 0;

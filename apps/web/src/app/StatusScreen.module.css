@@ -13,6 +13,11 @@
   font-size: 1.25rem;
 }
 
+.hint {
+  max-width: 32rem;
+  color: var(--color-text-muted);
+}
+
 .spinner {
   width: 3rem;
   height: 3rem;

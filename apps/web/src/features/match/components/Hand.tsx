@@ -13,6 +13,15 @@ interface HandProps {
 export function Hand({ cards, selected, onToggle }: HandProps) {
   const canPick = onToggle !== undefined;
 
+  // Mão vazia = entrou no meio da rodada: as cartas são dadas quando a próxima começa.
+  if (cards.length === 0) {
+    return (
+      <section className={styles.hand} aria-label="Sua mão">
+        <p className={styles.empty}>Suas cartas chegam no começo da próxima rodada.</p>
+      </section>
+    );
+  }
+
   return (
     <section className={styles.hand} aria-label="Sua mão">
       <ul className={styles.cards}>

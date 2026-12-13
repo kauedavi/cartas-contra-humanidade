@@ -17,6 +17,11 @@ import {
 
 const MAX_ROOM_CODE_ATTEMPTS = 5;
 const SIGNALING_RETRY_MS = 3_000;
+/**
+ * Tempo para o servidor de sinalização aceitar o registro da sala. Uma rede que descarta a
+ * conexão em silêncio (firewall) deixaria a espera durar minutos; assim o erro aparece logo.
+ */
+const OPEN_TIMEOUT_MS = 15_000;
 /** Intervalo entre as tentativas de assumir uma sala cujo código ainda está ocupado. */
 const CLAIM_RETRY_MS = 2_000;
 /**
@@ -91,7 +96,12 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
 function openPeer(id: string, options: PeerNetworkOptions): Promise<Peer> {
   return new Promise((resolve, reject) => {
     const peer = new Peer(id, options);
+    const timer = setTimeout(
+      () => onError(new Error('O servidor de salas não respondeu a tempo')),
+      OPEN_TIMEOUT_MS,
+    );
     const cleanup = () => {
+      clearTimeout(timer);
       peer.off('open', onOpen);
       peer.off('error', onError);
     };
@@ -99,11 +109,11 @@ function openPeer(id: string, options: PeerNetworkOptions): Promise<Peer> {
       cleanup();
       resolve(peer);
     };
-    const onError = (error: unknown) => {
+    function onError(error: unknown) {
       cleanup();
       peer.destroy();
       reject(error instanceof Error ? error : new Error(String(error)));
-    };
+    }
     peer.on('open', onOpen);
     peer.on('error', onError);
   });

@@ -1,4 +1,11 @@
-import type { CzarRotation, GameError, RuleStyle } from '@cah/engine';
+import {
+  MAX_NAME_LENGTH,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  type CzarRotation,
+  type GameError,
+  type RuleStyle,
+} from '@cah/engine';
 import type { JoinRejection, SessionCloseReason } from '@cah/protocol';
 
 /** Textos exibidos ao jogador. Um `Record` obriga a ter texto para todo código. */
@@ -7,9 +14,9 @@ export const REJECTION_TEXT: Record<JoinRejection, string> = {
   'version-mismatch':
     'Sua versão do jogo é diferente da do anfitrião. Atualizem a página (Ctrl + F5) e tentem de novo.',
   'bad-token': 'Não foi possível confirmar sua identidade. Tente entrar com outro nome.',
-  'room-full': 'A sala está cheia (máximo de 10 jogadores).',
+  'room-full': `A sala está cheia (máximo de ${MAX_PLAYERS} jogadores).`,
   'name-taken': 'Já tem alguém com esse nome na sala. Escolha outro.',
-  'invalid-name': 'Nome inválido. Use de 1 a 20 caracteres.',
+  'invalid-name': `Nome inválido. Use de 1 a ${MAX_NAME_LENGTH} caracteres.`,
   'invalid-identity': 'Não foi possível entrar na sala. Tente de novo.',
   kicked: 'Você foi removido da sala pelo anfitrião.',
   replaced: 'Você abriu o jogo em outra aba. Esta aba foi desconectada.',
@@ -17,6 +24,10 @@ export const REJECTION_TEXT: Record<JoinRejection, string> = {
 
 export const CLOSE_TEXT: Record<SessionCloseReason, string> = {
   'room-not-found': 'Sala não encontrada. Confira o código ou peça um novo link.',
+  'server-unreachable':
+    'Não foi possível falar com o servidor de salas. Confira a internet (redes de escola ou empresa às vezes bloqueiam) e tente de novo.',
+  'host-unreachable':
+    'A sala existe, mas não deu para conectar ao anfitrião. Se vocês estão em redes diferentes, a rede pode estar bloqueando a conexão direta: tentem todos na mesma rede Wi-Fi.',
   'connection-lost': 'A conexão com a sala foi perdida.',
   left: 'Você saiu da sala.',
   unsupported:
@@ -45,7 +56,7 @@ export const GAME_ERROR_TEXT: Record<GameError, string> = {
   'room-full': 'A sala está cheia.',
   'invalid-name': 'Nome inválido.',
   'name-taken': 'Nome já usado.',
-  'not-enough-players': 'São necessários pelo menos 3 jogadores conectados.',
+  'not-enough-players': `São necessários pelo menos ${MIN_PLAYERS} jogadores conectados.`,
   'invalid-settings': 'Configuração inválida.',
   'not-a-participant': 'Você não participa desta rodada.',
   'czar-cannot-play': 'O Czar não joga cartas nesta rodada.',

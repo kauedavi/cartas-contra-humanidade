@@ -31,6 +31,12 @@ describe('texto do chat', () => {
     expect(normalizeChatText('x'.repeat(500))).toHaveLength(MAX_CHAT_LENGTH);
   });
 
+  it('não parte um emoji ao meio no corte', () => {
+    const text = normalizeChatText(`${'x'.repeat(MAX_CHAT_LENGTH - 1)}😀😀`);
+    expect(text).toBe('x'.repeat(MAX_CHAT_LENGTH - 1));
+    expect(normalizeChatText(`${'x'.repeat(MAX_CHAT_LENGTH - 2)}😀😀`)).toMatch(/😀$/u);
+  });
+
   it('só espaços vira texto vazio', () => {
     expect(normalizeChatText(' \n ')).toBe('');
   });

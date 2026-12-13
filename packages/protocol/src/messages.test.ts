@@ -171,6 +171,11 @@ describe('mensagens do anfitrião', () => {
     expect(parseHostMessage(encodeMessage(result))).toEqual({ ok: true, message: result });
   });
 
+  it('recusa welcome sem dizer quem é o anfitrião', () => {
+    const data = { v: PROTOCOL_VERSION, type: 'welcome', playerId: 'p1' };
+    expect(parseHostMessage(data)).toEqual({ ok: false, reason: 'invalid' });
+  });
+
   it('recusa visão adulterada', () => {
     const data = { v: PROTOCOL_VERSION, type: 'state', view: { playerId: 'p1' }, hostNow: 0 };
     expect(parseHostMessage(data)).toEqual({ ok: false, reason: 'invalid' });
@@ -180,7 +185,7 @@ describe('mensagens do anfitrião', () => {
     for (const message of [
       { type: 'rejected' as const, reason: 'room-full' as const },
       { type: 'intentRejected' as const, error: 'not-czar' as const },
-      { type: 'welcome' as const, playerId: 'p1' },
+      { type: 'welcome' as const, playerId: 'p1', hostId: 'h1' },
       { type: 'skin' as const, playerId: 'p1', skin: DEFAULT_SKIN },
       {
         type: 'presence' as const,

@@ -33,9 +33,10 @@ Para testar em outros PCs da mesma rede, abra o endereço "Network" que o `npm r
 - **Vários PCs:** use o site publicado (`https://kauedavi.github.io/cartas-contra-humanidade/`) ou o endereço
   "Network" do `npm run dev`. Um cria a sala e manda o código ou o link; os outros entram.
 - **Recarregar a página (F5)** como jogador volta sozinho para a sala, com a mesma mão e os mesmos pontos.
+  Já o botão **Sair** libera o lugar: quem sai e entra de novo começa do zero.
   Se o **anfitrião** sair, cair ou recarregar a página, a partida pausa e aparece o botão **Assumir controle**:
   quem clicar primeiro vira o novo anfitrião (mãos e pontos continuam; a rodada recomeça). Quem recarregou volta
-  como jogador.
+  como jogador: a aba dele mostra "Voltando para a sala…" até alguém assumir.
 - **Partida rápida para testar:** no lobby, o anfitrião pode baixar a meta para 3 pontos e desligar o tempo.
 - **Mesa 3D:** o mouse olha ao redor; `Esc` pula as cenas de cinema. PC fraco ou sem 3D? O botão **Ver em 2D**
   (no topo) troca para a interface 2D, e a escolha fica salva no navegador.
@@ -175,6 +176,12 @@ O endereço base (`/nome-do-repositorio/`) é definido automaticamente pelo work
 
 ## Créditos
 
+No jogo, os créditos ficam no botão **Créditos e licença** (tela inicial e painel ⚙ da sala).
+
 - _Cards Against Humanity_ — [cardsagainsthumanity.com](https://cardsagainsthumanity.com) (CC BY-NC-SA 2.0)
-- Tradução e adaptação BR — [pentalpha/Cards-Against-Humanity-BR](https://github.com/pentalpha/Cards-Against-Humanity-BR)
-- O quarto, os bonecos, os pôsteres e os sons são feitos em código (sem arquivos de terceiros). Recursos de terceiros, se entrarem, serão listados aqui.
+- Tradução e adaptação BR — [pentalpha/Cards-Against-Humanity-BR](https://github.com/pentalpha/Cards-Against-Humanity-BR) (mesma licença)
+- O quarto, os bonecos, os pôsteres, a música e os sons são feitos em código (sem arquivos de terceiros).
+  Recursos de terceiros, se entrarem, serão listados aqui e em `apps/web/src/features/credits/credits.ts`.
+- Bibliotecas: React, Three.js, React Three Fiber, PeerJS e Zod (MIT); o site é montado com Vite (MIT) e
+  TypeScript (Apache 2.0). Os servidores públicos e gratuitos do PeerJS ajudam os navegadores a se encontrarem.
+- Projeto de fãs, sem fins comerciais e sem ligação com a Cards Against Humanity LLC.

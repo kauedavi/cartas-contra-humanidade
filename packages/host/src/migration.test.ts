@@ -42,15 +42,20 @@ describe('migração de anfitrião (RF-07)', () => {
     network.crashHost(ROOM);
     expect(bia.session.getSnapshot().status).toBe('reconnecting');
 
+    expect(bia.session.getSnapshot().hostId).toBe('host');
     const newHost = anaTakesOver(network, ana.session);
-    expect(newHost.getSnapshot()).toMatchObject({ isHost: true, playerId: 'id-Ana' });
+    expect(newHost.getSnapshot()).toMatchObject({
+      isHost: true,
+      playerId: 'id-Ana',
+      hostId: 'id-Ana',
+    });
     expect(viewOf(newHost).phase.kind).toBe('waitingForPlayers');
 
     bia.transport.simulateReconnect();
     caio.transport.simulateReconnect();
 
     const view = viewOf(bia.session);
-    expect(bia.session.getSnapshot().status).toBe('connected');
+    expect(bia.session.getSnapshot()).toMatchObject({ status: 'connected', hostId: 'id-Ana' });
     expect(view.hand).toEqual(handOfBia);
     expect(view.phase.kind).toBe('playing');
     expect(view.players.map((p) => [p.name, p.score])).toEqual(scores);

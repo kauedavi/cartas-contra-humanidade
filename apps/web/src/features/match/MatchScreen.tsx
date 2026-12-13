@@ -40,13 +40,22 @@ interface MatchScreenProps {
   skins: Readonly<Record<PlayerId, Skin>>;
   clockOffsetMs: number;
   lastError: GameError | null;
+  /** Jogador que é o anfitrião (marcado no placar), se já se sabe. */
+  hostId: PlayerId | null;
 }
 
 /**
  * Partida em andamento. No modo 3D, a mesa ocupa a tela e a interface 2D fica por cima
  * (RV-03); no modo 2D (PCs fracos ou sem WebGL), só a interface.
  */
-export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: MatchScreenProps) {
+export function MatchScreen({
+  session,
+  view,
+  skins,
+  clockOffsetMs,
+  lastError,
+  hostId,
+}: MatchScreenProps) {
   const { end } = useSessionControl();
   const host = isHostSession(session) ? session : null;
   const { phase } = view;
@@ -157,7 +166,7 @@ export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: 
       ) : (
         <main className={styles.stage}>{stage}</main>
       )}
-      <Scoreboard view={view} host={host} />
+      <Scoreboard view={view} host={host} hostId={hostId} />
       {/* O Czar não joga nesta rodada: esconder a mão deixa a tela focada na carta preta e nas respostas. */}
       {role !== 'czar' && !is3D && (
         <div className={styles.hand}>

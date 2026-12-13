@@ -34,12 +34,25 @@ export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'cl
 export type CloseReason =
   /** Não existe sala com esse código (ou o anfitrião já saiu antes de entrarmos). */
   | 'room-not-found'
+  /** Não conseguimos falar com o servidor de sinalização (sem internet, firewall...). */
+  | 'server-unreachable'
+  /** A sala existe, mas a conexão direta com o anfitrião não abriu (rede bloqueando o P2P). */
+  | 'host-unreachable'
   /** Perdemos a conexão e não conseguimos voltar a tempo. */
   | 'connection-lost'
   /** Nós mesmos fechamos (saímos da sala ou fomos rejeitados). */
   | 'closed-by-client'
   /** O navegador não suporta WebRTC. */
   | 'unsupported';
+
+/** Como o jogador se conecta à sala. */
+export interface ConnectOptions {
+  /**
+   * Voltando para a sala depois de recarregar a página (F5). Se a sala não existir agora
+   * (o anfitrião saiu), espera alguém assumir o controle em vez de desistir na hora.
+   */
+  readonly isResuming?: boolean;
+}
 
 /** Lado do JOGADOR: uma conexão com o anfitrião, com reconexão automática. */
 export interface ClientTransport {

@@ -1,5 +1,5 @@
 import type { EmoteKind } from '@cah/customization';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { isTypingTarget, useWindowKeys } from '@/shared/ui';
 
 /** Tecla da roda de emotes (RE-01). */
@@ -37,27 +37,39 @@ export function useEmoteWheel(
   isEnabled: boolean,
 ) {
   const [state, setState] = useState<WheelState>(CLOSED);
+  // Espelho síncrono do estado. A mira chega por movimento do mouse, que o React só desenha
+  // numa tarefa seguinte: soltando o E logo depois de mirar (comum numa aba ocupada com a
+  // cena 3D), o estado da última renderização ainda não tem a opção marcada. As decisões
+  // leem daqui, que é atualizado na hora.
+  const latest = useRef(state);
 
-  const close = () => setState((current) => ({ ...CLOSED, page: current.page }));
+  function commit(next: WheelState) {
+    latest.current = next;
+    setState(next);
+  }
+
+  const close = () => commit({ ...CLOSED, page: latest.current.page });
   const pick = (index: number) => {
-    onPick(state.page, index);
+    onPick(latest.current.page, index);
     close();
   };
 
   useWindowKeys(
     {
       onKeyDown(event) {
-        if (event.key === 'Escape' && state.isOpen) return close();
+        const wheel = latest.current;
+        if (event.key === 'Escape' && wheel.isOpen) return close();
         if (event.key.toLowerCase() !== WHEEL_KEY || event.repeat) return;
         if (isTypingTarget(event.target) || event.ctrlKey || event.altKey || event.metaKey) return;
         event.preventDefault();
-        if (!state.isOpen) setState({ ...CLOSED, page: state.page, isOpen: true, openedBy: 'key' });
-        else if (state.isSticky) close();
+        if (!wheel.isOpen) commit({ ...CLOSED, page: wheel.page, isOpen: true, openedBy: 'key' });
+        else if (wheel.isSticky) close();
       },
       onKeyUp(event) {
-        if (event.key.toLowerCase() !== WHEEL_KEY || !state.isOpen || state.isSticky) return;
-        if (state.highlighted !== null) pick(state.highlighted);
-        else setState({ ...state, isSticky: true });
+        const wheel = latest.current;
+        if (event.key.toLowerCase() !== WHEEL_KEY || !wheel.isOpen || wheel.isSticky) return;
+        if (wheel.highlighted !== null) pick(wheel.highlighted);
+        else commit({ ...wheel, isSticky: true });
       },
     },
     isEnabled,
@@ -66,18 +78,20 @@ export function useEmoteWheel(
   return {
     state,
     /** Abre (ou fecha) pelo botão, já no modo de clicar. */
-    toggle: () =>
-      setState(
-        state.isOpen
-          ? { ...CLOSED, page: state.page }
-          : { ...state, isOpen: true, isSticky: true, openedBy: 'button' },
-      ),
+    toggle: () => {
+      const wheel = latest.current;
+      commit(
+        wheel.isOpen
+          ? { ...CLOSED, page: wheel.page }
+          : { ...wheel, isOpen: true, isSticky: true, openedBy: 'button' },
+      );
+    },
     close,
     pick,
-    highlight: (highlighted: number | null) =>
-      setState((current) =>
-        current.highlighted === highlighted ? current : { ...current, highlighted },
-      ),
-    setPage: (page: EmoteKind) => setState((current) => ({ ...current, page, highlighted: null })),
+    highlight: (highlighted: number | null) => {
+      const wheel = latest.current;
+      if (wheel.highlighted !== highlighted) commit({ ...wheel, highlighted });
+    },
+    setPage: (page: EmoteKind) => commit({ ...latest.current, page, highlighted: null }),
   };
 }

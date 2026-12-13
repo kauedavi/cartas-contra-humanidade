@@ -15,7 +15,7 @@ import {
  * Versão do protocolo. Aumente sempre que uma mensagem mudar de forma incompatível:
  * jogadores com versões diferentes do site recebem o aviso "version-mismatch".
  */
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 
 // ─── Jogador → Anfitrião ────────────────────────────────────────────────────
 
@@ -83,8 +83,11 @@ export const JOIN_REJECTIONS = [
 export type JoinRejection = (typeof JOIN_REJECTIONS)[number];
 
 export const hostMessageSchema = z.discriminatedUnion('type', [
-  /** Entrada aceita. `playerId` pode diferir do enviado (jogador recuperado pelo nome). */
-  z.object({ type: z.literal('welcome'), playerId: idSchema }),
+  /**
+   * Entrada aceita. `playerId` pode diferir do enviado (jogador recuperado pelo nome).
+   * `hostId` diz quem é o anfitrião (depois de uma migração, não é mais quem criou a sala).
+   */
+  z.object({ type: z.literal('welcome'), playerId: idSchema, hostId: idSchema }),
   z.object({ type: z.literal('rejected'), reason: z.enum(JOIN_REJECTIONS) }),
   /** Estado da partida visto por este jogador + relógio do anfitrião (para os prazos). */
   z.object({ type: z.literal('state'), view: playerViewSchema, hostNow: z.number().finite() }),
