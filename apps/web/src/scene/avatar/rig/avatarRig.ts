@@ -1,17 +1,24 @@
 import type { Vec3 } from '../../seating';
-import { HAND_ANCHOR } from '../dimensions';
-import type { RigPose } from './rigTargets';
-import { lerpVec, normalize, sub } from './vec3';
+import type { HandGesture, Side } from './hands';
+import { fingersOf, mix } from './poseMath';
+import type { HandTarget, RigPose } from './rigTargets';
+import { lerpVec, normalize } from './vec3';
 
-/** Lado do boneco: 1 = esquerda dele (+X), -1 = direita (-X). */
-export type Side = 1 | -1;
+export type { Side } from './hands';
 
 /** Uma mão pronta para desenhar. */
 export interface HandState {
   readonly wrist: Vec3;
   readonly palm: Vec3;
-  /** Para onde os dedos apontam (para longe da âncora no corpo). */
+  /** Para onde os dedos apontam. */
   readonly fingers: Vec3;
+  readonly gesture: HandGesture;
+}
+
+/** Pose com as mãos completas (dedos e gesto sempre definidos). */
+export interface ResolvedPose extends RigPose {
+  readonly left: HandState;
+  readonly right: HandState;
 }
 
 /**
@@ -20,7 +27,7 @@ export interface HandState {
  */
 export interface AvatarRig {
   step(target: RigPose, delta: number): void;
-  readonly pose: RigPose;
+  readonly pose: ResolvedPose;
   hand(side: Side): HandState;
 }
 
@@ -31,36 +38,39 @@ const CARDS_SPEED = 4;
 
 /** Cria o rig já parado na pose `initial` (os pedaços podem ler antes do primeiro `step`). */
 export function createAvatarRig(initial: RigPose): AvatarRig {
-  let pose = initial;
+  let pose = resolvePose(initial);
   return {
     step(target, delta) {
-      pose = approach(pose, target, delta);
+      pose = approach(pose, resolvePose(target), delta);
     },
     get pose() {
       return pose;
     },
-    hand(side) {
-      const { wrist, palm } = side === 1 ? pose.left : pose.right;
-      const anchor: Vec3 = [side * HAND_ANCHOR.x, HAND_ANCHOR.y, HAND_ANCHOR.z];
-      return { wrist, palm, fingers: normalize(sub(wrist, anchor)) };
-    },
+    hand: (side) => (side === 1 ? pose.left : pose.right),
+  };
+}
+
+function resolvePose(pose: RigPose): ResolvedPose {
+  return { ...pose, left: resolveHand(pose.left, 1), right: resolveHand(pose.right, -1) };
+}
+
+function resolveHand(target: HandTarget, side: Side): HandState {
+  return {
+    wrist: target.wrist,
+    palm: target.palm,
+    fingers: fingersOf(target, side),
+    gesture: target.gesture ?? 'open',
   };
 }
 
 /** Aproxima a pose atual da pose-alvo, cada parte na sua velocidade. */
-function approach(current: RigPose, target: RigPose, delta: number): RigPose {
+function approach(current: ResolvedPose, target: ResolvedPose, delta: number): ResolvedPose {
   const hand = damping(HAND_SPEED, delta);
   const head = damping(HEAD_SPEED, delta);
   const cards = damping(CARDS_SPEED, delta);
   return {
-    left: {
-      wrist: lerpVec(current.left.wrist, target.left.wrist, hand),
-      palm: lerpVec(current.left.palm, target.left.palm, hand),
-    },
-    right: {
-      wrist: lerpVec(current.right.wrist, target.right.wrist, hand),
-      palm: lerpVec(current.right.palm, target.right.palm, hand),
-    },
+    left: approachHand(current.left, target.left, hand),
+    right: approachHand(current.right, target.right, hand),
     headYaw: mix(current.headYaw, target.headYaw, head),
     headPitch: mix(current.headPitch, target.headPitch, head),
     headRoll: mix(current.headRoll, target.headRoll, head),
@@ -68,11 +78,17 @@ function approach(current: RigPose, target: RigPose, delta: number): RigPose {
   };
 }
 
+/** O gesto muda na hora: quem desenha a mão é que dobra os dedos aos poucos. */
+function approachHand(current: HandState, target: HandState, t: number): HandState {
+  return {
+    wrist: lerpVec(current.wrist, target.wrist, t),
+    palm: lerpVec(current.palm, target.palm, t),
+    fingers: normalize(lerpVec(current.fingers, target.fingers, t)),
+    gesture: target.gesture,
+  };
+}
+
 /** Quanto andar em direção ao alvo neste quadro (independe da taxa de quadros). */
 function damping(speed: number, delta: number): number {
   return 1 - Math.exp(-speed * delta);
-}
-
-function mix(from: number, to: number, t: number): number {
-  return from + (to - from) * t;
 }

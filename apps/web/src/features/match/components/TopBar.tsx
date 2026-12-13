@@ -2,6 +2,7 @@ import type { PlayerView } from '@cah/engine';
 import { Button } from '@/shared/ui';
 import { czarIdOf, deadlineOf, nameOf, roundNumberOf } from '../matchView';
 import { useCountdown } from '../useCountdown';
+import { useTimerTicks } from '../useMatchSounds';
 import type { ViewMode } from '../useViewMode';
 import styles from './TopBar.module.css';
 
@@ -20,6 +21,7 @@ interface TopBarProps {
 /** Barra do topo: rodada, Czar, tempo restante, meta de pontos e botão de sair. */
 export function TopBar({ view, clockOffsetMs, isHost, onLeave, viewToggle }: TopBarProps) {
   const secondsLeft = useCountdown(deadlineOf(view.phase), clockOffsetMs);
+  useTimerTicks(secondsLeft);
   const round = roundNumberOf(view.phase);
   const czarId = czarIdOf(view.phase);
 

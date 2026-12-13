@@ -13,7 +13,8 @@ src/
 ├── scene/      peças 3D genéricas: sala, mesa, bonecos, cartas, montes, câmera (index.ts)
 │   │           e cálculos sem Three.js (lite.ts, para a lógica e os testes)
 │   └── avatar/ o boneco: corpo, mãos flutuantes, rosto em camadas (canvas), chapéus e acessórios
-└── shared/     ui/ (componentes genéricos), styles/ (tokens + global), session/, skin/
+└── shared/     ui/ (componentes genéricos), styles/ (tokens + global), session/, skin/,
+                social/ (emotes e balões em andamento), audio/ (efeitos e música com Web Audio)
 
 ## O boneco (`scene/avatar`)
 

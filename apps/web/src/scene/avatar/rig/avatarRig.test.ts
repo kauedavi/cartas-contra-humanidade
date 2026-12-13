@@ -16,8 +16,8 @@ describe('animação do boneco', () => {
   it('nasce parado na pose inicial', () => {
     const target = rigTargets(BASE);
     const rig = createAvatarRig(target);
-    expect(rig.pose.left).toEqual(target.left);
-    expect(rig.pose.right).toEqual(target.right);
+    expect(rig.pose.left).toMatchObject(target.left);
+    expect(rig.pose.right).toMatchObject(target.right);
     expect(rig.pose.headPitch).toBe(target.headPitch);
   });
 

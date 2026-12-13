@@ -3,6 +3,7 @@ import type { Skin } from '@cah/customization';
 import type { GameError, PlayerId, PlayerView, WhiteCard } from '@cah/engine';
 import { isHostSession, type GameSession } from '@cah/protocol';
 import { useSessionControl } from '@/shared/session';
+import { useSocialActivity } from '@/shared/social';
 import { GAME_ERROR_TEXT } from '@/shared/text/messages';
 import { usePrefersReducedMotion } from '@/shared/ui';
 import { CinematicCaption } from './components/CinematicCaption';
@@ -20,6 +21,8 @@ import type { CardAction } from './table/tableLayout';
 import { useCinematic } from './table/useCinematic';
 import { useAnswerChoice } from './useAnswerChoice';
 import { useCardSelection } from './useCardSelection';
+import { useLoweredHand } from './useLoweredHand';
+import { useMatchSounds } from './useMatchSounds';
 import { usePresence } from './usePresence';
 import { useViewMode } from './useViewMode';
 import styles from './MatchScreen.module.css';
@@ -50,10 +53,13 @@ export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: 
   const isReducedMotion = usePrefersReducedMotion();
   const { cinematic, skip } = useCinematic(phase, is3D && !isReducedMotion);
   const [isPanelOpen, setPanelOpen] = useState(true);
-  // Fica aqui (e não no leque) para ser lembrado quando a mão some durante as cenas.
-  const [isHandLowered, setHandLowered] = useState(false);
+  const activity = useSocialActivity(session);
+  useMatchSounds(view);
 
   const role = roundRole(view);
+  // Fica aqui (e não no leque) para ser lembrado quando a mão some durante as cenas.
+  const hand3D = useLoweredHand(session, view.playerId, is3D && role !== 'czar');
+  const isHandLowered = hand3D.isLowered;
   const round = roundNumberOf(phase) ?? 0;
   const pick = phase.kind === 'playing' ? phase.blackCard.pick : 1;
   const selection = useCardSelection(round, pick);
@@ -110,6 +116,7 @@ export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: 
             chosenAnswer={answerChoice.chosen}
             cinematic={cinematic}
             readPresence={presence.read}
+            activity={activity}
             onCardAction={handleCardAction}
           />
         </Suspense>
@@ -158,7 +165,7 @@ export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: 
           <FanHand
             {...hand}
             isLowered={isHandLowered}
-            onToggleLowered={() => setHandLowered(!isHandLowered)}
+            onToggleLowered={hand3D.toggle}
             onHover={presence.setHover}
           />
         </div>

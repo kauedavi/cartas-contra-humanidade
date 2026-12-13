@@ -8,7 +8,9 @@ import {
   type AvatarPlace,
   type IdleAction,
 } from './idleActions';
-import { lerpVec } from './vec3';
+import { withHandEmote, type HandEmotePlayback } from './emotePoses';
+import type { HandGesture } from './hands';
+import { DOWN, FORWARD, blendPoses, hand } from './poseMath';
 
 /**
  * Para onde cada mão e a cabeça do boneco QUEREM ir neste instante. Quem anima (`avatarRig`)
@@ -36,6 +38,8 @@ export interface RigInput {
   readonly isFidgeting: boolean;
   readonly time: number;
   readonly seed: number;
+  /** Emote de mão em andamento (ausente = nenhum). */
+  readonly emote?: HandEmotePlayback | null;
 }
 
 export interface HandTarget {
@@ -43,6 +47,10 @@ export interface HandTarget {
   readonly wrist: Vec3;
   /** Para onde a palma aponta. */
   readonly palm: Vec3;
+  /** Para onde os dedos apontam. Ausente = para longe do corpo (o natural). */
+  readonly fingers?: Vec3;
+  /** Forma dos dedos. Ausente = mão aberta. */
+  readonly gesture?: HandGesture;
 }
 
 export interface RigPose {
@@ -67,26 +75,26 @@ const BREATH = 0.008;
 /** Distância entre as mãos que seguram o leque. */
 const HOLD_GRIP = 0.085;
 
-const DOWN: Vec3 = [0, -1, 0];
-const FORWARD: Vec3 = [0, 0, 1];
-
 /** Os alvos do boneco neste instante. */
 export function rigTargets(input: RigInput): RigPose {
   const breath = Math.sin(input.time * BREATH_SPEED + input.seed) * BREATH;
+  // O emote vem antes de tudo: foi o próprio jogador que pediu. As cartas vão para a mesa (RE-07).
+  if (input.emote) return withHandEmote(restingPose(breath, input), input.emote, input.time);
   if (input.isCelebrating) return celebratePose(input.time);
 
   const isHolding = input.place === 'table' && input.hasCards && input.live?.hands === 'holding';
   if (isHolding) return holdingPose(breath, input.live?.lookX ?? 0);
 
-  const base = input.place === 'table' ? tablePose(breath, input.live) : standingPose(breath);
+  const base = restingPose(breath, input);
   const action = input.isFidgeting
     ? idleActionAt(input.time, input.seed, IDLE_ACTIONS[input.place])
     : null;
   return action ? withIdleAction(base, action, input.time) : base;
 }
 
-function hand(wrist: Vec3, palm: Vec3): HandTarget {
-  return { wrist, palm };
+/** Parado, sem segurar as cartas: em pé ou com as mãos na mesa. */
+function restingPose(breath: number, input: RigInput): RigPose {
+  return input.place === 'table' ? tablePose(breath, input.live) : standingPose(breath);
 }
 
 function standingPose(breath: number): RigPose {
@@ -140,18 +148,7 @@ function celebratePose(time: number): RigPose {
 
 /** Mistura a pose de base com a ação à toa, conforme o peso dela no momento. */
 function withIdleAction(base: RigPose, action: IdleAction, time: number): RigPose {
-  const weight = actionWeight(action.progress);
-  const target = idleTarget(base, action, time);
-  const mixHand = (from: HandTarget, to: HandTarget) =>
-    hand(lerpVec(from.wrist, to.wrist, weight), lerpVec(from.palm, to.palm, weight));
-  return {
-    left: mixHand(base.left, target.left),
-    right: mixHand(base.right, target.right),
-    headYaw: base.headYaw + (target.headYaw - base.headYaw) * weight,
-    headPitch: base.headPitch + (target.headPitch - base.headPitch) * weight,
-    headRoll: base.headRoll + (target.headRoll - base.headRoll) * weight,
-    cardsInHand: base.cardsInHand,
-  };
+  return blendPoses(base, idleTarget(base, action, time), actionWeight(action.progress));
 }
 
 /** A pose "cheia" de cada ação (com peso 1). */

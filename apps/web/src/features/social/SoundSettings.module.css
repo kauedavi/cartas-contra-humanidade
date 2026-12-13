@@ -1,0 +1,28 @@
+.panel {
+  width: min(18rem, 100dvw - 2 * var(--space-4));
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-overlay);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow-card);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.row input[type='range'] {
+  width: 8rem;
+  accent-color: var(--color-accent);
+}
+
+.row input[type='checkbox'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-accent);
+}

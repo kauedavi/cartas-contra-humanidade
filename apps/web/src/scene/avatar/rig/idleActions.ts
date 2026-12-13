@@ -1,3 +1,5 @@
+import { envelope } from './poseMath';
+
 /**
  * Coisas que o boneco faz sozinho quando está à toa: coçar a cabeça, se espreguiçar, tamborilar
  * na mesa... Quem escolhe é uma conta determinística a partir do tempo e de uma semente: não
@@ -31,6 +33,9 @@ const DURATION_S: Readonly<Record<IdleActionId, number>> = {
   lookAround: 3.4,
 };
 
+/** Fração da ação usada para entrar e sair da pose. */
+const IDLE_EDGE = 0.22;
+
 /** O tempo é dividido em janelas; em cada uma o boneco faz no máximo uma ação. */
 const SLOT_S = 6;
 /** Chance de uma janela ficar sem ação nenhuma (o boneco só respira). */
@@ -60,10 +65,7 @@ export function idleActionAt(
  * não pular de uma vez para a ação e de volta.
  */
 export function actionWeight(progress: number): number {
-  const edge = 0.22;
-  const ramp = Math.min(1, progress / edge, (1 - progress) / edge);
-  const clamped = Math.max(0, ramp);
-  return clamped * clamped * (3 - 2 * clamped);
+  return envelope(progress, IDLE_EDGE);
 }
 
 /** Número pseudoaleatório em [0, 1) a partir de três inteiros (hash simples e rápido). */

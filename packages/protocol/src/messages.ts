@@ -3,12 +3,18 @@ import { MAX_PICK } from '@cah/engine';
 import { z } from 'zod';
 import { gameErrorSchema, idSchema, playerNameSchema, playerViewSchema } from './schemas/game';
 import { presenceSchema } from './schemas/presence';
+import {
+  CHAT_HISTORY_SIZE,
+  chatMessageSchema,
+  chatTextSchema,
+  emoteIdSchema,
+} from './schemas/social';
 
 /**
  * Versão do protocolo. Aumente sempre que uma mensagem mudar de forma incompatível:
  * jogadores com versões diferentes do site recebem o aviso "version-mismatch".
  */
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 // ─── Jogador → Anfitrião ────────────────────────────────────────────────────
 
@@ -36,6 +42,10 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('setSkin'), skin: skinSchema }),
   /** Para onde olha e o que faz com as cartas (enviado várias vezes por segundo, só quando muda). */
   z.object({ type: z.literal('presence'), presence: presenceSchema }),
+  /** Mensagem no chat (o anfitrião limpa o texto e carimba autor e horário). */
+  z.object({ type: z.literal('chat'), text: chatTextSchema }),
+  /** Gesto ou careta do boneco (RE-01). */
+  z.object({ type: z.literal('emote'), emote: emoteIdSchema }),
   /** Saída voluntária (diferente de cair: o lugar é liberado). */
   z.object({ type: z.literal('leave') }),
 ]);
@@ -70,6 +80,15 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('skin'), playerId: idSchema, skin: skinSchema }),
   /** Presença de outro jogador, repassada pelo anfitrião. */
   z.object({ type: z.literal('presence'), playerId: idSchema, presence: presenceSchema }),
+  /** Mensagem nova no chat (vai para todos, inclusive o autor). */
+  z.object({ type: z.literal('chat'), message: chatMessageSchema }),
+  /** Últimas mensagens do chat, para quem acabou de (re)entrar. Substitui o histórico local. */
+  z.object({
+    type: z.literal('chatHistory'),
+    messages: z.array(chatMessageSchema).max(CHAT_HISTORY_SIZE),
+  }),
+  /** Emote de um jogador (vai para todos, inclusive o autor). */
+  z.object({ type: z.literal('emote'), playerId: idSchema, emote: emoteIdSchema }),
 ]);
 export type HostMessage = z.infer<typeof hostMessageSchema>;
 

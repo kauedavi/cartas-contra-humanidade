@@ -1,7 +1,8 @@
-import type { Skin } from '@cah/customization';
+import type { EmoteId, Skin } from '@cah/customization';
 import type { GameError, GameSettings, PlayerId, PlayerView } from '@cah/engine';
 import type { JoinRejection, PlayerIntent } from './messages';
 import type { Presence } from './schemas/presence';
+import type { ChatMessage } from './schemas/social';
 
 /**
  * Contrato entre a "sessão" (rede + anfitrião) e a interface.
@@ -42,6 +43,19 @@ export interface SessionSnapshot {
   readonly closeReason: SessionCloseReason | null;
 }
 
+/**
+ * Resultado de enviar uma mensagem do chat ou um emote:
+ * `empty` = texto vazio; `too-fast` = passou do limite de frequência (RE-06);
+ * `offline` = sem conexão com o anfitrião agora.
+ */
+export type SocialSendResult = 'sent' | 'empty' | 'too-fast' | 'offline';
+
+/** Um jogador fez um emote (o próprio jogador também recebe o seu, vindo do anfitrião). */
+export interface EmoteEvent {
+  readonly playerId: PlayerId;
+  readonly emote: EmoteId;
+}
+
 export interface GameSession {
   getSnapshot(): SessionSnapshot;
   subscribe(listener: () => void): () => void;
@@ -56,6 +70,19 @@ export interface GameSession {
    * por isso não avisa o `subscribe` (não re-renderiza a interface): a cena 3D lê a cada quadro.
    */
   readPresence(): Readonly<Record<PlayerId, Presence>>;
+  /** Envia uma mensagem no chat (RE-05). */
+  sendChat(text: string): SocialSendResult;
+  /** Faz um emote (RE-01). */
+  sendEmote(emote: EmoteId): SocialSendResult;
+  /**
+   * Últimas mensagens do chat, das mais antigas para as mais novas (lista nova a cada mudança).
+   * Fica fora do `getSnapshot` para uma mensagem não re-renderizar a partida inteira:
+   * use com `subscribeChat`.
+   */
+  getChat(): readonly ChatMessage[];
+  subscribeChat(listener: () => void): () => void;
+  /** Avisa a cada emote de qualquer jogador. Devolve a função que cancela o aviso. */
+  onEmote(listener: (event: EmoteEvent) => void): () => void;
   /** Sai da sala. No anfitrião, fecha a sala para todos. */
   leave(): void;
 }

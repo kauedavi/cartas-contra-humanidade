@@ -4,6 +4,8 @@
   place-content: center;
   gap: var(--space-6);
   padding: var(--space-6);
+  /* Espaço no fim para rolar o conteúdo para cima do dock do chat (canto de baixo). */
+  padding-bottom: var(--dock-clearance);
 }
 
 .invite {

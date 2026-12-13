@@ -46,7 +46,7 @@ export function FanHand({
         aria-expanded={!isLowered}
         onClick={onToggleLowered}
       >
-        {isLowered ? 'Levantar cartas ▴' : 'Abaixar cartas ▾'}
+        {isLowered ? 'Levantar cartas ▴' : 'Abaixar cartas ▾'} <kbd className={styles.key}>C</kbd>
       </button>
       <ul className={styles.fan}>
         {cards.map((card, index) => {

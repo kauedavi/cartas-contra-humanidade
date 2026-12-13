@@ -2,7 +2,8 @@ import type { ExpressionId, Skin } from '@cah/customization';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { ConeGeometry, CylinderGeometry, MathUtils, type Group } from 'three';
-import { Avatar, HEAD_RADIUS, hatTop, headTopY, type AvatarLive } from './avatar';
+import { Avatar, HEAD_RADIUS, hatTop, headTopY, type AvatarEmote, type AvatarLive } from './avatar';
+import { ChatBubble } from './ChatBubble';
 import { NameLabel } from './NameLabel';
 
 // Geometrias da coroa do Czar, compartilhadas por todos os peões.
@@ -14,6 +15,8 @@ const CROWN_COLOR = '#ffc94d';
 const CROWN_GAP = 0.06;
 /** Espaço entre o topo do chapéu e a plaquinha de nome. */
 const LABEL_GAP = 0.22;
+/** O balão do chat fica acima da plaquinha. */
+const BUBBLE_GAP = 0.36;
 const BOUNCE_HEIGHT = 0.18;
 const BOUNCE_SPEED = 9;
 const FOLLOW_SPEED = 8;
@@ -34,6 +37,15 @@ export interface PawnProps {
   readLive: () => AvatarLive | null;
   /** Semente das ações à toa (cada lugar da mesa faz coisas diferentes). */
   seed: number;
+  /** Gesto de emote em andamento (RE-02). */
+  emote?: AvatarEmote | null;
+  /** Última mensagem do chat, mostrada num balão (`key` muda a cada mensagem). */
+  bubble?: PawnBubble | null;
+}
+
+export interface PawnBubble {
+  readonly key: number;
+  readonly text: string;
 }
 
 /**
@@ -50,6 +62,8 @@ export function Pawn({
   cardCount,
   readLive,
   seed,
+  emote = null,
+  bubble = null,
 }: PawnProps) {
   const body = useRef<Group>(null);
   const crown = useRef<Group>(null);
@@ -85,6 +99,7 @@ export function Pawn({
         readLive={readLive}
         seed={seed}
         isDimmed={isDimmed}
+        emote={emote}
       />
       <group ref={crown} position-y={top + CROWN_GAP} scale={0}>
         <mesh geometry={CROWN_BAND_GEOMETRY}>
@@ -104,6 +119,7 @@ export function Pawn({
         })}
       </group>
       <NameLabel text={label} y={top + LABEL_GAP} />
+      {bubble && <ChatBubble key={bubble.key} text={bubble.text} y={top + BUBBLE_GAP} />}
     </group>
   );
 }

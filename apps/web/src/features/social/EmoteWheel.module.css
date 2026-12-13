@@ -1,0 +1,83 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-wheel);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, var(--color-backdrop) 0%, transparent 70%);
+}
+
+.wheel {
+  position: relative;
+  width: calc(2 * var(--wheel-radius) + var(--wheel-slot));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-overlay);
+  backdrop-filter: blur(6px);
+  outline: none;
+}
+
+.slot,
+.slotActive {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--wheel-slot);
+  aspect-ratio: 1;
+  margin: calc(var(--wheel-slot) / -2) 0 0 calc(var(--wheel-slot) / -2);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: 1.9rem;
+  line-height: 1;
+  /* Leva a opção até a borda da roda, na direção do ângulo dela, sem girar o ícone. */
+  transform: rotate(var(--angle)) translateY(calc(-1 * var(--wheel-radius)))
+    rotate(calc(-1 * var(--angle)));
+  transition:
+    transform var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.slotActive {
+  border-color: var(--color-accent);
+  background: var(--color-input-bg);
+  transform: rotate(var(--angle)) translateY(calc(-1 * var(--wheel-radius)))
+    rotate(calc(-1 * var(--angle))) scale(1.2);
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(2 * var(--wheel-radius) - var(--wheel-slot) - var(--space-4));
+  height: fit-content;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.caption {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.pages {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.page,
+.pageActive {
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.pageActive {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}

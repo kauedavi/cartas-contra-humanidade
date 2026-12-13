@@ -3,6 +3,7 @@ import type { Skin } from '@cah/customization';
 import { MIN_PLAYERS, type PlayerId, type PlayerView } from '@cah/engine';
 import { isHostSession, type GameSession } from '@cah/protocol';
 import { inviteLink, useSessionControl } from '@/shared/session';
+import { useSocialActivity } from '@/shared/social';
 import { Button } from '@/shared/ui';
 import { LobbyLineup } from './LobbyLineup';
 import { SettingsPanel } from './SettingsPanel';
@@ -22,6 +23,7 @@ export function LobbyScreen({ session, view, skins, roomCode, onEditSkin }: Lobb
   const { end } = useSessionControl();
   const [copied, setCopied] = useState(false);
   const host = isHostSession(session) ? session : null;
+  const activity = useSocialActivity(session);
 
   // Nesta etapa o anfitrião é sempre o primeiro lugar da mesa (quem criou a sala).
   const hostPlayerId = view.players[0]?.id;
@@ -51,7 +53,7 @@ export function LobbyScreen({ session, view, skins, roomCode, onEditSkin }: Lobb
       </section>
 
       <section className={styles.lineup} aria-label="Bonecos">
-        <LobbyLineup players={view.players} skins={skins} />
+        <LobbyLineup players={view.players} skins={skins} activity={activity} />
         <Button variant="secondary" onClick={onEditSkin}>
           🎨 Personalizar meu boneco
         </Button>

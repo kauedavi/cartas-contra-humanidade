@@ -1,0 +1,144 @@
+import { emoteById, type EmoteKind, type Skin } from '@cah/customization';
+import type { PlayerId, PublicPlayer } from '@cah/engine';
+import type { GameSession } from '@cah/protocol';
+import { useState } from 'react';
+import { useBackgroundMusic } from '@/shared/audio';
+import { playerSkin } from '@/shared/skin';
+import { useSocialActivity } from '@/shared/social';
+import { isTypingTarget, useWindowKeys } from '@/shared/ui';
+import { ChatPanel } from './ChatPanel';
+import { EmoteWheel, emotesOf } from './EmoteWheel';
+import { SoundSettings } from './SoundSettings';
+import { SEND_PROBLEM_TEXT } from './socialText';
+import { useChatPanel } from './useChatPanel';
+import { useEmoteWheel } from './useEmoteWheel';
+import { useNotice } from './useNotice';
+import { useSocialSounds } from './useSocialSounds';
+import styles from './SocialDock.module.css';
+
+interface SocialDockProps {
+  session: GameSession;
+  playerId: PlayerId;
+  players: readonly PublicPlayer[];
+  skins: Readonly<Record<PlayerId, Skin>>;
+  /** Falso enquanto outra janela (ex.: editor de skin) está aberta: os atalhos param. */
+  isActive: boolean;
+}
+
+/**
+ * Canto social da tela (etapa 6): chat lateral retrátil, roda de emotes e volumes.
+ * Atalhos: Enter abre o chat, segurar E abre a roda de emotes.
+ */
+export function SocialDock({ session, playerId, players, skins, isActive }: SocialDockProps) {
+  const chat = useChatPanel(session, playerId);
+  const [isSoundOpen, setSoundOpen] = useState(false);
+  const { notice, show } = useNotice();
+  const wheel = useEmoteWheel(sendEmote, isActive);
+  const { emotes } = useSocialActivity(session);
+  useSocialSounds(session, playerId);
+  useBackgroundMusic();
+
+  function sendEmote(page: EmoteKind, index: number) {
+    const emote = emotesOf(page)[index];
+    if (!emote) return;
+    const result = session.sendEmote(emote.id);
+    if (result !== 'sent') show(SEND_PROBLEM_TEXT[result]);
+  }
+
+  function nameOf(id: PlayerId): string {
+    if (id === playerId) return 'Você';
+    return players.find((player) => player.id === id)?.name ?? 'Alguém';
+  }
+
+  function colorOf(id: PlayerId): string | null {
+    const index = players.findIndex((player) => player.id === id);
+    return index < 0 ? null : playerSkin(skins, id, index).bodyColor;
+  }
+
+  useWindowKeys(
+    {
+      onKeyDown(event) {
+        if (event.key !== 'Enter' || chat.isOpen || wheel.state.isOpen) return;
+        // Enter num botão ou campo continua fazendo o que faz ali.
+        if (isTypingTarget(event.target) || event.target instanceof HTMLButtonElement) return;
+        event.preventDefault();
+        chat.open();
+      },
+    },
+    isActive,
+  );
+
+  return (
+    <>
+      <aside className={styles.dock} aria-label="Chat, emotes e som">
+        {chat.isOpen && (
+          <ChatPanel
+            messages={chat.messages}
+            playerId={playerId}
+            colorOf={colorOf}
+            onSend={(text) => session.sendChat(text)}
+            onClose={chat.close}
+          />
+        )}
+        {isSoundOpen && <SoundSettings />}
+        {/* Emotes em andamento: o próprio jogador não vê o seu boneco, e no 2D ninguém vê. */}
+        <ul className={styles.feed} aria-live="polite" aria-label="Emotes">
+          {Object.entries(emotes).map(([id, { key, emote }]) => (
+            <li key={key} className={styles.chip}>
+              <span className={styles.chipIcon} aria-hidden="true">
+                {emoteById(emote).icon}
+              </span>
+              {nameOf(id)}: {emoteById(emote).label}
+            </li>
+          ))}
+        </ul>
+        {notice && (
+          <p className={styles.notice} role="status">
+            {notice}
+          </p>
+        )}
+        <div className={styles.buttons}>
+          <button
+            type="button"
+            className={styles.button}
+            aria-label="Som"
+            aria-expanded={isSoundOpen}
+            onClick={() => setSoundOpen(!isSoundOpen)}
+          >
+            🔊
+          </button>
+          <button
+            type="button"
+            className={styles.button}
+            aria-expanded={wheel.state.isOpen}
+            onClick={wheel.toggle}
+          >
+            😀 Emotes <kbd className={styles.key}>E</kbd>
+          </button>
+          <button
+            type="button"
+            className={styles.button}
+            aria-expanded={chat.isOpen}
+            onClick={chat.isOpen ? chat.close : chat.open}
+          >
+            💬 Chat <kbd className={styles.key}>Enter</kbd>
+            {chat.unread > 0 && (
+              <span className={styles.badge} aria-label={`${chat.unread} mensagens novas`}>
+                {chat.unread}
+              </span>
+            )}
+          </button>
+        </div>
+      </aside>
+      {wheel.state.isOpen && (
+        <EmoteWheel
+          state={wheel.state}
+          onPick={wheel.pick}
+          onHighlight={wheel.highlight}
+          onPageChange={wheel.setPage}
+          onClose={wheel.close}
+        />
+      )}
+    </>
+  );
+}

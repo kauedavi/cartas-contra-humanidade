@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitText, wrapText } from './canvasText';
+import { clampLines, fitText, wrapText } from './canvasText';
 
 /** Medidor falso: cada caractere ocupa 1 unidade vezes o tamanho da fonte / 10. */
 const measureAt = (fontSize: number) => (text: string) => (text.length * fontSize) / 10;
@@ -48,5 +48,18 @@ describe('fitText', () => {
   it('fica no tamanho mínimo quando nada cabe', () => {
     const fitted = fitText('a '.repeat(500), { width: 10, height: 10 }, sizes, measureAt);
     expect(fitted.fontSize).toBe(10);
+  });
+});
+
+describe('clampLines', () => {
+  it('não mexe no texto que cabe', () => {
+    expect(clampLines('oi gente', 100, 2, oneUnitPerChar)).toEqual(['oi gente']);
+  });
+
+  it('corta as linhas que sobram e termina com reticências', () => {
+    const lines = clampLines('um dois três quatro cinco seis sete', 10, 2, oneUnitPerChar);
+    expect(lines).toHaveLength(2);
+    expect(lines[1]?.endsWith('…')).toBe(true);
+    for (const line of lines) expect(oneUnitPerChar(line)).toBeLessThanOrEqual(10);
   });
 });

@@ -129,7 +129,7 @@ do monte e a põe no centro. Essas informações vão por uma mensagem leve (`pr
 | RE-02 | Emotes de **mão:** dedo do meio, joinha, joinha para baixo, aplauso, facepalm, acenar, apontar, socar a mesa, "chef's kiss", dar de ombros, mão no queixo (pensativo), contar dinheiro (para o Czar). |
 | RE-03 | Emotes de **rosto:** trocam a expressão por alguns segundos (irritado, rindo, chocado...).                                                                                                            |
 | RE-04 | **Animações automáticas:** segurar o leque de cartas, jogar a carta na mesa, coroa aparecendo no Czar, comemorar ao ganhar ponto, cara de entediado quando estiver esperando muito tempo. ✅          |
-| RE-07 | Ao fazer um emote de mão, o boneco larga as cartas na mesa; uma tecla volta a pegá-las.                                                                                                               |
+| RE-07 | Ao fazer um emote de mão, o boneco larga as cartas na mesa; a tecla `C` volta a pegá-las.                                                                                                             |
 | RE-05 | **Chat lateral retrátil** no canto, com notificação de mensagem nova quando fechado. Mensagens também aparecem como balão rápido acima do boneco.                                                     |
 | RE-06 | Limite de frequência para emotes e chat (evitar spam).                                                                                                                                                |
 
@@ -197,18 +197,18 @@ do monte e a põe no centro. Essas informações vão por uma mensagem leve (`pr
 
 ### Pilha tecnológica
 
-| Camada            | Tecnologia                                                    | Por quê                                             |
-| ----------------- | ------------------------------------------------------------- | --------------------------------------------------- |
-| Linguagem / build | **TypeScript + Vite**                                         | Tipagem, build rápido, deploy estático.             |
-| Interface         | **React**                                                     | Lobby, editor de skin, mão de cartas, chat e menus. |
-| 3D                | **Three.js** via **React Three Fiber** + **drei**             | Cena declarativa integrada ao React.                |
-| Estado local      | **Zustand**                                                   | Estado simples compartilhado entre UI e cena.       |
-| Rede              | **PeerJS** (WebRTC)                                           | P2P com sinalização gratuita.                       |
-| Recorte de imagem | **Canvas próprio** (sem biblioteca)                           | RP-02: mover, zoom e girar em ~150 linhas testadas. |
-| Áudio             | **Howler.js**                                                 | Sons e música.                                      |
-| Testes            | **Vitest**                                                    | Motor de regras.                                    |
-| Deploy            | **GitHub Actions → GitHub Pages**                             | Publica a cada push.                                |
-| Assets 3D/som     | Kenney.nl, Quaternius, Poly Pizza (CC0) + modelos procedurais | Gratuitos, estilo cartoon.                          |
+| Camada            | Tecnologia                                                    | Por quê                                                         |
+| ----------------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| Linguagem / build | **TypeScript + Vite**                                         | Tipagem, build rápido, deploy estático.                         |
+| Interface         | **React**                                                     | Lobby, editor de skin, mão de cartas, chat e menus.             |
+| 3D                | **Three.js** via **React Three Fiber** + **drei**             | Cena declarativa integrada ao React.                            |
+| Estado local      | **Zustand**                                                   | Estado simples compartilhado entre UI e cena.                   |
+| Rede              | **PeerJS** (WebRTC)                                           | P2P com sinalização gratuita.                                   |
+| Recorte de imagem | **Canvas próprio** (sem biblioteca)                           | RP-02: mover, zoom e girar em ~150 linhas testadas.             |
+| Áudio             | **Web Audio API** (do navegador)                              | Efeitos e música gerados na hora: sem arquivos nem dependência. |
+| Testes            | **Vitest**                                                    | Motor de regras.                                                |
+| Deploy            | **GitHub Actions → GitHub Pages**                             | Publica a cada push.                                            |
+| Assets 3D/som     | Kenney.nl, Quaternius, Poly Pizza (CC0) + modelos procedurais | Gratuitos, estilo cartoon.                                      |
 
 ---
 
@@ -235,7 +235,7 @@ Cada etapa termina com algo **jogável ou testável**.
 | 3   | ✅ **Protótipo 2D** ⭐        | **Partida completa jogável em 2D** (cartas na tela, sem 3D). Primeiro teste real com os amigos na mesma rede.         |
 | 4   | ✅ **Mesa 3D**                | Mesa, lugares de 3 a 10, cartas 3D animadas, câmera em primeira pessoa e momentos cinematográficos. Peões simples.    |
 | 5   | ✅ **Personagem**             | Boneco feijão com mãos flutuantes, olhar e leque sincronizados, ações à toa, montes de compra, editor de skin e foto. |
-| 6   | **Social**                    | Emotes (mão e rosto), roda de emotes, chat lateral, sons e música.                                                    |
+| 6   | ✅ **Social**                 | Emotes (mão e rosto), roda de emotes, chat lateral, sons e música.                                                    |
 | 7   | **A sala**                    | Quarto do viciado em jogos, iluminação, pôsteres, qualidade gráfica.                                                  |
 | 8   | **Regras da casa + migração** | Reiniciar o Universo, Deus Está Morto, "Assumir controle".                                                            |
 | 9   | **Polimento**                 | Créditos, ajustes, correção de bugs, testes com 10 jogadores.                                                         |

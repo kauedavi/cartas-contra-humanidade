@@ -1,0 +1,77 @@
+.panel {
+  width: min(22rem, 100dvw - 2 * var(--space-4));
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-overlay);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow-card);
+}
+
+.messages {
+  max-height: min(18rem, 45dvh);
+  overflow-y: auto;
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.message {
+  line-height: 1.35;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: var(--space-1);
+  border: 1px solid var(--color-text-muted);
+  border-radius: 50%;
+  background: var(--color-surface);
+  vertical-align: baseline;
+}
+
+.author {
+  color: var(--color-text);
+}
+
+.text {
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.send {
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.problem {
+  color: var(--color-warning);
+  font-size: 0.875rem;
+}

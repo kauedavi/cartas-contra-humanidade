@@ -2,8 +2,10 @@ import type { ExpressionId, Skin } from '@cah/customization';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { CircleGeometry, type Group } from 'three';
-import { Avatar, HEAD_RADIUS, hatTop, headTopY } from './avatar';
+import { Avatar, HEAD_RADIUS, hatTop, headTopY, type AvatarEmote } from './avatar';
+import { ChatBubble } from './ChatBubble';
 import { NameLabel } from './NameLabel';
+import type { PawnBubble } from './Pawn';
 import { useDragSpin, type SpinControl } from './useDragSpin';
 
 export type ShowcaseMotion = 'spin' | 'sway' | 'still';
@@ -14,6 +16,10 @@ export interface ShowcaseAvatar {
   readonly expression: ExpressionId;
   /** Nome acima da cabeça (opcional). */
   readonly label?: string;
+  /** Gesto de emote em andamento. */
+  readonly emote?: AvatarEmote | null;
+  /** Última mensagem do chat, num balão acima do nome. */
+  readonly bubble?: PawnBubble | null;
 }
 
 interface AvatarShowcaseProps {
@@ -31,10 +37,11 @@ interface AvatarShowcaseProps {
 const SPACING = 0.85;
 /** Espaço entre o topo do chapéu e o nome. */
 const LABEL_GAP = 0.18;
+const BUBBLE_GAP = 0.3;
 const FOV = 30;
-const LOOK_AT_Y = 0.95;
-/** Altura que precisa caber na tela (do chão até acima do chapéu mais alto). */
-const VISIBLE_HEIGHT = 2.1;
+const LOOK_AT_Y = 1.1;
+/** Altura que precisa caber na tela (do chão até o balão de chat acima do chapéu mais alto). */
+const VISIBLE_HEIGHT = 2.5;
 const SWAY = 0.35;
 const SHADOW_GEOMETRY = new CircleGeometry(0.32, 32);
 
@@ -90,6 +97,7 @@ interface ShowcaseSlotProps {
 
 function ShowcaseSlot({ avatar, x, phase, spin, isSwaying, isAnimated }: ShowcaseSlotProps) {
   const group = useRef<Group>(null);
+  const top = headTopY(hatTop(avatar.skin.hat, HEAD_RADIUS));
 
   useFrame(({ clock }) => {
     if (!group.current) return;
@@ -108,13 +116,12 @@ function ShowcaseSlot({ avatar, x, phase, spin, isSwaying, isAnimated }: Showcas
           expression={avatar.expression}
           seed={phase}
           isFidgeting={isAnimated}
+          emote={avatar.emote}
         />
       </group>
-      {avatar.label && (
-        <NameLabel
-          text={avatar.label}
-          y={headTopY(hatTop(avatar.skin.hat, HEAD_RADIUS)) + LABEL_GAP}
-        />
+      {avatar.label && <NameLabel text={avatar.label} y={top + LABEL_GAP} />}
+      {avatar.bubble && (
+        <ChatBubble key={avatar.bubble.key} text={avatar.bubble.text} y={top + BUBBLE_GAP} />
       )}
     </group>
   );

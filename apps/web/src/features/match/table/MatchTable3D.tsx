@@ -14,6 +14,7 @@ import {
   type AvatarLive,
 } from '@/scene';
 import { playerSkin } from '@/shared/skin';
+import { expressionWith, handEmoteOf, type SocialActivity } from '@/shared/social';
 import { czarIdOf } from '../matchView';
 import { shotFor, showsOwnPawn, type Cinematic } from './cinematics';
 import { FlyingCards } from './FlyingCards';
@@ -33,6 +34,8 @@ interface MatchTable3DProps {
   cinematic: Cinematic | null;
   /** O que cada jogador está fazendo agora (olhar, cartas na mão), lido a cada quadro. */
   readPresence: (playerId: PlayerId) => AvatarLive | null;
+  /** Emotes e balões de chat em andamento de cada jogador. */
+  activity: SocialActivity;
   onCardAction: (action: CardAction) => void;
 }
 
@@ -47,6 +50,7 @@ export function MatchTable3D({
   chosenAnswer,
   cinematic,
   readPresence,
+  activity,
   onCardAction,
 }: MatchTable3DProps) {
   const seats = seatsOf(view);
@@ -72,6 +76,7 @@ export function MatchTable3D({
         <CardDeck3D color="black" position={DECK_POINTS.black} rotationY={-0.1} />
         {visibleSeats.map((seat) => {
           const skin = playerSkin(skins, seat.player.id, seat.index);
+          const emote = activity.emotes[seat.player.id];
           return (
             <group
               key={seat.player.id}
@@ -80,7 +85,10 @@ export function MatchTable3D({
             >
               <Pawn
                 skin={skin}
-                expression={pawnExpression(view, seat.player.id, skin.face.defaultExpression)}
+                expression={expressionWith(
+                  emote,
+                  pawnExpression(view, seat.player.id, skin.face.defaultExpression),
+                )}
                 label={pawnLabel(seat.player)}
                 isCzar={seat.player.id === czarId}
                 isCelebrating={seat.player.id === roundWinnerId}
@@ -88,6 +96,8 @@ export function MatchTable3D({
                 cardCount={seat.player.handSize}
                 readLive={() => readPresence(seat.player.id)}
                 seed={seat.index + 1}
+                emote={handEmoteOf(emote)}
+                bubble={activity.bubbles[seat.player.id] ?? null}
               />
             </group>
           );

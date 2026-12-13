@@ -2,6 +2,8 @@ import { skinForSharing, type Skin } from '@cah/customization';
 import type { PlayerId } from '@cah/engine';
 import type { ClientTransport, CloseReason, ConnectionStatus } from '@cah/net';
 import {
+  createSocialFeed,
+  createSocialLimits,
   encodeMessage,
   parseHostMessage,
   type ClientMessage,
@@ -11,7 +13,11 @@ import {
   type PlayerIdentity,
   type SessionCloseReason,
   type SessionSnapshot,
+  type SocialSendResult,
 } from '@cah/protocol';
+
+/** Chave do limite de frequência local (só existe um remetente: este jogador). */
+const SELF = 'self';
 
 export interface RemoteSessionOptions {
   readonly transport: ClientTransport;
@@ -36,6 +42,8 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
   let skin = options.skin ? skinForSharing(options.skin) : null;
   let others: Readonly<Record<PlayerId, Presence>> = {};
   let ownPresence: Presence | null = null;
+  const social = createSocialFeed();
+  const limits = createSocialLimits(now);
 
   let snapshot: SessionSnapshot = {
     status: 'connecting',
@@ -108,6 +116,15 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
       case 'skin':
         update({ skins: { ...snapshot.skins, [message.playerId]: message.skin } });
         return;
+      case 'chat':
+        social.addChat(message.message);
+        return;
+      case 'chatHistory':
+        social.replaceChat(message.messages);
+        return;
+      case 'emote':
+        social.emitEmote({ playerId: message.playerId, emote: message.emote });
+        return;
     }
   }
 
@@ -140,6 +157,22 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
       if (snapshot.status === 'connected') sendMessage({ type: 'presence', presence });
     },
     readPresence: () => others,
+    sendChat(text): SocialSendResult {
+      if (snapshot.status !== 'connected') return 'offline';
+      const check = limits.checkChat(SELF, text);
+      if (!check.ok) return check.reason;
+      sendMessage({ type: 'chat', text: check.text });
+      return 'sent';
+    },
+    sendEmote(emote): SocialSendResult {
+      if (snapshot.status !== 'connected') return 'offline';
+      if (!limits.allowEmote(SELF)) return 'too-fast';
+      sendMessage({ type: 'emote', emote });
+      return 'sent';
+    },
+    getChat: social.getChat,
+    subscribeChat: social.subscribeChat,
+    onEmote: social.onEmote,
     setSkin(next) {
       skin = skinForSharing(next);
       if (snapshot.status === 'connected') sendMessage({ type: 'setSkin', skin });

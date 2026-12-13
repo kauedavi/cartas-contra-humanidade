@@ -1,13 +1,20 @@
-import type { ExpressionId, Skin } from '@cah/customization';
+import { HAND_EMOTE_MS, type ExpressionId, type HandEmoteId, type Skin } from '@cah/customization';
 import { useFrame } from '@react-three/fiber';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { BeanBody } from './BeanBody';
 import { Head } from './Head';
 import { Hands } from './Hands';
 import { HeldCards } from './HeldCards';
 import { createAvatarRig } from './rig/avatarRig';
+import type { HandEmotePlayback } from './rig/emotePoses';
 import type { AvatarPlace } from './rig/idleActions';
 import { rigTargets, type AvatarLive, type RigInput } from './rig/rigTargets';
+
+/** Emote de mão em andamento. `key` muda a cada emote novo (o mesmo gesto pode se repetir). */
+export interface AvatarEmote {
+  readonly key: number;
+  readonly id: HandEmoteId;
+}
 
 export interface AvatarProps {
   skin: Skin;
@@ -29,6 +36,8 @@ export interface AvatarProps {
   isFidgeting?: boolean;
   /** Meio transparente (ex.: jogador desconectado). */
   isDimmed?: boolean;
+  /** Gesto de emote (RE-02): começa quando chega e dura `HAND_EMOTE_MS`. */
+  emote?: AvatarEmote | null;
 }
 
 const DIMMED_OPACITY = 0.35;
@@ -48,10 +57,13 @@ export function Avatar({
   seed = 0,
   isFidgeting = true,
   isDimmed = false,
+  emote = null,
 }: AvatarProps) {
   const opacity = isDimmed ? DIMMED_OPACITY : 1;
   const hasCards = place === 'table' && cardCount > 0;
-  const inputAt = (time: number): RigInput => ({
+  /** Quando (no relógio da cena) o emote atual começou. */
+  const emoteStart = useRef<{ key: number; time: number } | null>(null);
+  const inputAt = (time: number, playing: HandEmotePlayback | null = null): RigInput => ({
     place,
     isCelebrating,
     live: readLive?.() ?? null,
@@ -59,11 +71,21 @@ export function Avatar({
     isFidgeting,
     time,
     seed,
+    emote: playing,
   });
+
+  /** Só chamado dentro do `useFrame`: marca o início do emote novo e calcula o andamento. */
+  function emoteAt(time: number): HandEmotePlayback | null {
+    if (!emote) return null;
+    if (emoteStart.current?.key !== emote.key) emoteStart.current = { key: emote.key, time };
+    const progress = (time - emoteStart.current.time) / (HAND_EMOTE_MS / 1000);
+    return progress < 1 ? { id: emote.id, progress } : null;
+  }
   const [rig] = useState(() => createAvatarRig(rigTargets(inputAt(0))));
 
   useFrame(({ clock }, delta) => {
-    rig.step(rigTargets(inputAt(clock.elapsedTime)), delta);
+    const time = clock.elapsedTime;
+    rig.step(rigTargets(inputAt(time, emoteAt(time))), delta);
   });
 
   return (

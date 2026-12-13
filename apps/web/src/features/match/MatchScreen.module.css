@@ -28,6 +28,8 @@
 .hand {
   grid-area: hand;
   min-width: 0;
+  /* O dock do chat fica no canto de baixo: a mão termina acima dele. */
+  padding-bottom: var(--dock-clearance);
 }
 
 /* --- Modo 3D: a mesa ocupa a tela e os painéis ficam por cima ------------------ */

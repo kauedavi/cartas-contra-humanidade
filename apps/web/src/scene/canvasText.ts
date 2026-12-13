@@ -61,3 +61,22 @@ export function fitText(
   }
   return { fontSize: minFontSize, lines: wrapText(text, box.width, measureAt(minFontSize)) };
 }
+
+/**
+ * Quebra o texto em no máximo `maxLines` linhas. Se sobrar texto, a última linha termina
+ * em "…" (encurtada até caber).
+ */
+export function clampLines(
+  text: string,
+  maxWidth: number,
+  maxLines: number,
+  measure: MeasureText,
+): string[] {
+  const lines = wrapText(text, maxWidth, measure);
+  if (lines.length <= maxLines) return lines;
+  const kept = lines.slice(0, maxLines);
+  let last = `${kept[maxLines - 1] ?? ''}…`;
+  while (last.length > 1 && measure(last) > maxWidth) last = `${last.slice(0, -2)}…`;
+  kept[maxLines - 1] = last;
+  return kept;
+}

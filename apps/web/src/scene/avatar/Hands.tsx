@@ -41,7 +41,7 @@ function FloatingHand({ side, rig, color, opacity }: HandsProps & { side: Side }
     <group ref={hand}>
       {/* Espelha a mão esquerda: o polegar fica sempre do lado de dentro. */}
       <group scale={[-side * HAND_SCALE, HAND_SCALE, HAND_SCALE]}>
-        <HandModel color={color} opacity={opacity} />
+        <HandModel color={color} opacity={opacity} readGesture={() => rig.hand(side).gesture} />
       </group>
     </group>
   );

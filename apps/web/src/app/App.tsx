@@ -5,6 +5,7 @@ import { HomeScreen } from '@/features/home';
 import { LobbyScreen } from '@/features/lobby';
 import { MatchScreen } from '@/features/match';
 import { SkinEditor } from '@/features/skin-editor';
+import { SocialDock } from '@/features/social';
 import { SessionProvider, useLeaveWarning, useSessionControl, useSnapshot } from '@/shared/session';
 import { loadSavedSkin, saveSkin } from '@/shared/skin';
 import { CLOSE_TEXT, REJECTION_TEXT } from '@/shared/text/messages';
@@ -101,6 +102,13 @@ function ActiveSession({ session }: { session: GameSession }) {
           lastError={snapshot.lastError}
         />
       )}
+      <SocialDock
+        session={session}
+        playerId={view.playerId}
+        players={view.players}
+        skins={snapshot.skins}
+        isActive={editingSkin === null}
+      />
       {editingSkin && (
         <SkinEditor
           initialSkin={editingSkin}

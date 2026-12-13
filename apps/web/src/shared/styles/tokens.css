@@ -39,5 +39,14 @@
   --radius-md: 0.875rem;
 
   --shadow-card: 0 10px 25px rgb(0 0 0 / 0.35);
+
+  /* Camadas por cima da tela: o dock social (chat, som) e a roda de emotes. */
+  --z-dock: 5;
+  --z-wheel: 6;
+  /* Tamanho da roda de emotes e das opções dela. */
+  --wheel-radius: 10rem;
+  --wheel-slot: 4rem;
+  /* Altura livre embaixo das telas que rolam, para o dock não cobrir o fim do conteúdo. */
+  --dock-clearance: 4rem;
   --transition-fast: 150ms ease;
 }

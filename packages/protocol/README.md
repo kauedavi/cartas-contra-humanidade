@@ -11,6 +11,8 @@ e a interface `GameSession` que a interface (React) usa.
 | jogador → anfitrião | `intent`         | jogada: `playCards`, `revealNext`, `chooseWinner`           |
 | jogador → anfitrião | `setSkin`        | aparência do boneco (ao entrar e ao salvar o editor)        |
 | jogador → anfitrião | `presence`       | o que ele está fazendo: olhar, cartas na mão, carta em foco |
+| jogador → anfitrião | `chat`           | texto de uma mensagem do chat (até 200 caracteres)          |
+| jogador → anfitrião | `emote`          | id do emote (catálogo em `@cah/customization`)              |
 | jogador → anfitrião | `leave`          | saída voluntária                                            |
 | anfitrião → jogador | `welcome`        | entrada aceita (com o `playerId` definitivo)                |
 | anfitrião → jogador | `rejected`       | motivo: sala cheia, nome em uso, versão diferente, expulso… |
@@ -18,6 +20,9 @@ e a interface `GameSession` que a interface (React) usa.
 | anfitrião → jogador | `intentRejected` | código do erro da jogada                                    |
 | anfitrião → jogador | `skin`           | aparência de um jogador (`playerId` + skin)                 |
 | anfitrião → jogador | `presence`       | presença de outro jogador (`playerId` + presença)           |
+| anfitrião → jogador | `chat`           | mensagem nova (id, autor, nome, texto limpo, horário)       |
+| anfitrião → jogador | `chatHistory`    | últimas 50 mensagens, para quem entra ou reconecta          |
+| anfitrião → jogador | `emote`          | emote de um jogador (`playerId` + emote)                    |
 
 Toda mensagem leva `v: PROTOCOL_VERSION`. **Mudou o formato? Aumente a versão**: assim, quem está
 com o site desatualizado recebe "version-mismatch" em vez de um erro estranho.
@@ -29,10 +34,14 @@ com o site desatualizado recebe "version-mismatch" em vez de um erro estranho.
 - A skin vai em mensagens próprias, **fora** do `state`: ela pode ter uma foto, e o `state` é enviado a cada jogada.
 - A presença (`lookX`/`lookY` de -1 a 1, `hands` e `hover`) também fica fora do `state`: muda várias vezes por
   segundo, só serve para animar os bonecos e **não** notifica o `subscribe` (lê-se com `readPresence()` a cada quadro).
+- Chat e emotes também ficam fora do `state`. O anfitrião limpa o texto (`normalizeChatText`), carimba
+  autor e horário e devolve a **todos, inclusive ao autor**. Os limites de frequência (`CHAT_RATE_LIMIT`,
+  `EMOTE_RATE_LIMIT`) ficam aqui porque valem dos dois lados: o jogador confere antes de enviar (para
+  avisar "calma!") e o anfitrião confere de novo ao receber (nunca confie na rede).
 - Os schemas usam os tipos do motor (`satisfies` / anotação), então o TypeScript avisa se ficarem desatualizados.
 
 ## `GameSession` (session.ts)
 
 A interface só conhece `GameSession` (`getSnapshot`, `subscribe`, `send`, `setSkin`, `setPresence`,
-`readPresence`, `leave`), sem saber se a partida roda no próprio navegador (`HostSession`, que tem
+`readPresence`, `sendChat`, `sendEmote`, `getChat`, `subscribeChat`, `onEmote`, `leave`), sem saber se a partida roda no próprio navegador (`HostSession`, que tem
 também `command`) ou em outro.

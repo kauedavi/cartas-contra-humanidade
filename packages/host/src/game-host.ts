@@ -15,6 +15,7 @@ import {
 } from '@cah/engine';
 import type { HostTransport, PeerId } from '@cah/net';
 import {
+  createRateLimiter,
   encodeMessage,
   parseClientMessage,
   type HostCommand,
@@ -26,10 +27,10 @@ import {
   type SessionSnapshot,
 } from '@cah/protocol';
 import { DEFAULT_TIMING, createPhaseTimers, type HostTiming } from './phase-timers';
-import { createRateLimiter } from './rate-limit';
 import { createPresenceRelay } from './presence-relay';
 import { createRegistry } from './registry';
 import { createSkinSync } from './skin-sync';
+import { createSocialRelay } from './social-relay';
 
 export interface GameHostOptions {
   readonly transport: HostTransport;
@@ -79,6 +80,12 @@ export function createGameHost(options: GameHostOptions): HostSession {
     send: (peer, message) => send(peer, message),
     attached: () => registry.attached(),
     onChange: () => refreshSnapshot(),
+  });
+  const social = createSocialRelay({
+    send: (peer, message) => send(peer, message),
+    attached: () => registry.attached(),
+    now,
+    nameOf: (playerId) => findPlayer(state.players, playerId)?.name ?? null,
   });
 
   let closed = false;
@@ -202,6 +209,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
     send(peer, { type: 'welcome', playerId });
     skins.sendAllTo(peer);
     presence.sendAllTo(peer, playerId);
+    social.sendHistoryTo(peer);
     const before = state;
     dispatch({ type: 'setConnected', playerId, connected: true });
     if (state === before) sendView(playerId, peer); // sem mudança, o dispatch não enviou a visão
@@ -233,6 +241,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
     dispatch({ type: 'removePlayer', playerId });
     skins.forget(playerId);
     presence.forget(playerId);
+    social.forget(playerId);
   }
 
   // ─── Mensagens dos jogadores ────────────────────────────────────────────
@@ -254,6 +263,8 @@ export function createGameHost(options: GameHostOptions): HostSession {
 
     if (message.type === 'leave') return removePlayer(playerId);
     if (message.type === 'presence') return presence.update(playerId, message.presence);
+    if (message.type === 'chat') return void social.chat(playerId, message.text);
+    if (message.type === 'emote') return void social.emote(playerId, message.emote);
     if (message.type === 'setSkin') {
       if (skinLimiter.allow(peer)) skins.update(playerId, message.skin);
       return;
@@ -278,6 +289,11 @@ export function createGameHost(options: GameHostOptions): HostSession {
       if (!closed) presence.update(hostId, next);
     },
     readPresence: () => presence.all(),
+    sendChat: (text) => (closed ? 'offline' : social.chat(hostId, text)),
+    sendEmote: (emote) => (closed ? 'offline' : social.emote(hostId, emote)),
+    getChat: social.getChat,
+    subscribeChat: social.subscribeChat,
+    onEmote: social.onEmote,
     setSkin(skin) {
       if (!closed) skins.update(hostId, skin);
     },

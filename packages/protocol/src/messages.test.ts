@@ -27,6 +27,8 @@ describe('mensagens do jogador', () => {
     { type: 'intent', intent: { type: 'chooseWinner', answerIndex: 2 } },
     { type: 'setSkin', skin: { ...DEFAULT_SKIN, hat: 'pirate' } },
     { type: 'presence', presence: { lookX: 0.5, lookY: -1, hands: 'holding', hover: 3 } },
+    { type: 'chat', text: 'kkkkkk' },
+    { type: 'emote', emote: 'middle-finger' },
     { type: 'leave' },
   ])('aceita $type', (message) => {
     expect(parseClientMessage(encodeMessage(message))).toEqual({ ok: true, message });
@@ -68,6 +70,9 @@ describe('mensagens do jogador', () => {
         presence: { lookX: 0, lookY: 0, hands: 'dançando', hover: null },
       },
     ],
+    ['chat vazio', { v: PROTOCOL_VERSION, type: 'chat', text: '' }],
+    ['chat longo demais', { v: PROTOCOL_VERSION, type: 'chat', text: 'a'.repeat(201) }],
+    ['emote desconhecido', { v: PROTOCOL_VERSION, type: 'emote', emote: 'dancinha' }],
     ['não é objeto', 'olá'],
   ])('recusa mensagem inválida: %s', (_, data) => {
     expect(parseClientMessage(data)).toEqual({ ok: false, reason: 'invalid' });
@@ -80,6 +85,8 @@ describe('mensagens do jogador', () => {
     });
   });
 });
+
+const chat = { id: 1, playerId: 'p1', name: 'Ana', text: 'oi', sentAt: 1000 };
 
 describe('mensagens do anfitrião', () => {
   const deck: Deck = {
@@ -123,8 +130,20 @@ describe('mensagens do anfitrião', () => {
         playerId: 'p1',
         presence: { lookX: 0, lookY: 0, hands: 'resting' as const, hover: null },
       },
+      { type: 'chat' as const, message: chat },
+      { type: 'chatHistory' as const, messages: [chat] },
+      { type: 'emote' as const, playerId: 'p1', emote: 'face-laugh' as const },
     ]) {
       expect(parseHostMessage(encodeMessage(message))).toEqual({ ok: true, message });
     }
+  });
+
+  it('recusa histórico de chat com mensagem sem autor', () => {
+    const data = {
+      v: PROTOCOL_VERSION,
+      type: 'chatHistory',
+      messages: [{ ...chat, playerId: '' }],
+    };
+    expect(parseHostMessage(data)).toEqual({ ok: false, reason: 'invalid' });
   });
 });
