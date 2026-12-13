@@ -110,7 +110,7 @@ export function revealAll(state: GameState): GameState {
   if (phase.kind !== 'judging') throw new Error('revealAll exige a fase judging');
   let current = state;
   for (let i = phase.revealedCount; i < phase.order.length; i++) {
-    current = act(current, { type: 'revealNext', playerId: phase.round.czarId });
+    current = act(current, { type: 'revealNext', playerId: phase.round.czarId! });
   }
   return current;
 }
@@ -120,7 +120,7 @@ export function playRound(state: GameState, answerIndex = 0): GameState {
   const judging = revealAll(playAll(state));
   return act(judging, {
     type: 'chooseWinner',
-    playerId: currentRound(judging).czarId,
+    playerId: currentRound(judging).czarId!,
     answerIndex,
   });
 }

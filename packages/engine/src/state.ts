@@ -10,9 +10,17 @@ export interface Submission {
   readonly cards: readonly WhiteCard[];
 }
 
+/** Voto de um jogador no estilo "Deus Está Morto" (RC-03). */
+export interface Vote {
+  readonly voterId: PlayerId;
+  /** Autor da resposta escolhida (o voto guarda o autor, não a posição). */
+  readonly authorId: PlayerId;
+}
+
 export interface Round {
   readonly number: number;
-  readonly czarId: PlayerId;
+  /** `null` no estilo "Deus Está Morto": não há Czar e todos jogam. */
+  readonly czarId: PlayerId | null;
   readonly blackCard: BlackCard;
   /** Quem deve jogar nesta rodada (definido no início dela). */
   readonly participants: readonly PlayerId[];
@@ -32,18 +40,22 @@ export type Phase =
       readonly order: readonly PlayerId[];
       readonly revealedCount: number;
       readonly deadline: number | null;
+      /** Votos já dados (só no estilo "Deus Está Morto"). */
+      readonly votes: readonly Vote[];
     }
   | {
       readonly kind: 'roundOver';
       readonly round: Round;
       readonly order: readonly PlayerId[];
       readonly winnerId: PlayerId;
+      readonly votes: readonly Vote[];
     }
   | {
       readonly kind: 'gameOver';
       readonly round: Round;
       readonly order: readonly PlayerId[];
       readonly winnerId: PlayerId;
+      readonly votes: readonly Vote[];
     };
 
 export type PhaseKind = Phase['kind'];

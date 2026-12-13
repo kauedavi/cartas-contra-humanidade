@@ -43,6 +43,10 @@ const judging = (revealedCount: number): PhaseView => ({
     revealedCount > 1 ? { cards: [white('w2')] } : null,
   ],
   revealedCount,
+  votedIds: [],
+  canVote: false,
+  yourAnswerIndex: null,
+  yourVote: null,
 });
 
 describe('seatsOf', () => {
@@ -159,8 +163,8 @@ describe('tableCardsOf', () => {
         blackCard,
         winnerId: 'caio',
         answers: [
-          { playerId: 'bia', cards: [white('w1')] },
-          { playerId: 'caio', cards: [white('w2')] },
+          { playerId: 'bia', cards: [white('w1')], votes: 0 },
+          { playerId: 'caio', cards: [white('w2')], votes: 0 },
         ],
       },
     };
@@ -180,8 +184,8 @@ describe('tableCardsOf', () => {
           blackCard,
           winnerId: 'bia',
           answers: [
-            { playerId: 'bia', cards: [white('w1')] },
-            { playerId: 'caio', cards: [white('w2')] },
+            { playerId: 'bia', cards: [white('w1')], votes: 0 },
+            { playerId: 'caio', cards: [white('w2')], votes: 0 },
           ],
         },
       }),

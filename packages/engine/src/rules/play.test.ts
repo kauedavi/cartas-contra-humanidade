@@ -26,8 +26,8 @@ describe('jogar cartas', () => {
   });
 
   it('o Czar não joga', () => {
-    const cardIds = [handOf(game, round.czarId)[0]!.id];
-    expectError(game, { type: 'playCards', playerId: round.czarId, cardIds }, 'czar-cannot-play');
+    const cardIds = [handOf(game, round.czarId!)[0]!.id];
+    expectError(game, { type: 'playCards', playerId: round.czarId!, cardIds }, 'czar-cannot-play');
   });
 
   it('não joga duas vezes', () => {

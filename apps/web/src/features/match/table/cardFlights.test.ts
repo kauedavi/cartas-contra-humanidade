@@ -38,6 +38,10 @@ const judging: PhaseView = {
   deadline: null,
   answers: [null, null],
   revealedCount: 0,
+  votedIds: [],
+  canVote: false,
+  yourAnswerIndex: null,
+  yourVote: null,
 };
 
 describe('cartas voando do monte', () => {

@@ -162,21 +162,21 @@ export function tableCardsOf(
       return [black, ...played];
     }
     case 'judging': {
-      const isCzar = phase.czarId === view.playerId;
-      const allRevealed = phase.revealedCount === phase.answers.length;
       const positions = answerPositions(phase.answers.length, radius);
       const answers = phase.answers.map((answer, index): TableCardModel => {
-        const canReveal = isCzar && !answer && index === phase.revealedCount;
-        const canChoose = isCzar && answer !== null && allRevealed;
+        const { canReveal, canChoose } = judgingPermissions(view, phase, index);
+        const marked = phase.yourVote ?? chosenAnswer;
         return {
           key: answerKey(phase.roundNumber, index),
           color: 'white',
           text: answer ? answerText(answer.cards) : '',
+          ...(index === phase.yourAnswerIndex &&
+            phase.czarId === null && { footer: 'Sua resposta' }),
           position: positions[index] ?? [0, TABLE_HEIGHT, 0],
           rotationY: 0,
           width: ANSWER_WIDTH,
           isFaceUp: answer !== null,
-          isHighlighted: chosenAnswer === index,
+          isHighlighted: marked === index,
           stackSize: phase.blackCard.pick,
           action: canReveal
             ? { kind: 'reveal' }
@@ -210,6 +210,28 @@ export function tableCardsOf(
       ];
     }
   }
+}
+
+/**
+ * O que o jogador local pode fazer com a resposta `index`: o Czar revela e escolhe;
+ * no "Deus Está Morto", quem vota escolhe qualquer uma menos a própria.
+ */
+function judgingPermissions(
+  view: PlayerView,
+  phase: Extract<PlayerView['phase'], { kind: 'judging' }>,
+  index: number,
+): { readonly canReveal: boolean; readonly canChoose: boolean } {
+  const isRevealed = index < phase.revealedCount;
+  if (phase.czarId === null) {
+    const canVote = phase.canVote && phase.yourVote === null;
+    return { canReveal: false, canChoose: canVote && index !== phase.yourAnswerIndex };
+  }
+  const isCzar = phase.czarId === view.playerId;
+  const allRevealed = phase.revealedCount === phase.answers.length;
+  return {
+    canReveal: isCzar && !isRevealed && index === phase.revealedCount,
+    canChoose: isCzar && isRevealed && allRevealed,
+  };
 }
 
 function answerKey(round: number, index: number): string {

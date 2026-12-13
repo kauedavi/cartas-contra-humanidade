@@ -26,6 +26,10 @@ function nextAction(state: GameState, random: RandomSource, step: number): GameA
     return { type: 'addPlayer', playerId: `n${step}`, name: `Novo ${step}` };
   }
   if (chaos < 0.085 && someone) return { type: 'removePlayer', playerId: someone.id };
+  if (chaos < 0.1 && someone) {
+    const cardIds = someone.hand.slice(0, 1 + Math.floor(random() * 3)).map((c) => c.id);
+    return { type: 'rebootHand', playerId: someone.id, cardIds };
+  }
 
   const { phase } = state;
   switch (phase.kind) {
@@ -40,14 +44,18 @@ function nextAction(state: GameState, random: RandomSource, step: number): GameA
         .map((c) => c.id);
       return { type: 'playCards', playerId: player.id, cardIds };
     }
-    case 'judging':
+    case 'judging': {
+      const answerIndex = Math.floor(random() * phase.order.length);
+      if (phase.round.czarId === null) {
+        const voter = phase.round.participants.find(
+          (id) => !phase.votes.some((v) => v.voterId === id),
+        );
+        return voter ? { type: 'vote', playerId: voter, answerIndex } : { type: 'timeout' };
+      }
       return phase.revealedCount < phase.order.length
         ? { type: 'revealNext', playerId: phase.round.czarId }
-        : {
-            type: 'chooseWinner',
-            playerId: phase.round.czarId,
-            answerIndex: Math.floor(random() * phase.order.length),
-          };
+        : { type: 'chooseWinner', playerId: phase.round.czarId, answerIndex };
+    }
     case 'roundOver':
       return { type: 'startNextRound' };
     case 'waitingForPlayers': {
@@ -77,7 +85,7 @@ function checkInvariants(state: GameState): void {
   const { phase } = state;
   if (phase.kind === 'playing' || phase.kind === 'judging') {
     // O Czar nunca joga cartas.
-    expect(phase.round.submissions.some((s) => s.playerId === phase.round.czarId)).toBe(false);
+    expect(phase.round.submissions.some((s) => s.playerId === phase.round.czarId!)).toBe(false);
     // Cada resposta tem a quantidade de cartas pedida.
     expect(phase.round.submissions.every((s) => s.cards.length <= phase.round.blackCard.pick)).toBe(
       true,
@@ -90,7 +98,12 @@ describe('simulação de partidas', () => {
     'semente %i: regras se mantêm e a partida termina',
     (seed) => {
       const random = createSeededRandom(seed);
-      let state = lobbyWith(3 + (seed % 8), { pointsToWin: 5 });
+      // Sementes pares jogam "Deus Está Morto"; todas com "Reiniciar o Universo" ligado.
+      let state = lobbyWith(3 + (seed % 8), {
+        pointsToWin: 5,
+        ruleStyle: seed % 2 === 0 ? 'godIsDead' : 'standard',
+        houseRules: { rebootTheUniverse: true },
+      });
       let finished = false;
 
       for (let step = 0; step < MAX_STEPS && !finished; step++) {

@@ -4,6 +4,8 @@ export { applyAction } from './game';
 export * from './pile';
 export * from './players';
 export * from './random';
+export { REBOOT_COST } from './rules/reboot';
+export { restoreGame } from './rules/restore';
 export * from './result';
 export * from './settings';
 export * from './state';

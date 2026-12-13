@@ -24,6 +24,10 @@ const judging = (revealedCount: number): PhaseView => ({
   deadline: null,
   answers: [null, null],
   revealedCount,
+  votedIds: [],
+  canVote: false,
+  yourAnswerIndex: null,
+  yourVote: null,
 });
 
 const result: RoundResult = {

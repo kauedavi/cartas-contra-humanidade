@@ -2,6 +2,7 @@ import type { EmoteId } from '@cah/customization';
 import type { PlayerId } from '@cah/engine';
 import type { PeerId } from '@cah/net';
 import {
+  type ChatMessage,
   type EmoteAim,
   createSocialFeed,
   createSocialLimits,
@@ -62,6 +63,12 @@ export function createSocialRelay(deps: SocialRelayDeps) {
       feed.emitEmote({ playerId, emote, aim });
       broadcast({ type: 'emote', playerId, emote, aim });
       return 'sent';
+    },
+
+    /** Retoma o chat do anfitrião anterior (migração): as mensagens antigas continuam lá. */
+    restoreHistory(messages: readonly ChatMessage[]): void {
+      feed.replaceChat(messages);
+      nextMessageId = Math.max(nextMessageId, ...messages.map((m) => m.id + 1));
     },
 
     /** Quem acabou de (re)entrar recebe as últimas mensagens. */

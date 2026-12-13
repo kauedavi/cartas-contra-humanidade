@@ -1,6 +1,6 @@
-import type { PublicPlayer } from '@cah/engine';
+import type { AttributedAnswer, PlayerId, PublicPlayer } from '@cah/engine';
 import { Button } from '@/shared/ui';
-import { nameOf, rankPlayers, type ResultPhase } from '../matchView';
+import { nameOf, rankPlayers, votesLabel, type ResultPhase } from '../matchView';
 import { AnswerCard } from './AnswerCard';
 import { StageLayout } from './StageLayout';
 import styles from './ResultStage.module.css';
@@ -18,6 +18,8 @@ export function ResultStage({ phase, players, onNewGame }: ResultStageProps) {
   const isGameOver = phase.kind === 'gameOver';
   const winnerName = nameOf(players, result.winnerId);
   const winning = result.answers.find((answer) => answer.playerId === result.winnerId);
+  // Sem Czar ("Deus Está Morto"), a vencedora saiu da votação: mostra os votos de cada uma.
+  const hasVotes = result.czarId === null;
 
   return (
     <StageLayout
@@ -36,7 +38,7 @@ export function ResultStage({ phase, players, onNewGame }: ResultStageProps) {
               blackCard={result.blackCard}
               cards={answer.cards}
               isHighlighted={answer.playerId === result.winnerId}
-              caption={`${answer.playerId === result.winnerId ? '🏆 ' : ''}${nameOf(players, answer.playerId)}`}
+              caption={answerCaption(answer, result.winnerId, hasVotes, players)}
             />
           </li>
         ))}
@@ -51,6 +53,18 @@ export function ResultStage({ phase, players, onNewGame }: ResultStageProps) {
         ))}
     </StageLayout>
   );
+}
+
+/** Autor da resposta (com troféu se venceu) e, na votação, quantos votos ela teve. */
+function answerCaption(
+  answer: AttributedAnswer,
+  winnerId: PlayerId,
+  hasVotes: boolean,
+  players: readonly PublicPlayer[],
+): string {
+  const trophy = answer.playerId === winnerId ? '🏆 ' : '';
+  const votes = hasVotes ? ` · ${votesLabel(answer.votes)}` : '';
+  return `${trophy}${nameOf(players, answer.playerId)}${votes}`;
 }
 
 function FinalRanking({ players }: { players: readonly PublicPlayer[] }) {

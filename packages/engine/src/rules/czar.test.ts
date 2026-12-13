@@ -5,10 +5,10 @@ import { act, currentRound, playRound, startedGame } from '../testing/fixtures';
 /** Joga `rounds` rodadas e devolve a sequência de Czares. */
 function czarSequence(rotation: CzarRotation, rounds: number, answerIndex = 0): string[] {
   let state = startedGame(4, { czarRotation: rotation });
-  const czars = [currentRound(state).czarId];
+  const czars = [currentRound(state).czarId!];
   for (let i = 1; i < rounds; i++) {
     state = act(playRound(state, answerIndex), { type: 'startNextRound' });
-    czars.push(currentRound(state).czarId);
+    czars.push(currentRound(state).czarId!);
   }
   return czars;
 }
@@ -31,18 +31,18 @@ describe('rodízio do Czar', () => {
     state = playRound(state);
     const winner = state.lastRoundWinnerId;
     state = act(state, { type: 'startNextRound' });
-    expect(currentRound(state).czarId).toBe(winner);
+    expect(currentRound(state).czarId!).toBe(winner);
   });
 
   it('pula jogadores desconectados', () => {
     let state = startedGame(4, { czarRotation: 'clockwise' });
-    const czarSeat = seatOf(currentRound(state).czarId);
+    const czarSeat = seatOf(currentRound(state).czarId!);
     const nextId = `p${((czarSeat + 1) % 4) + 1}`;
 
     state = playRound(state);
     state = act(state, { type: 'setConnected', playerId: nextId, connected: false });
     state = act(state, { type: 'startNextRound' });
 
-    expect(seatOf(currentRound(state).czarId)).toBe((czarSeat + 2) % 4);
+    expect(seatOf(currentRound(state).czarId!)).toBe((czarSeat + 2) % 4);
   });
 });

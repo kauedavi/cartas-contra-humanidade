@@ -1,9 +1,0 @@
-.reconnecting {
-  position: fixed;
-  inset: 0 0 auto;
-  padding: var(--space-3);
-  background: var(--color-warning);
-  color: var(--color-card-white-text);
-  text-align: center;
-  font-weight: 700;
-}

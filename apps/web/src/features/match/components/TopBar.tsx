@@ -27,7 +27,7 @@ export function TopBar({ view, clockOffsetMs, isHost, onLeave, viewToggle }: Top
 
   function confirmLeave() {
     const question = isHost
-      ? 'Fechar a sala? A partida acaba para todos.'
+      ? 'Sair da sala? A partida pausa até outro jogador assumir o controle.'
       : 'Sair da partida? Seus pontos ficam guardados se você voltar.';
     if (window.confirm(question)) onLeave();
   }
@@ -35,6 +35,9 @@ export function TopBar({ view, clockOffsetMs, isHost, onLeave, viewToggle }: Top
   return (
     <header className={styles.bar}>
       {round !== null && <span className={styles.round}>Rodada {round}</span>}
+      {round !== null && view.settings.ruleStyle === 'godIsDead' && (
+        <span title="Sem Czar: todos votam na melhor resposta">💀 Deus Está Morto</span>
+      )}
       {czarId && (
         <span>
           👑 Czar:{' '}
@@ -58,7 +61,7 @@ export function TopBar({ view, clockOffsetMs, isHost, onLeave, viewToggle }: Top
           </Button>
         )}
         <Button variant="secondary" className={styles.action} onClick={confirmLeave}>
-          {isHost ? 'Fechar sala' : 'Sair'}
+          Sair
         </Button>
       </span>
     </header>

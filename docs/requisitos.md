@@ -66,16 +66,21 @@ temática ("o quarto de um viciado em jogos"), em visão de **primeira pessoa**.
 | Tempo para jogar cartas   | 60 s (ou desligado)                                     |
 | Tempo para o Czar decidir | 60 s (ou desligado)                                     |
 | Ordem do Czar             | Horário / anti-horário / vencedor da rodada / aleatório |
-| Reiniciar o Universo      | Desligado                                               |
-| Deus Está Morto           | Desligado                                               |
+| Estilo de regras          | **Padrão** (o Czar escolhe) / Deus Está Morto           |
+| Reiniciar o Universo      | Desligado (regra extra, combina com qualquer estilo)    |
 
 ### 2.4 Regras da casa (segunda prioridade)
 
-| ID     | Regra                                                                                                                 | Comportamento                                                                                     |
-| ------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| RC-02  | **Reiniciar o Universo**                                                                                              | A qualquer momento fora da sua jogada, o jogador gasta 1 ponto para trocar quantas cartas quiser. |
-| RC-03  | **Deus Está Morto**                                                                                                   | Sem Czar: todos votam (não é possível votar na própria resposta). Empate é decidido por sorteio.  |
-| Futuro | Rando Cardrissian (jogador-robô), Apostas, Sobrevivência, Negócio Sério, Armado até os Dentes, Eu Nunca, Haicai final | A arquitetura de regras deve permitir adicioná-las depois.                                        |
+| ID    | Regra                    | Comportamento                                                                                     |
+| ----- | ------------------------ | ------------------------------------------------------------------------------------------------- |
+| RC-02 | **Reiniciar o Universo** | A qualquer momento fora da sua jogada, o jogador gasta 1 ponto para trocar quantas cartas quiser. |
+| RC-03 | **Deus Está Morto**      | Sem Czar: todos votam (não é possível votar na própria resposta). Empate é decidido por sorteio.  |
+
+**Como escolher (lobby):** "Estilo de regras" é uma lista com **Padrão** (o Czar escolhe, regra oficial) e
+**Deus Está Morto**; novos estilos entram nessa lista. "Reiniciar o Universo" é uma **regra extra** (caixinha), que
+vale junto com qualquer estilo. No Deus Está Morto, as respostas aparecem todas abertas, o prazo do Czar vira o
+prazo da votação (ao acabar, valem os votos dados) e quem cai deixa de ser esperado.
+| Futuro | Rando Cardrissian (jogador-robô), Apostas, Sobrevivência, Negócio Sério, Armado até os Dentes, Eu Nunca, Haicai final | A arquitetura de regras deve permitir adicioná-las depois. |
 
 ### 2.5 Cartas
 
@@ -216,11 +221,17 @@ porque o navegador não informa nada sobre a placa de vídeo.
 
 ### Migração de anfitrião (RF-07)
 
-1. Todos detectam a queda do anfitrião (heartbeat).
-2. O jogo pausa e aparece o botão **"Assumir controle"**.
-3. O primeiro a clicar avisa os outros. Ele já está conectado a todos, porque além da conexão com o anfitrião cada jogador mantém uma lista dos pares para essa reconexão.
-4. Cada jogador envia ao novo anfitrião **a própria mão**. O placar, a pilha de descarte e as configurações já eram públicos e estão com todos.
-5. O novo anfitrião reconstrói o baralho (todas as cartas − mãos − descarte), reembaralha e **reinicia a rodada**.
+1. Todos detectam a queda do anfitrião (heartbeat ou canal fechado) e tentam reconectar ao **mesmo código de sala**.
+2. O jogo pausa e, depois de 3 s, aparece o botão **"Assumir controle"**.
+3. Quem clica registra o código da sala no servidor de sinalização. O servidor só deixa um navegador usar cada
+   código, então **o primeiro vence**; os outros acabam reconectando a ele sozinhos, e o link de convite continua
+   valendo. Se o anfitrião caiu sem fechar a aba, o código só é liberado quando o servidor percebe (até ~1 min).
+4. O novo anfitrião começa com o que ele já sabia (placar, jogadores, regras, skins e chat). Ao reconectar, cada
+   jogador envia **a própria mão** junto com a identificação (`hello`).
+5. O novo anfitrião refaz o baralho (todas as cartas − a mão dele), devolve a cada um só as cartas que ainda estão no
+   monte (ninguém "pega" a carta de outro) e **reinicia a rodada** quando houver 3 jogadores conectados.
+6. Limites conhecidos: o descarte não é público, então cartas já usadas podem voltar mais cedo; e, como o novo
+   anfitrião não conhece os tokens secretos, o primeiro a se apresentar com o id de um jogador fica com o lugar.
 
 ### Pilha tecnológica
 
@@ -254,15 +265,15 @@ porque o navegador não informa nada sobre a placa de vídeo.
 
 Cada etapa termina com algo **jogável ou testável**.
 
-| #   | Etapa                         | Entregável                                                                                                            |
-| --- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| 0   | ✅ **Fundação**               | Projeto Vite + TS + React, repositório no GitHub, deploy automático no Pages, script que gera `cartas.json`.          |
-| 1   | ✅ **Motor de regras**        | Regras base + "Escolha 2/3" + tempo-limite, em TS puro com testes. Sem rede e sem gráficos.                           |
-| 2   | ✅ **Rede**                   | Criar e entrar em sala por código, anfitrião autoritativo, reconexão, entrada no meio da partida.                     |
-| 3   | ✅ **Protótipo 2D** ⭐        | **Partida completa jogável em 2D** (cartas na tela, sem 3D). Primeiro teste real com os amigos na mesma rede.         |
-| 4   | ✅ **Mesa 3D**                | Mesa, lugares de 3 a 10, cartas 3D animadas, câmera em primeira pessoa e momentos cinematográficos. Peões simples.    |
-| 5   | ✅ **Personagem**             | Boneco feijão com mãos flutuantes, olhar e leque sincronizados, ações à toa, montes de compra, editor de skin e foto. |
-| 6   | ✅ **Social**                 | Emotes (mão e rosto), roda de emotes, chat lateral, sons e música.                                                    |
-| 7   | ✅ **A sala**                 | Quarto do viciado em jogos, iluminação, pôsteres, qualidade gráfica.                                                  |
-| 8   | **Regras da casa + migração** | Reiniciar o Universo, Deus Está Morto, "Assumir controle".                                                            |
-| 9   | **Polimento**                 | Créditos, ajustes, correção de bugs, testes com 10 jogadores.                                                         |
+| #   | Etapa                            | Entregável                                                                                                            |
+| --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 0   | ✅ **Fundação**                  | Projeto Vite + TS + React, repositório no GitHub, deploy automático no Pages, script que gera `cartas.json`.          |
+| 1   | ✅ **Motor de regras**           | Regras base + "Escolha 2/3" + tempo-limite, em TS puro com testes. Sem rede e sem gráficos.                           |
+| 2   | ✅ **Rede**                      | Criar e entrar em sala por código, anfitrião autoritativo, reconexão, entrada no meio da partida.                     |
+| 3   | ✅ **Protótipo 2D** ⭐           | **Partida completa jogável em 2D** (cartas na tela, sem 3D). Primeiro teste real com os amigos na mesma rede.         |
+| 4   | ✅ **Mesa 3D**                   | Mesa, lugares de 3 a 10, cartas 3D animadas, câmera em primeira pessoa e momentos cinematográficos. Peões simples.    |
+| 5   | ✅ **Personagem**                | Boneco feijão com mãos flutuantes, olhar e leque sincronizados, ações à toa, montes de compra, editor de skin e foto. |
+| 6   | ✅ **Social**                    | Emotes (mão e rosto), roda de emotes, chat lateral, sons e música.                                                    |
+| 7   | ✅ **A sala**                    | Quarto do viciado em jogos, iluminação, pôsteres, qualidade gráfica.                                                  |
+| 8   | ✅ **Regras da casa + migração** | Reiniciar o Universo, Deus Está Morto, "Assumir controle".                                                            |
+| 9   | **Polimento**                    | Créditos, ajustes, correção de bugs, testes com 10 jogadores.                                                         |

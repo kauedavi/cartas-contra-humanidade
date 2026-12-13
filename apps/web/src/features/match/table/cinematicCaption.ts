@@ -20,6 +20,9 @@ export function captionFor(cinematic: Cinematic, view: PlayerView): CinematicCap
     case 'blackCard':
       return { title: 'Carta da rodada', subtitle: czarLine(view, czarId, round) };
     case 'answers':
+      if (view.phase.kind === 'judging' && view.phase.czarId === null) {
+        return { title: 'Hora da votação', subtitle: votingHint(view.phase.canVote) };
+      }
       return isCzar
         ? { title: 'Qual é a mais engraçada?', subtitle: czarJudgingHint(view) }
         : {
@@ -53,6 +56,12 @@ function czarJudgingHint(view: PlayerView): string {
   return hasHidden
     ? 'Clique nas cartas viradas para revelar as respostas.'
     : 'Clique na sua favorita e confirme no painel.';
+}
+
+function votingHint(canVote: boolean): string {
+  return canVote
+    ? 'Clique na sua favorita (menos a sua) e confirme no painel.'
+    : 'Todos estão votando na melhor resposta.';
 }
 
 function winnerTitle(view: PlayerView, winnerId: PlayerId | null, text: string): string {

@@ -14,6 +14,11 @@ import type {
 export interface MemoryNetwork {
   createHost(roomCode?: string): HostTransport;
   connect(roomCode: string): MemoryClientTransport;
+  /**
+   * Simula o anfitrião sumindo sem fechar a sala (aba travou, Wi-Fi caiu): os jogadores
+   * ficam tentando reconectar e o código fica livre para outro anfitrião (migração).
+   */
+  crashHost(roomCode: string): void;
 }
 
 export interface MemoryClientTransport extends ClientTransport {
@@ -62,6 +67,11 @@ export function createMemoryNetwork(): MemoryNetwork {
 
     return {
       transport,
+      crash() {
+        hosts.delete(roomCode);
+        for (const client of clients.values()) client.hostDropped();
+        clients.clear();
+      },
       attach(peer: PeerId, client: ClientEnd) {
         clients.set(peer, client);
         connected.emit(peer);
@@ -142,5 +152,6 @@ export function createMemoryNetwork(): MemoryNetwork {
       return host.transport;
     },
     connect,
+    crashHost: (roomCode) => hosts.get(roomCode)?.crash(),
   };
 }

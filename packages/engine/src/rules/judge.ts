@@ -1,7 +1,7 @@
 import type { PlayerId } from '../players';
 import { fail, ok, type ActionResult } from '../result';
 import type { ActionContext, GameState } from '../state';
-import { finishRound } from './round';
+import { finishRound } from './finish';
 
 /** O Czar revela a próxima resposta, uma de cada vez (RJ-05). */
 export function revealNext(state: GameState, playerId: PlayerId): ActionResult {

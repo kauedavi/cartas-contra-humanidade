@@ -52,4 +52,20 @@ describe('rede em memória', () => {
     expect(client.status).toBe('closed');
     expect(client.closeReason).toBe('connection-lost');
   });
+
+  it('anfitrião que some deixa os jogadores reconectando, e outro pode assumir o código', () => {
+    const network = createMemoryNetwork();
+    network.createHost('SALA');
+    const client = network.connect('SALA');
+
+    network.crashHost('SALA');
+    expect(client.status).toBe('reconnecting');
+
+    const successor = network.createHost('SALA');
+    const connected: string[] = [];
+    successor.onConnect((peer) => connected.push(peer));
+    client.simulateReconnect();
+    expect(client.status).toBe('connected');
+    expect(connected).toHaveLength(1);
+  });
 });

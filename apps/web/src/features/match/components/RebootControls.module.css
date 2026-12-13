@@ -1,0 +1,17 @@
+.bar {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-overlay);
+  backdrop-filter: blur(6px);
+  /* O contêiner da mão deixa os cliques passarem para a mesa; a faixa, não. */
+  pointer-events: auto;
+}
+
+.text {
+  padding-left: var(--space-2);
+  font-weight: 700;
+}

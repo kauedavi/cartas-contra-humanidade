@@ -11,7 +11,7 @@ import {
 } from '../testing/fixtures';
 
 const judging = playAll(startedGame(4));
-const { czarId } = currentRound(judging);
+const czarId = currentRound(judging).czarId!;
 const notCzar = currentRound(judging).participants[0]!;
 
 describe('julgamento', () => {
@@ -65,7 +65,7 @@ describe('julgamento', () => {
   it('a próxima rodada começa com outro Czar', () => {
     const next = act(playRound(startedGame(4)), { type: 'startNextRound' });
     expect(currentRound(next).number).toBe(2);
-    expect(currentRound(next).czarId).not.toBe(czarId);
+    expect(currentRound(next).czarId!).not.toBe(czarId);
   });
 
   it('startNextRound só funciona no fim de uma rodada', () => {

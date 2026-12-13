@@ -1,7 +1,12 @@
 import { DECKS } from '@cah/cards';
 import { createRemoteSession } from '@cah/client';
 import { createGameHost } from '@cah/host';
-import { connectToPeerHost, createPeerHost, type PeerNetworkOptions } from '@cah/net';
+import {
+  claimPeerHost,
+  connectToPeerHost,
+  createPeerHost,
+  type PeerNetworkOptions,
+} from '@cah/net';
 import type { GameSession, HostSession } from '@cah/protocol';
 import { loadSavedSkin } from '@/shared/skin';
 import { loadIdentity, rememberPlayerId, rememberRoom, resumableRoom } from './identity';
@@ -13,6 +18,8 @@ const PEER_OPTIONS: PeerNetworkOptions = { debug: import.meta.env.DEV ? 1 : 0 };
 export async function hostRoom(name: string): Promise<HostSession> {
   const identity = loadIdentity(name);
   const transport = await createPeerHost(PEER_OPTIONS);
+  // Depois de um F5, o anfitrião volta como jogador: se alguém assumir a sala, ele reencontra a mesa.
+  rememberRoom(transport.roomCode);
   return createGameHost({
     transport,
     decks: DECKS,
@@ -33,12 +40,43 @@ export function joinRoom(roomCode: string, name: string): GameSession {
 }
 
 /**
- * Depois de um F5, volta para a sala em que esta aba estava (como jogador).
- * O anfitrião não volta: recarregar a página dele fecha a sala (migração na etapa 8).
+ * Depois de um F5, volta para a sala em que esta aba estava, sempre como jogador.
+ * (Se era o anfitrião, a sala só continua se outro jogador assumir o controle.)
  */
 export function resumeSession(): GameSession | null {
   const room = resumableRoom();
   return room ? joinRoom(room.roomCode, room.name) : null;
+}
+
+export type TakeOverResult =
+  | { readonly ok: true; readonly session: HostSession }
+  | { readonly ok: false; readonly reason: 'cancelled' | 'timeout' };
+
+/**
+ * Migração (RF-07): este jogador vira o anfitrião da sala que perdeu o seu. Registra o mesmo
+ * código (os outros já tentam reconectar a ele) e cria a partida a partir do que esta aba sabia.
+ * Quem chama troca a sessão e só depois encerra a antiga, no mesmo instante:
+ * assim a tela não pisca e a sessão antiga não chega a se conectar ao novo anfitrião.
+ */
+export async function takeOverRoom(
+  previous: GameSession,
+  signal: AbortSignal,
+): Promise<TakeOverResult> {
+  const { roomCode, playerId, view, skins } = previous.getSnapshot();
+  const name = view?.players.find((p) => p.id === playerId)?.name;
+  if (!view || !name) return { ok: false, reason: 'cancelled' };
+
+  const claim = await claimPeerHost(roomCode, PEER_OPTIONS, signal);
+  if (!claim.ok) return claim;
+  return {
+    ok: true,
+    session: createGameHost({
+      transport: claim.transport,
+      decks: DECKS,
+      host: { playerId, name, skin: loadSavedSkin() },
+      restore: { view, skins, chat: previous.getChat() },
+    }),
+  };
 }
 
 /** Link de convite: abre o jogo já com o código preenchido. */

@@ -13,6 +13,7 @@ interface ScoreboardProps {
 export function Scoreboard({ view, host }: ScoreboardProps) {
   const czarId = czarIdOf(view.phase);
   const submitted = view.phase.kind === 'playing' ? view.phase.submittedIds : [];
+  const voted = view.phase.kind === 'judging' ? view.phase.votedIds : [];
 
   function kick(player: PublicPlayer) {
     if (window.confirm(`Remover ${player.name} da sala?`)) {
@@ -34,6 +35,7 @@ export function Scoreboard({ view, host }: ScoreboardProps) {
             <PlayerBadge
               isCzar={player.id === czarId}
               hasPlayed={submitted.includes(player.id)}
+              hasVoted={voted.includes(player.id)}
               player={player}
             />
             {host && player.id !== view.playerId && (
@@ -57,14 +59,16 @@ interface PlayerBadgeProps {
   player: PublicPlayer;
   isCzar: boolean;
   hasPlayed: boolean;
+  hasVoted: boolean;
 }
 
 /** Ícone com a situação do jogador (um por vez, do mais importante para o menos). */
-function PlayerBadge({ player, isCzar, hasPlayed }: PlayerBadgeProps) {
+function PlayerBadge({ player, isCzar, hasPlayed, hasVoted }: PlayerBadgeProps) {
   if (!player.connected) return <Badge icon="📴" label="Desconectado" />;
   if (player.status === 'waiting') return <Badge icon="⏳" label="Entra na próxima rodada" />;
   if (isCzar) return <Badge icon="👑" label="Czar desta rodada" />;
   if (hasPlayed) return <Badge icon="✅" label="Já jogou" />;
+  if (hasVoted) return <Badge icon="🗳️" label="Já votou" />;
   return null;
 }
 

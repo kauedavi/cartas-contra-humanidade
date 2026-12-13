@@ -22,7 +22,10 @@ export function flightsBetween(
   if (next.phase.kind !== 'playing') return [];
   const previousRound = previous ? roundNumberOf(previous.phase) : null;
   const isNewRound = previousRound !== next.phase.roundNumber;
-  const black: CardFlight[] = isNewRound ? [{ kind: 'black', playerId: next.phase.czarId }] : [];
+  const { czarId } = next.phase;
+  // Sem Czar ("Deus Está Morto"), ninguém pega a preta: ela só cai no centro da mesa.
+  const black: CardFlight[] =
+    isNewRound && czarId !== null ? [{ kind: 'black', playerId: czarId }] : [];
   return [...black, ...whiteDraws(previous, next)];
 }
 

@@ -1,9 +1,11 @@
 import { discardCards, drawCards } from '../pile';
-import { isEligible, type Player, type PlayerId } from '../players';
-import { shuffle, type RandomSource } from '../random';
-import { HAND_SIZE, MIN_PLAYERS, deadlineFrom } from '../settings';
+import { isEligible, type Player } from '../players';
+import { shuffle } from '../random';
+import { MIN_PLAYERS, deadlineFrom } from '../settings';
 import type { ActionContext, GameState } from '../state';
 import { chooseCzar } from './czar';
+import { refillHands } from './hands';
+import { closeVotingIfDone } from './vote';
 
 /**
  * Começa uma nova rodada: ativa quem estava esperando, completa as mãos,
@@ -18,7 +20,8 @@ export function beginRound(state: GameState, ctx: ActionContext): GameState {
     return { ...prepared, phase: { kind: 'waitingForPlayers' } };
   }
 
-  const czarId = chooseCzar(prepared, ctx.random);
+  const hasCzar = prepared.settings.ruleStyle === 'standard';
+  const czarId = hasCzar ? chooseCzar(prepared, ctx.random) : null;
   const draw = drawCards(prepared.black, 1, ctx.random);
   const [blackCard] = draw.cards;
   if (!blackCard) throw new Error('Não há cartas pretas para começar a rodada');
@@ -28,7 +31,7 @@ export function beginRound(state: GameState, ctx: ActionContext): GameState {
     ...prepared,
     black: draw.pile,
     roundNumber: number,
-    lastCzarId: czarId,
+    lastCzarId: czarId ?? prepared.lastCzarId,
     phase: {
       kind: 'playing',
       round: {
@@ -76,67 +79,31 @@ export function advanceIfEveryoneSubmitted(state: GameState, ctx: ActionContext)
   return pending.length === 0 ? startJudging(state, ctx) : state;
 }
 
-/** Embaralha as respostas e abre o julgamento. Sem respostas, reinicia a rodada. */
+/**
+ * Embaralha as respostas e abre o julgamento. Sem respostas, reinicia a rodada.
+ * Sem Czar ("Deus Está Morto"), todas as respostas já aparecem abertas para a votação.
+ */
 export function startJudging(state: GameState, ctx: ActionContext): GameState {
   const { phase } = state;
   if (phase.kind !== 'playing') return state;
   if (phase.round.submissions.length === 0) return restartRound(state, ctx);
 
-  return {
+  const order = shuffle(
+    phase.round.submissions.map((s) => s.playerId),
+    ctx.random,
+  );
+  const judging: GameState = {
     ...state,
     phase: {
       kind: 'judging',
       round: phase.round,
-      order: shuffle(
-        phase.round.submissions.map((s) => s.playerId),
-        ctx.random,
-      ),
-      revealedCount: 0,
+      order,
+      revealedCount: phase.round.czarId === null ? order.length : 0,
       deadline: deadlineFrom(ctx.now, state.settings.judgeTimeLimitSec),
+      votes: [],
     },
   };
-}
-
-/** Dá o ponto ao vencedor, descarta as cartas da rodada e verifica o fim de jogo. */
-export function finishRound(state: GameState, winnerId: PlayerId, ctx: ActionContext): GameState {
-  const { phase } = state;
-  if (phase.kind !== 'judging') return state;
-
-  const { round, order } = phase;
-  const players = state.players.map((p) => (p.id === winnerId ? { ...p, score: p.score + 1 } : p));
-  const winner = players.find((p) => p.id === winnerId);
-  const reachedGoal = winner !== undefined && winner.score >= state.settings.pointsToWin;
-
-  const finished = refillHands(
-    {
-      ...state,
-      players,
-      lastRoundWinnerId: winnerId,
-      black: discardCards(state.black, [round.blackCard]),
-      white: discardCards(
-        state.white,
-        round.submissions.flatMap((s) => s.cards),
-      ),
-    },
-    ctx.random,
-  );
-
-  return {
-    ...finished,
-    phase: { kind: reachedGoal ? 'gameOver' : 'roundOver', round, order, winnerId },
-  };
-}
-
-/** Completa a mão de todos os jogadores ativos até HAND_SIZE cartas (RJ-07). */
-export function refillHands(state: GameState, random: RandomSource): GameState {
-  let white = state.white;
-  const players = state.players.map((player): Player => {
-    if (player.status !== 'active') return player;
-    const draw = drawCards(white, HAND_SIZE - player.hand.length, random);
-    white = draw.pile;
-    return draw.cards.length > 0 ? { ...player, hand: [...player.hand, ...draw.cards] } : player;
-  });
-  return { ...state, players, white };
+  return phase.round.czarId === null ? closeVotingIfDone(judging, ctx) : judging;
 }
 
 function activateWaitingPlayers(state: GameState): GameState {

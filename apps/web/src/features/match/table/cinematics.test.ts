@@ -23,7 +23,7 @@ const result = {
   czarId: 'ana',
   blackCard,
   winnerId: 'bia',
-  answers: [{ playerId: 'bia', cards: [{ id: 'w1', text: 'sim' }] }],
+  answers: [{ playerId: 'bia', cards: [{ id: 'w1', text: 'sim' }], votes: 0 }],
 } as const;
 
 describe('cinematicFor', () => {
@@ -52,6 +52,10 @@ describe('cinematicFor', () => {
       deadline: null,
       answers: [null],
       revealedCount: 0,
+      votedIds: [],
+      canVote: false,
+      yourAnswerIndex: null,
+      yourVote: null,
     };
     expect(cinematicFor(judging)).toMatchObject({ kind: 'answers', durationMs: null });
   });

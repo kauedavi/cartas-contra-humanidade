@@ -4,6 +4,7 @@ import type { RoundRole } from '../matchView';
 import { JudgingStage } from './JudgingStage';
 import { PlayingStage } from './PlayingStage';
 import { ResultStage } from './ResultStage';
+import { VotingStage } from './VotingStage';
 import styles from './RoundStage.module.css';
 
 interface RoundStageProps {
@@ -18,6 +19,8 @@ interface RoundStageProps {
   onChooseAnswer: (answerIndex: number) => void;
   onRevealNext: () => void;
   onConfirmWinner: (answerIndex: number) => void;
+  /** "Deus Está Morto": confirma o voto. */
+  onVote: (answerIndex: number) => void;
   /** Só o anfitrião: volta todos ao lobby. */
   onBackToLobby?: () => void;
 }
@@ -33,6 +36,7 @@ export function RoundStage({
   onChooseAnswer,
   onRevealNext,
   onConfirmWinner,
+  onVote,
   onBackToLobby,
 }: RoundStageProps) {
   const { phase } = view;
@@ -48,6 +52,16 @@ export function RoundStage({
         />
       );
     case 'judging':
+      if (phase.czarId === null) {
+        return (
+          <VotingStage
+            phase={phase}
+            chosen={chosenAnswer}
+            onChoose={onChooseAnswer}
+            onVote={onVote}
+          />
+        );
+      }
       return (
         <JudgingStage
           phase={phase}

@@ -111,7 +111,7 @@ export function LobbyScreen({ session, view, skins, roomCode, onEditSkin }: Lobb
           <p className={styles.hint}>Aguardando o anfitrião começar a partida…</p>
         )}
         <Button variant="secondary" onClick={end}>
-          {host ? 'Fechar sala' : 'Sair'}
+          Sair
         </Button>
       </footer>
     </main>

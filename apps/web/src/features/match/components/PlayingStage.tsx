@@ -7,6 +7,7 @@ import styles from './PlayingStage.module.css';
 interface PlayingStageProps {
   phase: PlayingPhase;
   role: RoundRole;
+  /** Nome do Czar (vazio sem Czar, no estilo "Deus Está Morto"). */
   czarName: string;
   /** Cartas que você está escolhendo, já na ordem de leitura. */
   selectedCards: readonly WhiteCard[];
@@ -46,7 +47,11 @@ export function PlayingStage({ phase, role, czarName, selectedCards, onPlay }: P
       <StageLayout
         blackCard={blackCard}
         preview={yourSubmission}
-        status={`Resposta enviada! Esperando os outros jogadores e o Czar ${czarName}.`}
+        status={
+          czarName
+            ? `Resposta enviada! Esperando os outros jogadores e o Czar ${czarName}.`
+            : 'Resposta enviada! Esperando os outros jogadores.'
+        }
       >
         <p className={styles.progress}>{progress}</p>
       </StageLayout>

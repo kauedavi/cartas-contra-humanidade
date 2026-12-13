@@ -4,13 +4,16 @@ import {
   createGame,
   findPlayer,
   getPlayerView,
+  restoreGame,
   type ActionResult,
+  type CardId,
   type Deck,
   type GameAction,
   type GameError,
   type GameSettings,
   type GameState,
   type PlayerId,
+  type PlayerView,
   type RandomSource,
 } from '@cah/engine';
 import type { HostTransport, PeerId } from '@cah/net';
@@ -18,6 +21,7 @@ import {
   createRateLimiter,
   encodeMessage,
   parseClientMessage,
+  type ChatMessage,
   type HostCommand,
   type HostMessage,
   type HostSession,
@@ -38,9 +42,19 @@ export interface GameHostOptions {
   /** O próprio anfitrião também joga. */
   readonly host: { readonly playerId: PlayerId; readonly name: string; readonly skin?: Skin };
   readonly settings?: GameSettings;
+  /** Migração (RF-07): começa a partir do que quem assumiu a sala sabia da partida. */
+  readonly restore?: RestorePoint;
   readonly timing?: Partial<HostTiming>;
   readonly random?: RandomSource;
   readonly now?: () => number;
+}
+
+/** O que o jogador que assume a sala (RF-07) leva da sessão antiga para o novo anfitrião. */
+export interface RestorePoint {
+  /** A última visão da partida que ele recebeu (placar, jogadores, regras e a mão dele). */
+  readonly view: PlayerView;
+  readonly skins: Readonly<Record<PlayerId, Skin>>;
+  readonly chat: readonly ChatMessage[];
 }
 
 const RATE_LIMIT = { capacity: 30, refillPerSecond: 15 };
@@ -91,12 +105,26 @@ export function createGameHost(options: GameHostOptions): HostSession {
   let closed = false;
   let lastError: GameError | null = null;
   let state = initialState();
+  /**
+   * Depois de uma migração: jogadores que ainda não voltaram. Deles ainda não sabemos o
+   * token (o primeiro a se apresentar com o id fica com o lugar) nem a mão.
+   */
+  const returning = new Set(
+    options.restore ? state.players.filter((p) => p.id !== hostId).map((p) => p.id) : [],
+  );
   let snapshot = buildSnapshot();
+  if (options.restore) resumeFrom(options.restore);
   if (options.host.skin) skins.update(hostId, options.host.skin);
 
   // ─── Estado ──────────────────────────────────────────────────────────────
 
   function initialState(): GameState {
+    if (options.restore) {
+      if (options.restore.view.playerId !== hostId) {
+        throw new Error('A visão restaurada precisa ser a do novo anfitrião');
+      }
+      return restoreGame(options.decks, options.restore.view, random);
+    }
     const result = applyAction(
       createGame(options.decks, options.settings),
       { type: 'addPlayer', playerId: hostId, name: options.host.name },
@@ -104,6 +132,17 @@ export function createGameHost(options: GameHostOptions): HostSession {
     );
     if (!result.ok) throw new Error(`Nome do anfitrião inválido: ${result.error}`);
     return result.state;
+  }
+
+  /** Retoma skins e chat da sala; no lobby, quem não voltar a tempo perde o lugar. */
+  function resumeFrom(restore: RestorePoint): void {
+    for (const [playerId, skin] of Object.entries(restore.skins)) {
+      if (returning.has(playerId)) skins.update(playerId, skin);
+    }
+    social.restoreHistory(restore.chat);
+    if (state.phase.kind === 'lobby') {
+      for (const playerId of returning) scheduleLobbyRemoval(playerId);
+    }
   }
 
   /** Aplica a ação no motor; se o estado mudou, avisa todo mundo. */
@@ -164,7 +203,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
 
   // ─── Entrada, reconexão e saída ─────────────────────────────────────────
 
-  function handleHello(peer: PeerId, identity: PlayerIdentity): void {
+  function handleHello(peer: PeerId, identity: PlayerIdentity, hand: readonly CardId[]): void {
     if (registry.playerOf(peer)) return; // esta conexão já se identificou
 
     if (registry.has(identity.playerId)) {
@@ -173,15 +212,22 @@ export function createGameHost(options: GameHostOptions): HostSession {
       return;
     }
 
+    // Volta depois da migração: o lugar é dele, e ele conta qual era a mão.
+    if (returning.has(identity.playerId)) {
+      registry.register(identity.playerId, identity.token);
+      attach(identity.playerId, peer, hand);
+      return;
+    }
+
     // Jogador que perdeu as credenciais (fechou a aba) volta pelo nome, se estava desconectado.
     const reclaimable = state.players.find(
       (p) =>
         !p.connected &&
-        registry.has(p.id) &&
+        (registry.has(p.id) || returning.has(p.id)) &&
         p.name.toLowerCase() === identity.name.trim().toLowerCase(),
     );
     if (reclaimable) {
-      registry.setToken(reclaimable.id, identity.token);
+      registry.register(reclaimable.id, identity.token);
       attach(reclaimable.id, peer);
       return;
     }
@@ -199,9 +245,11 @@ export function createGameHost(options: GameHostOptions): HostSession {
     attach(identity.playerId, peer);
   }
 
-  function attach(playerId: PlayerId, peer: PeerId): void {
+  function attach(playerId: PlayerId, peer: PeerId, hand: readonly CardId[] = []): void {
     clearTimeout(removalTimers.get(playerId));
     removalTimers.delete(playerId);
+    // A mão volta antes de marcar a conexão, que pode começar uma rodada (e dar cartas).
+    if (returning.delete(playerId)) dispatch({ type: 'restoreHand', playerId, cardIds: hand });
 
     const previous = registry.attach(playerId, peer);
     if (previous) reject(previous, 'replaced');
@@ -222,20 +270,24 @@ export function createGameHost(options: GameHostOptions): HostSession {
     if (!playerId) return;
     dispatch({ type: 'setConnected', playerId, connected: false });
 
-    if (state.phase.kind === 'lobby') {
-      const timer = setTimeout(() => {
-        removalTimers.delete(playerId);
-        const player = findPlayer(state.players, playerId);
-        if (player && !player.connected && state.phase.kind === 'lobby') removePlayer(playerId);
-      }, timing.lobbyGraceMs);
-      removalTimers.set(playerId, timer);
-    }
+    if (state.phase.kind === 'lobby') scheduleLobbyRemoval(playerId);
+  }
+
+  /** No lobby, quem não volta em `lobbyGraceMs` perde o lugar. */
+  function scheduleLobbyRemoval(playerId: PlayerId): void {
+    const timer = setTimeout(() => {
+      removalTimers.delete(playerId);
+      const player = findPlayer(state.players, playerId);
+      if (player && !player.connected && state.phase.kind === 'lobby') removePlayer(playerId);
+    }, timing.lobbyGraceMs);
+    removalTimers.set(playerId, timer);
   }
 
   function removePlayer(playerId: PlayerId): void {
     if (playerId === hostId) return;
     clearTimeout(removalTimers.get(playerId));
     removalTimers.delete(playerId);
+    returning.delete(playerId);
     const peer = registry.forget(playerId); // antes do disconnect, para não virar "queda"
     if (peer) transport.disconnect(peer);
     dispatch({ type: 'removePlayer', playerId });
@@ -256,7 +308,7 @@ export function createGameHost(options: GameHostOptions): HostSession {
     }
 
     const { message } = parsed;
-    if (message.type === 'hello') return handleHello(peer, message.identity);
+    if (message.type === 'hello') return handleHello(peer, message.identity, message.hand ?? []);
 
     const playerId = registry.playerOf(peer);
     if (!playerId) return; // precisa se identificar antes
@@ -325,6 +377,10 @@ function intentToAction(playerId: PlayerId, intent: PlayerIntent): GameAction {
       return { type: 'revealNext', playerId };
     case 'chooseWinner':
       return { type: 'chooseWinner', playerId, answerIndex: intent.answerIndex };
+    case 'vote':
+      return { type: 'vote', playerId, answerIndex: intent.answerIndex };
+    case 'rebootHand':
+      return { type: 'rebootHand', playerId, cardIds: intent.cardIds };
   }
 }
 

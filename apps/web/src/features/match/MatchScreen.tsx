@@ -11,6 +11,7 @@ import { ErrorToast } from './components/ErrorToast';
 import { FanHand } from './components/FanHand';
 import { Hand } from './components/Hand';
 import { HandPrompt } from './components/HandPrompt';
+import { RebootControls } from './components/RebootControls';
 import { RoundStage } from './components/RoundStage';
 import { Scoreboard } from './components/Scoreboard';
 import { SkipCinematic } from './components/SkipCinematic';
@@ -24,6 +25,7 @@ import { useCardSelection } from './useCardSelection';
 import { useLoweredHand } from './useLoweredHand';
 import { useMatchSounds } from './useMatchSounds';
 import { usePresence } from './usePresence';
+import { useReboot } from './useReboot';
 import { useViewMode } from './useViewMode';
 import styles from './MatchScreen.module.css';
 
@@ -75,15 +77,24 @@ export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: 
     isHoldingCards: role !== 'czar' && !cinematic && (!is3D || !isHandLowered),
     tracksPointer: is3D && !cinematic,
   });
+  const reboot = useReboot(session, view);
+  // Trocando cartas ("Reiniciar o Universo"), a mão marca as cartas a trocar, e não a jogada.
+  const handPick = reboot.isActive ? reboot : isChoosingCards ? selection : null;
   const hand = {
     cards: view.hand,
-    selected: isChoosingCards ? selection.selected : [],
-    onToggle: isChoosingCards ? selection.toggle : undefined,
+    selected: handPick?.selected ?? [],
+    onToggle: handPick?.toggle,
   };
 
   function playSelected() {
     session.send({ type: 'playCards', cardIds: [...selection.selected] });
     selection.clear();
+  }
+
+  /** Para marcar as cartas a trocar, a mão em leque precisa estar levantada. */
+  function startRebootIn3D() {
+    if (isHandLowered) hand3D.toggle();
+    reboot.start();
   }
 
   function handleCardAction(action: CardAction) {
@@ -102,6 +113,7 @@ export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: 
       onChooseAnswer={answerChoice.choose}
       onRevealNext={() => session.send({ type: 'revealNext' })}
       onConfirmWinner={(answerIndex) => session.send({ type: 'chooseWinner', answerIndex })}
+      onVote={(answerIndex) => session.send({ type: 'vote', answerIndex })}
       onBackToLobby={host ? () => host.command({ type: 'resetToLobby' }) : undefined}
     />
   );
@@ -149,12 +161,14 @@ export function MatchScreen({ session, view, skins, clockOffsetMs, lastError }: 
       {/* O Czar não joga nesta rodada: esconder a mão deixa a tela focada na carta preta e nas respostas. */}
       {role !== 'czar' && !is3D && (
         <div className={styles.hand}>
+          {reboot.isAvailable && <RebootControls reboot={reboot} />}
           <Hand {...hand} />
         </div>
       )}
       {/* No 3D, a mão em leque sai de cena durante o cinema e volta quando a câmera retorna ao lugar. */}
       {role !== 'czar' && is3D && !cinematic && (
         <div className={styles.fan}>
+          {reboot.isAvailable && <RebootControls reboot={{ ...reboot, start: startRebootIn3D }} />}
           {isChoosingCards && (
             <HandPrompt
               pick={pick}

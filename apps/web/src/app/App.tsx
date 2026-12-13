@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Skin } from '@cah/customization';
 import type { GameSession } from '@cah/protocol';
 import { HomeScreen } from '@/features/home';
+import { HostLostOverlay } from '@/features/host-migration';
 import { LobbyScreen } from '@/features/lobby';
 import { MatchScreen } from '@/features/match';
 import { SkinEditor } from '@/features/skin-editor';
@@ -10,7 +11,6 @@ import { SessionProvider, useLeaveWarning, useSessionControl, useSnapshot } from
 import { loadSavedSkin, saveSkin } from '@/shared/skin';
 import { CLOSE_TEXT, REJECTION_TEXT } from '@/shared/text/messages';
 import { StatusScreen } from './StatusScreen';
-import styles from './App.module.css';
 
 /** Raiz da aplicação: sem sessão mostra a tela inicial; com sessão, a sala. */
 export function App({ initialSession }: { initialSession: GameSession | null }) {
@@ -61,7 +61,7 @@ function ActiveSession({ session }: { session: GameSession }) {
     setEditingSkin(null);
   }
 
-  // Fechar a aba do anfitrião encerra a sala de todos: pede confirmação.
+  // Fechar a aba do anfitrião pausa a partida de todos (até alguém assumir): pede confirmação.
   useLeaveWarning(snapshot.isHost && status === 'connected');
 
   if (status === 'rejected' && snapshot.rejection) {
@@ -117,11 +117,8 @@ function ActiveSession({ session }: { session: GameSession }) {
           onClose={() => setEditingSkin(null)}
         />
       )}
-      {status === 'reconnecting' && (
-        <div className={styles.reconnecting} role="status">
-          Conexão perdida. Tentando reconectar…
-        </div>
-      )}
+      {/* Sem o anfitrião, a partida pausa e alguém pode assumir o controle (RF-07). */}
+      {status === 'reconnecting' && <HostLostOverlay session={session} />}
     </>
   );
 }

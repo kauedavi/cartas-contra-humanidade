@@ -1,4 +1,11 @@
-import type { CardId, PhaseView, PlayerId, PlayerView, PublicPlayer } from '@cah/engine';
+import {
+  REBOOT_COST,
+  type CardId,
+  type PhaseView,
+  type PlayerId,
+  type PlayerView,
+  type PublicPlayer,
+} from '@cah/engine';
 
 /**
  * Funções de apresentação: leem a visão enviada pelo anfitrião e respondem
@@ -78,6 +85,32 @@ export function nameOf(players: readonly PublicPlayer[], id: PlayerId): string {
 /** Placar em ordem de pontos; no empate, mantém a ordem dos lugares da mesa. */
 export function rankPlayers(players: readonly PublicPlayer[]): readonly PublicPlayer[] {
   return [...players].sort((a, b) => b.score - a.score);
+}
+
+/** Situação da votação ("Deus Está Morto") do ponto de vista do jogador local. */
+export function votingStatus(phase: JudgingPhase): string {
+  if (!phase.canVote) return 'Todos estão votando na melhor resposta…';
+  if (phase.yourVote !== null) return 'Voto enviado! Esperando os outros votarem…';
+  return 'Vote na resposta mais engraçada (na sua não vale).';
+}
+
+export function votesLabel(votes: number): string {
+  return votes === 1 ? '1 voto' : `${votes} votos`;
+}
+
+/**
+ * "Reiniciar o Universo" (RC-02) está disponível agora? Precisa da regra ligada, de pontos
+ * e de estar fora da sua jogada. Só serve para mostrar o botão: quem decide é o anfitrião.
+ */
+export function canReboot(view: PlayerView): boolean {
+  const me = findMe(view);
+  if (!view.settings.houseRules.rebootTheUniverse || !me || me.status !== 'active') return false;
+  if (me.score < REBOOT_COST) return false;
+  const { phase } = view;
+  if (phase.kind === 'playing') {
+    return !phase.participants.includes(view.playerId) || hasSubmitted(view);
+  }
+  return phase.kind === 'judging' || phase.kind === 'roundOver';
 }
 
 /** Texto do botão de jogar: avisa quantas cartas ainda faltam escolher. */

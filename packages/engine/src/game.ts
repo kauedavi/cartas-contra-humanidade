@@ -4,8 +4,11 @@ import { chooseWinner, revealNext } from './rules/judge';
 import { addPlayer, resetToLobby, startGame, updateSettings } from './rules/lobby';
 import { playCards } from './rules/play';
 import { removePlayer, setConnected } from './rules/connection';
+import { rebootHand } from './rules/reboot';
+import { restoreHand } from './rules/restore';
 import { beginRound } from './rules/round';
 import { timeout } from './rules/timeout';
+import { vote } from './rules/vote';
 import type { ActionContext, GameState } from './state';
 
 /**
@@ -35,6 +38,12 @@ export function applyAction(
       return revealNext(state, action.playerId);
     case 'chooseWinner':
       return chooseWinner(state, action.playerId, action.answerIndex, ctx);
+    case 'vote':
+      return vote(state, action.playerId, action.answerIndex, ctx);
+    case 'rebootHand':
+      return rebootHand(state, action.playerId, action.cardIds, ctx);
+    case 'restoreHand':
+      return restoreHand(state, action.playerId, action.cardIds, ctx);
     case 'timeout':
       return timeout(state, ctx);
     case 'startNextRound':

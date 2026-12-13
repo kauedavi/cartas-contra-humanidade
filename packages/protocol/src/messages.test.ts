@@ -1,5 +1,6 @@
 import { DEFAULT_SKIN } from '@cah/customization';
 import {
+  DEFAULT_SETTINGS,
   applyAction,
   createGame,
   createSeededRandom,
@@ -22,7 +23,10 @@ const identity = { playerId: 'p1', token: 'segredo-com-16-caracteres', name: 'An
 describe('mensagens do jogador', () => {
   it.each<ClientMessage>([
     { type: 'hello', identity },
+    { type: 'hello', identity, hand: ['w1', 'w2'] },
     { type: 'intent', intent: { type: 'playCards', cardIds: ['w1', 'w2'] } },
+    { type: 'intent', intent: { type: 'vote', answerIndex: 1 } },
+    { type: 'intent', intent: { type: 'rebootHand', cardIds: ['w1', 'w7'] } },
     { type: 'intent', intent: { type: 'revealNext' } },
     { type: 'intent', intent: { type: 'chooseWinner', answerIndex: 2 } },
     { type: 'setSkin', skin: { ...DEFAULT_SKIN, hat: 'pirate' } },
@@ -45,6 +49,23 @@ describe('mensagens do jogador', () => {
         type: 'intent',
         intent: { type: 'playCards', cardIds: ['1', '2', '3', '4'] },
       },
+    ],
+    [
+      'troca sem cartas',
+      { v: PROTOCOL_VERSION, type: 'intent', intent: { type: 'rebootHand', cardIds: [] } },
+    ],
+    [
+      'mão grande demais na migração',
+      {
+        v: PROTOCOL_VERSION,
+        type: 'hello',
+        identity,
+        hand: Array.from({ length: 11 }, (_, i) => `w${i}`),
+      },
+    ],
+    [
+      'voto negativo',
+      { v: PROTOCOL_VERSION, type: 'intent', intent: { type: 'vote', answerIndex: -1 } },
     ],
     [
       'resposta negativa',
@@ -120,6 +141,34 @@ describe('mensagens do anfitrião', () => {
 
     const message = { type: 'state' as const, view: getPlayerView(state, 'Ana'), hostNow: 1000 };
     expect(parseHostMessage(encodeMessage(message))).toEqual({ ok: true, message });
+  });
+
+  it('aceita a visão da votação e do resultado em "Deus Está Morto"', () => {
+    let state = createGame([deck], { ...DEFAULT_SETTINGS, ruleStyle: 'godIsDead' });
+    for (const name of ['Ana', 'Bia', 'Caio']) {
+      state = run(state, { type: 'addPlayer', playerId: name, name });
+    }
+    state = run(state, { type: 'startGame' });
+    for (const playerId of ['Ana', 'Bia', 'Caio']) {
+      const hand = state.players.find((p) => p.id === playerId)?.hand ?? [];
+      state = run(state, {
+        type: 'playCards',
+        playerId,
+        cardIds: hand.slice(0, 2).map((c) => c.id),
+      });
+    }
+    const judging = { type: 'state' as const, view: getPlayerView(state, 'Ana'), hostNow: 1 };
+    expect(parseHostMessage(encodeMessage(judging))).toEqual({ ok: true, message: judging });
+
+    for (const playerId of ['Ana', 'Bia', 'Caio']) {
+      const { phase } = state;
+      if (phase.kind !== 'judging') break;
+      const target = phase.order.findIndex((id) => id !== playerId);
+      state = run(state, { type: 'vote', playerId, answerIndex: target });
+    }
+    const result = { type: 'state' as const, view: getPlayerView(state, 'Ana'), hostNow: 2 };
+    expect(result.view.phase.kind).toBe('roundOver');
+    expect(parseHostMessage(encodeMessage(result))).toEqual({ ok: true, message: result });
   });
 
   it('recusa visão adulterada', () => {

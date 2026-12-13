@@ -1,4 +1,4 @@
-import type { CzarRotation, GameError } from '@cah/engine';
+import type { CzarRotation, GameError, RuleStyle } from '@cah/engine';
 import type { JoinRejection, SessionCloseReason } from '@cah/protocol';
 
 /** Textos exibidos ao jogador. Um `Record` obriga a ter texto para todo código. */
@@ -30,6 +30,14 @@ export const CZAR_ROTATION_TEXT: Record<CzarRotation, string> = {
   random: 'Aleatória',
 };
 
+export const RULE_STYLE_TEXT: Record<RuleStyle, { label: string; hint: string }> = {
+  standard: { label: 'Padrão', hint: 'O Czar da rodada escolhe a resposta vencedora.' },
+  godIsDead: {
+    label: 'Deus Está Morto',
+    hint: 'Sem Czar: todos jogam e votam na melhor resposta (menos na própria). Empate é sorteado.',
+  },
+};
+
 export const GAME_ERROR_TEXT: Record<GameError, string> = {
   'wrong-phase': 'Agora não é o momento para isso.',
   'player-not-found': 'Jogador não encontrado.',
@@ -51,4 +59,10 @@ export const GAME_ERROR_TEXT: Record<GameError, string> = {
   'invalid-answer': 'Resposta inválida.',
   'no-deadline': 'Esta fase não tem prazo.',
   'deadline-not-reached': 'O prazo ainda não acabou.',
+  'not-a-voter': 'Você não vota nesta rodada.',
+  'already-voted': 'Você já votou nesta rodada.',
+  'own-answer': 'Não dá para votar na própria resposta.',
+  'rule-disabled': 'Essa regra não está ligada nesta partida.',
+  'not-enough-points': 'Você precisa de pelo menos 1 ponto para isso.',
+  'must-play-first': 'Jogue suas cartas da rodada antes.',
 };

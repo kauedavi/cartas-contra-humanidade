@@ -17,6 +17,13 @@ import {
 
 const MAX_ROOM_CODE_ATTEMPTS = 5;
 const SIGNALING_RETRY_MS = 3_000;
+/** Intervalo entre as tentativas de assumir uma sala cujo código ainda está ocupado. */
+const CLAIM_RETRY_MS = 2_000;
+/**
+ * Por quanto tempo insistir em assumir a sala. Se o anfitrião antigo caiu sem fechar a aba
+ * (Wi-Fi), o servidor de sinalização só libera o código depois de perceber a queda.
+ */
+const CLAIM_GIVE_UP_MS = 75_000;
 
 /**
  * Cria a sala: registra um id baseado no código da sala no servidor de sinalização
@@ -32,6 +39,53 @@ export async function createPeerHost(options: PeerNetworkOptions = {}): Promise<
       if (!isPeerError(error, 'unavailable-id') || attempt >= MAX_ROOM_CODE_ATTEMPTS) throw error;
     }
   }
+}
+
+/** Resultado de tentar assumir uma sala. */
+export type ClaimResult =
+  | { readonly ok: true; readonly transport: HostTransport }
+  | { readonly ok: false; readonly reason: 'cancelled' | 'timeout' };
+
+/**
+ * Migração de anfitrião (RF-07): registra este navegador com o código da sala que perdeu
+ * o anfitrião. Os outros jogadores já tentam reconectar a esse código, então chegam sozinhos.
+ *
+ * O servidor de sinalização só deixa um navegador usar o código: se dois jogadores clicarem
+ * em "Assumir controle", só o primeiro consegue. Enquanto o código estiver ocupado (pelo
+ * anfitrião antigo ainda não liberado, ou por quem chegou antes), tenta de novo, até
+ * `signal` cancelar (ex.: já nos conectamos ao novo anfitrião) ou o tempo acabar.
+ */
+export async function claimPeerHost(
+  roomCode: string,
+  options: PeerNetworkOptions = {},
+  signal?: AbortSignal,
+): Promise<ClaimResult> {
+  const giveUpAt = Date.now() + CLAIM_GIVE_UP_MS;
+  while (!signal?.aborted) {
+    try {
+      const peer = await openPeer(roomCodeToPeerId(roomCode), options);
+      if (!signal?.aborted) return { ok: true, transport: wrapHostPeer(peer, roomCode) };
+      peer.destroy();
+    } catch {
+      // Código ocupado ou servidor fora do ar: tenta de novo daqui a pouco.
+    }
+    if (Date.now() >= giveUpAt) return { ok: false, reason: 'timeout' };
+    await wait(CLAIM_RETRY_MS, signal);
+  }
+  return { ok: false, reason: 'cancelled' };
+}
+
+/** Espera `ms`, terminando antes se `signal` cancelar. */
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener('abort', done, { once: true });
+    function done() {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', done);
+      resolve();
+    }
+  });
 }
 
 function openPeer(id: string, options: PeerNetworkOptions): Promise<Peer> {

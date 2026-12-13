@@ -27,7 +27,7 @@ describe('visão de cada jogador', () => {
 
   it('no julgamento, esconde respostas não reveladas e os autores', () => {
     const judging = playAll(game);
-    const state = act(judging, { type: 'revealNext', playerId: round.czarId });
+    const state = act(judging, { type: 'revealNext', playerId: round.czarId! });
     const view = getPlayerView(state, second);
 
     if (view.phase.kind !== 'judging') throw new Error('fase inesperada');
@@ -42,5 +42,22 @@ describe('visão de cada jogador', () => {
     expect(view.phase.result.answers.map((a) => a.playerId).sort()).toEqual(
       [...round.participants].sort(),
     );
+  });
+
+  it('na votação, mostra a posição da sua resposta e quem já votou, sem dizer em quem', () => {
+    const judging = playAll(startedGame(3, { ruleStyle: 'godIsDead' }));
+    if (judging.phase.kind !== 'judging') throw new Error('fase inesperada');
+    const [author, other] = judging.phase.order as [string, string];
+    const state = act(judging, { type: 'vote', playerId: author, answerIndex: 1 });
+
+    const view = getPlayerView(state, other);
+    expect(view.phase).toMatchObject({
+      kind: 'judging',
+      canVote: true,
+      yourAnswerIndex: 1,
+      yourVote: null,
+      votedIds: [author],
+    });
+    expect(getPlayerView(state, author).phase).toMatchObject({ yourVote: 1, yourAnswerIndex: 0 });
   });
 });

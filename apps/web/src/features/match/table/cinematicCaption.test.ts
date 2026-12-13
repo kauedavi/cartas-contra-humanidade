@@ -47,6 +47,10 @@ const judging = (revealedCount: number): PhaseView => ({
   deadline: null,
   answers: [revealedCount > 0 ? { cards: [{ id: 'w1', text: 'sim' }] } : null],
   revealedCount,
+  votedIds: [],
+  canVote: false,
+  yourAnswerIndex: null,
+  yourVote: null,
 });
 
 const result = {
@@ -54,7 +58,7 @@ const result = {
   czarId: 'ana',
   blackCard,
   winnerId: 'bia',
-  answers: [{ playerId: 'bia', cards: [{ id: 'w1', text: 'sim' }] }],
+  answers: [{ playerId: 'bia', cards: [{ id: 'w1', text: 'sim' }], votes: 0 }],
 } as const;
 
 describe('captionFor', () => {

@@ -33,7 +33,9 @@ Para testar em outros PCs da mesma rede, abra o endereço "Network" que o `npm r
 - **Vários PCs:** use o site publicado (`https://kauedavi.github.io/cartas-contra-humanidade/`) ou o endereço
   "Network" do `npm run dev`. Um cria a sala e manda o código ou o link; os outros entram.
 - **Recarregar a página (F5)** como jogador volta sozinho para a sala, com a mesma mão e os mesmos pontos.
-  O **anfitrião** não deve recarregar nem fechar a aba: isso fecha a sala (a troca de anfitrião chega na etapa 8).
+  Se o **anfitrião** sair, cair ou recarregar a página, a partida pausa e aparece o botão **Assumir controle**:
+  quem clicar primeiro vira o novo anfitrião (mãos e pontos continuam; a rodada recomeça). Quem recarregou volta
+  como jogador.
 - **Partida rápida para testar:** no lobby, o anfitrião pode baixar a meta para 3 pontos e desligar o tempo.
 - **Mesa 3D:** o mouse olha ao redor; `Esc` pula as cenas de cinema. PC fraco ou sem 3D? O botão **Ver em 2D**
   (no topo) troca para a interface 2D, e a escolha fica salva no navegador.

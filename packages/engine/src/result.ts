@@ -22,6 +22,12 @@ export const GAME_ERRORS = [
   'invalid-answer',
   'no-deadline',
   'deadline-not-reached',
+  'not-a-voter',
+  'already-voted',
+  'own-answer',
+  'rule-disabled',
+  'not-enough-points',
+  'must-play-first',
 ] as const;
 
 export type GameError = (typeof GAME_ERRORS)[number];

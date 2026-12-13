@@ -1,5 +1,5 @@
 import { skinSchema } from '@cah/customization';
-import { MAX_PICK } from '@cah/engine';
+import { HAND_SIZE, MAX_PICK } from '@cah/engine';
 import { z } from 'zod';
 import { gameErrorSchema, idSchema, playerNameSchema, playerViewSchema } from './schemas/game';
 import { presenceSchema } from './schemas/presence';
@@ -15,15 +15,22 @@ import {
  * Versão do protocolo. Aumente sempre que uma mensagem mudar de forma incompatível:
  * jogadores com versões diferentes do site recebem o aviso "version-mismatch".
  */
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 
 // ─── Jogador → Anfitrião ────────────────────────────────────────────────────
+
+/** Ids de cartas da mão (no máximo uma mão inteira). */
+const handCardIds = z.array(idSchema).max(HAND_SIZE);
 
 /** O que um jogador pode pedir. O autor é sempre deduzido da conexão, nunca enviado. */
 export const playerIntentSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('playCards'), cardIds: z.array(idSchema).min(1).max(MAX_PICK) }),
   z.object({ type: z.literal('revealNext') }),
   z.object({ type: z.literal('chooseWinner'), answerIndex: z.number().int().min(0).max(20) }),
+  /** "Deus Está Morto": votar numa resposta. */
+  z.object({ type: z.literal('vote'), answerIndex: z.number().int().min(0).max(20) }),
+  /** "Reiniciar o Universo": trocar estas cartas da mão por 1 ponto. */
+  z.object({ type: z.literal('rebootHand'), cardIds: handCardIds.min(1) }),
 ]);
 export type PlayerIntent = z.infer<typeof playerIntentSchema>;
 
@@ -37,7 +44,15 @@ export const identitySchema = z.object({
 export type PlayerIdentity = z.infer<typeof identitySchema>;
 
 export const clientMessageSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('hello'), identity: identitySchema }),
+  z.object({
+    type: z.literal('hello'),
+    identity: identitySchema,
+    /**
+     * Cartas que o jogador tinha na mão. Só um anfitrião que acabou de assumir a sala
+     * (migração, RF-07) usa isso, e só confia em cartas que ainda estão no monte.
+     */
+    hand: handCardIds.optional(),
+  }),
   z.object({ type: z.literal('intent'), intent: playerIntentSchema }),
   /** Aparência do boneco (enviada ao entrar e sempre que o jogador salva o editor). */
   z.object({ type: z.literal('setSkin'), skin: skinSchema }),

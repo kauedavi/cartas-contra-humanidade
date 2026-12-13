@@ -15,13 +15,23 @@ export interface GameSettings {
   /** Tempo para o Czar escolher, em segundos (`null` = sem limite). */
   readonly judgeTimeLimitSec: number | null;
   readonly czarRotation: CzarRotation;
+  /** Quem escolhe a resposta vencedora (só um estilo vale por vez). */
+  readonly ruleStyle: RuleStyle;
   readonly houseRules: HouseRules;
 }
 
-/** Regras da casa opcionais (implementadas na etapa 8). */
+/**
+ * Estilos de regras (mudam quem julga as respostas):
+ * - `standard`: o Czar da rodada escolhe a vencedora (regra oficial);
+ * - `godIsDead`: "Deus Está Morto" (RC-03): não há Czar, todos jogam e votam.
+ */
+export const RULE_STYLES = ['standard', 'godIsDead'] as const;
+export type RuleStyle = (typeof RULE_STYLES)[number];
+
+/** Regras extras, que podem ser combinadas com qualquer estilo. */
 export interface HouseRules {
+  /** "Reiniciar o Universo" (RC-02): gastar 1 ponto para trocar cartas da mão. */
   readonly rebootTheUniverse: boolean;
-  readonly godIsDead: boolean;
 }
 
 /** Limites aceitos para cada configuração (a interface usa os mesmos valores nos controles). */
@@ -41,7 +51,8 @@ export function isValidSettings(settings: GameSettings): boolean {
     isIntegerBetween(settings.pointsToWin, SETTINGS_LIMITS.pointsToWin) &&
     isValidTimeLimit(settings.playTimeLimitSec) &&
     isValidTimeLimit(settings.judgeTimeLimitSec) &&
-    CZAR_ROTATIONS.includes(settings.czarRotation)
+    CZAR_ROTATIONS.includes(settings.czarRotation) &&
+    RULE_STYLES.includes(settings.ruleStyle)
   );
 }
 
@@ -55,8 +66,8 @@ export const DEFAULT_SETTINGS: GameSettings = {
   playTimeLimitSec: 60,
   judgeTimeLimitSec: 60,
   czarRotation: 'clockwise',
+  ruleStyle: 'standard',
   houseRules: {
     rebootTheUniverse: false,
-    godIsDead: false,
   },
 };

@@ -73,7 +73,7 @@ describe('início da partida', () => {
     expect(round.number).toBe(1);
     expect(state.players.every((p) => p.hand.length === HAND_SIZE)).toBe(true);
     expect(round.participants).toHaveLength(3);
-    expect(round.participants).not.toContain(round.czarId);
+    expect(round.participants).not.toContain(round.czarId!);
   });
 
   it('não começa duas vezes', () => {

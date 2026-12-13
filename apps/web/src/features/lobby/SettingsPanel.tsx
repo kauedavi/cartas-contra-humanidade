@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { CZAR_ROTATIONS, type GameSettings } from '@cah/engine';
-import { CZAR_ROTATION_TEXT } from '@/shared/text/messages';
+import { CZAR_ROTATIONS, RULE_STYLES, type GameSettings } from '@cah/engine';
+import { CZAR_ROTATION_TEXT, RULE_STYLE_TEXT } from '@/shared/text/messages';
 import {
   POINTS_OPTIONS,
   TIME_LIMIT_OPTIONS,
@@ -19,6 +19,7 @@ interface SettingsPanelProps {
 /** Regras da partida, escolhidas pelo anfitrião no lobby (RF-04). */
 export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
   const update = (changes: Partial<GameSettings>) => onChange?.({ ...settings, ...changes });
+  const hasCzar = settings.ruleStyle === 'standard';
 
   return (
     <section className={styles.panel} aria-labelledby="settings-title">
@@ -47,29 +48,66 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
           />
         </Field>
 
-        <Field label="Tempo para o Czar decidir">
+        <Field label={hasCzar ? 'Tempo para o Czar decidir' : 'Tempo para votar'}>
           <TimeLimitSelect
             value={settings.judgeTimeLimitSec}
             onChange={(judgeTimeLimitSec) => update({ judgeTimeLimitSec })}
           />
         </Field>
 
-        <Field label="Ordem do Czar">
+        <Field label="Estilo de regras">
           <select
             className={styles.select}
-            value={settings.czarRotation}
+            value={settings.ruleStyle}
             onChange={(event) => {
-              const czarRotation = CZAR_ROTATIONS.find((r) => r === event.target.value);
-              if (czarRotation) update({ czarRotation });
+              const ruleStyle = RULE_STYLES.find((style) => style === event.target.value);
+              if (ruleStyle) update({ ruleStyle });
             }}
           >
-            {CZAR_ROTATIONS.map((rotation) => (
-              <option key={rotation} value={rotation}>
-                {CZAR_ROTATION_TEXT[rotation]}
+            {RULE_STYLES.map((style) => (
+              <option key={style} value={style}>
+                {RULE_STYLE_TEXT[style].label}
               </option>
             ))}
           </select>
         </Field>
+        <p className={styles.hint}>{RULE_STYLE_TEXT[settings.ruleStyle].hint}</p>
+
+        {hasCzar && (
+          <Field label="Ordem do Czar">
+            <select
+              className={styles.select}
+              value={settings.czarRotation}
+              onChange={(event) => {
+                const czarRotation = CZAR_ROTATIONS.find((r) => r === event.target.value);
+                if (czarRotation) update({ czarRotation });
+              }}
+            >
+              {CZAR_ROTATIONS.map((rotation) => (
+                <option key={rotation} value={rotation}>
+                  {CZAR_ROTATION_TEXT[rotation]}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+
+        <h3 className={styles.subtitle}>Regras extras</h3>
+        <label className={styles.toggle}>
+          <input
+            type="checkbox"
+            checked={settings.houseRules.rebootTheUniverse}
+            onChange={(event) =>
+              update({ houseRules: { rebootTheUniverse: event.target.checked } })
+            }
+          />
+          <span>
+            <strong>Reiniciar o Universo</strong>
+            <small className={styles.hint}>
+              Fora da sua jogada, gaste 1 ponto para trocar quantas cartas quiser.
+            </small>
+          </span>
+        </label>
       </fieldset>
     </section>
   );

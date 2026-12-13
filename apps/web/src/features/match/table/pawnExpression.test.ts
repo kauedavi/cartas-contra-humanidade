@@ -41,8 +41,8 @@ const result = {
   blackCard,
   winnerId: 'bia',
   answers: [
-    { playerId: 'bia', cards: [{ id: 'w1', text: 'a' }] },
-    { playerId: 'caio', cards: [{ id: 'w2', text: 'b' }] },
+    { playerId: 'bia', cards: [{ id: 'w1', text: 'a' }], votes: 0 },
+    { playerId: 'caio', cards: [{ id: 'w2', text: 'b' }], votes: 0 },
   ],
 };
 

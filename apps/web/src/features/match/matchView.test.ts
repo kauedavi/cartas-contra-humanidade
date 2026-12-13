@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS, type PhaseView, type PlayerView, type PublicPlayer } from '@cah/engine';
 import { describe, expect, it } from 'vitest';
 import {
+  canReboot,
   czarIdOf,
   deadlineOf,
   nameOf,
@@ -8,6 +9,8 @@ import {
   rankPlayers,
   roundRole,
   toggleCard,
+  votingStatus,
+  type JudgingPhase,
 } from './matchView';
 
 const player = (id: string, score = 0, status: PublicPlayer['status'] = 'active') => ({
@@ -63,6 +66,10 @@ describe('roundRole', () => {
       deadline: null,
       answers: [null, null],
       revealedCount: 0,
+      votedIds: [],
+      canVote: false,
+      yourAnswerIndex: null,
+      yourVote: null,
     };
     const players = [player('ana'), player('bia'), player('davi', 0, 'waiting')];
     expect(roundRole(viewOf('bia', judging, players))).toBe('player');
@@ -119,5 +126,50 @@ describe('toggleCard', () => {
 
   it('com "Escolha 2" completa, ignora uma terceira carta', () => {
     expect(toggleCard(['a', 'b'], 'c', 2)).toEqual(['a', 'b']);
+  });
+});
+
+describe('canReboot (Reiniciar o Universo)', () => {
+  const rebootOn = { ...DEFAULT_SETTINGS, houseRules: { rebootTheUniverse: true } };
+  const scored = [player('ana', 1), player('bia', 1), player('caio', 0)];
+  const withRule = (playerId: string, phase: PhaseView, settings = rebootOn): PlayerView => ({
+    ...viewOf(playerId, phase, scored),
+    settings,
+  });
+
+  it('fica disponível para quem tem ponto e não precisa jogar agora', () => {
+    expect(canReboot(withRule('ana', playing))).toBe(true);
+  });
+
+  it('não aparece durante a sua jogada, sem pontos ou com a regra desligada', () => {
+    expect(canReboot(withRule('bia', playing))).toBe(false);
+    expect(canReboot(withRule('caio', { ...playing, czarId: 'caio' }))).toBe(false);
+    expect(canReboot(withRule('ana', playing, DEFAULT_SETTINGS))).toBe(false);
+  });
+
+  it('volta a aparecer depois que você jogou', () => {
+    expect(canReboot(withRule('bia', { ...playing, submittedIds: ['bia'] }))).toBe(true);
+  });
+});
+
+describe('votingStatus (Deus Está Morto)', () => {
+  const voting: JudgingPhase = {
+    kind: 'judging',
+    roundNumber: 1,
+    czarId: null,
+    blackCard,
+    deadline: null,
+    answers: [null, null],
+    revealedCount: 2,
+    votedIds: [],
+    canVote: true,
+    yourAnswerIndex: 0,
+    yourVote: null,
+  };
+
+  it('pede o voto, confirma depois de votar e avisa quem só assiste', () => {
+    expect(votingStatus(voting)).toContain('Vote');
+    expect(votingStatus({ ...voting, yourVote: 1 })).toContain('Voto enviado');
+    expect(votingStatus({ ...voting, canVote: false })).toContain('Todos estão votando');
   });
 });

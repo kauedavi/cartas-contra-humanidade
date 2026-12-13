@@ -75,8 +75,9 @@ export function createRemoteSession(options: RemoteSessionOptions): GameSession 
       case 'connecting':
         return;
       case 'connected':
-        // Só fica "connected" quando o anfitrião responder com "welcome".
-        sendMessage({ type: 'hello', identity });
+        // Só fica "connected" quando o anfitrião responder com "welcome". A mão vai junto:
+        // se quem responder for um anfitrião novo (migração), é assim que ele a conhece.
+        sendMessage({ type: 'hello', identity, hand: snapshot.view?.hand.map((card) => card.id) });
         return;
       case 'reconnecting':
         update({ status: 'reconnecting' });

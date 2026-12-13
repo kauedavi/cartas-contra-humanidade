@@ -35,10 +35,10 @@ describe('queda de conexão', () => {
 
   it('se o Czar cai, a rodada recomeça com outro Czar e as cartas voltam para a mão', () => {
     const played = play(game, first);
-    const state = act(played, { type: 'setConnected', playerId: round.czarId, connected: false });
+    const state = act(played, { type: 'setConnected', playerId: round.czarId!, connected: false });
 
     expect(state.phase.kind).toBe('playing');
-    expect(currentRound(state).czarId).not.toBe(round.czarId);
+    expect(currentRound(state).czarId!).not.toBe(round.czarId!);
     expect(currentRound(state).submissions).toHaveLength(0);
     expect(handOf(state, first)).toHaveLength(HAND_SIZE);
     expect(countCards(state)).toEqual(countCards(game));
@@ -46,7 +46,7 @@ describe('queda de conexão', () => {
 
   it('com menos de 3 conectados, espera por jogadores e volta quando alguém reconecta', () => {
     let state = startedGame(3);
-    const czar = currentRound(state).czarId;
+    const czar = currentRound(state).czarId!;
     state = act(state, { type: 'setConnected', playerId: czar, connected: false });
     expect(state.phase.kind).toBe('waitingForPlayers');
 

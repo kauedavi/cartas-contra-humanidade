@@ -4,6 +4,7 @@ import {
   MAX_NAME_LENGTH,
   MAX_PICK,
   MAX_PLAYERS,
+  RULE_STYLES,
   type BlackCard,
   type GameSettings,
   type PlayerView,
@@ -44,18 +45,29 @@ export const settingsSchema = z.object({
   playTimeLimitSec: timeLimitSchema,
   judgeTimeLimitSec: timeLimitSchema,
   czarRotation: z.enum(CZAR_ROTATIONS),
-  houseRules: z.object({ rebootTheUniverse: z.boolean(), godIsDead: z.boolean() }),
+  ruleStyle: z.enum(RULE_STYLES),
+  houseRules: z.object({ rebootTheUniverse: z.boolean() }),
 }) satisfies z.ZodType<GameSettings>;
 
 const playerIdList = z.array(idSchema).max(MAX_PLAYERS);
 const answerCards = z.array(whiteCardSchema).max(MAX_PICK);
 
+const answerIndexSchema = z.number().int().nonnegative().max(MAX_PLAYERS);
+
 const roundResultSchema = z.object({
   roundNumber: z.number().int(),
-  czarId: idSchema,
+  czarId: idSchema.nullable(),
   blackCard: blackCardSchema,
   winnerId: idSchema,
-  answers: z.array(z.object({ playerId: idSchema, cards: answerCards })).max(MAX_PLAYERS),
+  answers: z
+    .array(
+      z.object({
+        playerId: idSchema,
+        cards: answerCards,
+        votes: z.number().int().nonnegative().max(MAX_PLAYERS),
+      }),
+    )
+    .max(MAX_PLAYERS),
 });
 
 const phaseViewSchema = z.discriminatedUnion('kind', [
@@ -64,7 +76,7 @@ const phaseViewSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('playing'),
     roundNumber: z.number().int(),
-    czarId: idSchema,
+    czarId: idSchema.nullable(),
     blackCard: blackCardSchema,
     participants: playerIdList,
     submittedIds: playerIdList,
@@ -74,11 +86,15 @@ const phaseViewSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('judging'),
     roundNumber: z.number().int(),
-    czarId: idSchema,
+    czarId: idSchema.nullable(),
     blackCard: blackCardSchema,
     deadline: timestampSchema.nullable(),
     answers: z.array(z.object({ cards: answerCards }).nullable()).max(MAX_PLAYERS),
     revealedCount: z.number().int().nonnegative(),
+    votedIds: playerIdList,
+    canVote: z.boolean(),
+    yourAnswerIndex: answerIndexSchema.nullable(),
+    yourVote: answerIndexSchema.nullable(),
   }),
   z.object({ kind: z.literal('roundOver'), result: roundResultSchema }),
   z.object({ kind: z.literal('gameOver'), result: roundResultSchema }),

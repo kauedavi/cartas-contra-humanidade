@@ -3,6 +3,7 @@ import { findPlayer, updatePlayer, type PlayerId } from '../players';
 import { fail, ok, type ActionResult } from '../result';
 import type { ActionContext, GameState } from '../state';
 import { advanceIfEveryoneSubmitted, beginRound, restartRound } from './round';
+import { closeVotingIfDone } from './vote';
 
 /**
  * Queda ou volta de conexão (RF-06). Mão e pontos são preservados.
@@ -63,6 +64,7 @@ function handleDeparture(state: GameState, playerId: PlayerId, ctx: ActionContex
   if (roundInProgress && phase.round.czarId === playerId) return restartRound(state, ctx);
   if (phase.kind === 'playing') return advanceIfEveryoneSubmitted(state, ctx);
   if (phase.kind === 'judging' && phase.order.length === 0) return restartRound(state, ctx);
+  if (phase.kind === 'judging') return closeVotingIfDone(state, ctx);
   return state;
 }
 
@@ -91,6 +93,8 @@ function withdrawFromRound(state: GameState, playerId: PlayerId): GameState {
       round,
       order: phase.order.filter((id) => id !== playerId),
       revealedCount: phase.revealedCount - (wasRevealed ? 1 : 0),
+      // Quem sai leva o voto que deu; votos na resposta dele não valem mais.
+      votes: phase.votes.filter((v) => v.voterId !== playerId && v.authorId !== playerId),
     },
   };
 }

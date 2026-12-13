@@ -26,11 +26,14 @@ export interface Answer {
 /** Resposta com o autor revelado (após o julgamento). */
 export interface AttributedAnswer extends Answer {
   readonly playerId: PlayerId;
+  /** Votos recebidos ("Deus Está Morto"; no estilo padrão é sempre 0). */
+  readonly votes: number;
 }
 
 export interface RoundResult {
   readonly roundNumber: number;
-  readonly czarId: PlayerId;
+  /** `null` no estilo "Deus Está Morto" (sem Czar). */
+  readonly czarId: PlayerId | null;
   readonly blackCard: BlackCard;
   readonly winnerId: PlayerId;
   readonly answers: readonly AttributedAnswer[];
@@ -42,7 +45,7 @@ export type PhaseView =
   | {
       readonly kind: 'playing';
       readonly roundNumber: number;
-      readonly czarId: PlayerId;
+      readonly czarId: PlayerId | null;
       readonly blackCard: BlackCard;
       readonly participants: readonly PlayerId[];
       /** Quem já jogou (sem mostrar as cartas). */
@@ -54,12 +57,20 @@ export type PhaseView =
   | {
       readonly kind: 'judging';
       readonly roundNumber: number;
-      readonly czarId: PlayerId;
+      readonly czarId: PlayerId | null;
       readonly blackCard: BlackCard;
       readonly deadline: number | null;
       /** Uma posição por resposta; `null` = ainda não revelada. */
       readonly answers: readonly (Answer | null)[];
       readonly revealedCount: number;
+      /** "Deus Está Morto": quem já votou (sem mostrar em quem). */
+      readonly votedIds: readonly PlayerId[];
+      /** "Deus Está Morto": você pode votar nesta rodada? */
+      readonly canVote: boolean;
+      /** Posição da SUA resposta (para não votar nela), se você jogou. */
+      readonly yourAnswerIndex: number | null;
+      /** Posição em que VOCÊ votou, se já votou. */
+      readonly yourVote: number | null;
     }
   | { readonly kind: 'roundOver'; readonly result: RoundResult }
   | { readonly kind: 'gameOver'; readonly result: RoundResult };
@@ -107,7 +118,9 @@ function viewPhase(phase: Phase, playerId: PlayerId): PhaseView {
         yourSubmission: round.submissions.find((s) => s.playerId === playerId)?.cards ?? null,
       };
     }
-    case 'judging':
+    case 'judging': {
+      const yourVote = phase.votes.find((v) => v.voterId === playerId);
+      const yourAnswerIndex = phase.order.indexOf(playerId);
       return {
         kind: 'judging',
         roundNumber: phase.round.number,
@@ -118,7 +131,12 @@ function viewPhase(phase: Phase, playerId: PlayerId): PhaseView {
           index < phase.revealedCount ? { cards: cardsOf(phase.round, id) } : null,
         ),
         revealedCount: phase.revealedCount,
+        votedIds: phase.votes.map((v) => v.voterId),
+        canVote: phase.round.czarId === null && phase.round.participants.includes(playerId),
+        yourAnswerIndex: yourAnswerIndex === -1 ? null : yourAnswerIndex,
+        yourVote: yourVote ? phase.order.indexOf(yourVote.authorId) : null,
       };
+    }
     case 'roundOver':
     case 'gameOver':
       return {
@@ -128,7 +146,11 @@ function viewPhase(phase: Phase, playerId: PlayerId): PhaseView {
           czarId: phase.round.czarId,
           blackCard: phase.round.blackCard,
           winnerId: phase.winnerId,
-          answers: phase.order.map((id) => ({ playerId: id, cards: cardsOf(phase.round, id) })),
+          answers: phase.order.map((id) => ({
+            playerId: id,
+            cards: cardsOf(phase.round, id),
+            votes: phase.votes.filter((v) => v.authorId === id).length,
+          })),
         },
       };
   }
