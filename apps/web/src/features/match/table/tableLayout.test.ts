@@ -1,6 +1,13 @@
 import { DEFAULT_SETTINGS, type PhaseView, type PlayerView, type PublicPlayer } from '@cah/engine';
 import { describe, expect, it } from 'vitest';
-import { answerPositions, answerText, seatsOf, tableCardsOf, tableRadiusOf } from './tableLayout';
+import {
+  answerPositions,
+  answerText,
+  roomRotationOf,
+  seatsOf,
+  tableCardsOf,
+  tableRadiusOf,
+} from './tableLayout';
 import { seatHandsPoint } from './tablePoints';
 
 const player = (id: string): PublicPlayer => ({
@@ -48,6 +55,29 @@ describe('seatsOf', () => {
   it('guarda a posição de cada jogador na lista', () => {
     const indexes = seatsOf(viewOf('bia', judging(0))).map((seat) => seat.index);
     expect(indexes).toEqual([0, 1, 2]);
+  });
+});
+
+describe('roomRotationOf', () => {
+  /** Ângulo de um lugar "na sala": o ângulo na mesa de quem olha, desfeito o giro da sala. */
+  function angleInRoom(viewerId: string, seatId: string): number {
+    const view = viewOf(viewerId, judging(0));
+    const seat = seatsOf(view).find((item) => item.player.id === seatId);
+    const turn = 2 * Math.PI;
+    const angle = (seat?.angle ?? Number.NaN) - roomRotationOf(view);
+    return ((angle % turn) + turn) % turn;
+  }
+
+  it('deixa cada lugar no mesmo canto da sala para todos os jogadores', () => {
+    for (const seatId of ['ana', 'bia', 'caio']) {
+      const fromAna = angleInRoom('ana', seatId);
+      expect(angleInRoom('bia', seatId)).toBeCloseTo(fromAna);
+      expect(angleInRoom('caio', seatId)).toBeCloseTo(fromAna);
+    }
+  });
+
+  it('não gira a sala para o primeiro jogador', () => {
+    expect(roomRotationOf(viewOf('ana', judging(0)))).toBe(0);
   });
 });
 

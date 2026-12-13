@@ -135,14 +135,41 @@ do monte e a põe no centro. Essas informações vão por uma mensagem leve (`pr
 
 ### 2.8 Câmera e cena
 
-| ID    | Requisito                                                                                                                                                                                                                                                                                                            |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RV-01 | **Primeira pessoa**, sentado no seu lugar da mesa. O mouse olha ao redor dentro de um limite (não gira 360°).                                                                                                                                                                                                        |
-| RV-02 | **Momentos cinematográficos** (fora da escolha de carta): abertura da partida (passeio pela sala), revelação da carta preta, revelação das respostas pelo Czar, vencedor da rodada (close no boneco), vitória final. Todos podem ser pulados.                                                                        |
-| RV-03 | A **mão de cartas** fica em interface 2D sobre o 3D, para leitura confortável. As cartas jogadas na mesa são 3D.                                                                                                                                                                                                     |
-| RV-04 | Mesa redonda que se adapta de 3 a 10 lugares (cadeiras distribuídas igualmente).                                                                                                                                                                                                                                     |
-| RV-05 | **Sala "quarto do viciado em jogos":** caixas de pizza empilhadas, latas de energético, pôsteres paródia, setup gamer com luz RGB, pufe, controles espalhados, roupa no chão, prateleira de bonecos, cortina blackout, luminária, mancha suspeita no tapete. Estilo **cartoon humorístico** (referência: Fall Guys). |
-| RV-06 | Opção de qualidade gráfica (baixa/média/alta) para PCs mais fracos.                                                                                                                                                                                                                                                  |
+| ID    | Requisito                                                                                                                                                                                                                                                                                                               |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RV-01 | **Primeira pessoa**, sentado no seu lugar da mesa. O mouse olha ao redor dentro de um limite (não gira 360°).                                                                                                                                                                                                           |
+| RV-02 | **Momentos cinematográficos** (fora da escolha de carta): abertura da partida (passeio pela sala), revelação da carta preta, revelação das respostas pelo Czar, vencedor da rodada (close no boneco), vitória final. Todos podem ser pulados.                                                                           |
+| RV-03 | A **mão de cartas** fica em interface 2D sobre o 3D, para leitura confortável. As cartas jogadas na mesa são 3D.                                                                                                                                                                                                        |
+| RV-04 | Mesa redonda que se adapta de 3 a 10 lugares (cadeiras distribuídas igualmente).                                                                                                                                                                                                                                        |
+| RV-05 | **Sala "quarto do viciado em jogos":** caixas de pizza empilhadas, latas de energético, pôsteres paródia, setup gamer com luz RGB, pufe, controles espalhados, roupa no chão, prateleira de bonecos, cortina blackout, luminária, mancha suspeita no tapete. Estilo **cartoon humorístico** (referência: Fall Guys). ✅ |
+| RV-06 | Opção de qualidade gráfica (baixa/média/alta) para PCs mais fracos. ✅                                                                                                                                                                                                                                                  |
+
+**O quarto (RV-05):** tudo é feito em código, com formas arredondadas e texturas pintadas em canvas, sem arquivos de
+modelo, no mesmo estilo cartoon dos bonecos. A mesa fica no centro e os móveis ficam encostados nas paredes, fora do
+anel das cadeiras (um teste garante isso até na mesa de 10 lugares):
+
+- **Norte:** setup gamer com dois monitores (um joguinho de plataforma e a tela "VOCÊ MORREU"), teclado e fitas de
+  LED RGB que mudam de cor devagar, gabinete com fans RGB e a cadeira gamer puxada para o lado.
+- **Leste:** janela com a noite lá fora (lua, estrelas e prédios), cortina blackout meio aberta e a prateleira de
+  bonecos (mini feijões, robô, troféu, espada).
+- **Sul:** cama bagunçada, roupa no chão, abajur no canto e a porta.
+- **Oeste:** torre de caixas de pizza (com uma fatia esquecida em cima) e o pufe com um **gato dormindo** (respira,
+  mexe o rabo e solta "Zzz").
+- **Centro:** luminária pendurada em cima da mesa (a luz principal), tapete redondo com a mancha suspeita, latas de
+  energético e controles espalhados, e seis pôsteres paródia de jogos inventados (lista em `posterCatalog.ts`).
+
+A sala gira junto com os lugares, então ela fica igual para todo mundo: se o gato aparece atrás do Caio na sua tela,
+ele aparece atrás do Caio na tela de todos. Quem pede menos movimento ao sistema vê o RGB e o gato parados.
+
+**Qualidade gráfica (RV-06):** no botão ⚙ (ajustes), junto com o som. Fica salva no navegador. Na primeira vez, o jogo
+escolhe sozinho: **baixa** se o PC tiver até 4 núcleos ou até 4 GB de memória; senão, **média**. A **alta** é só manual,
+porque o navegador não informa nada sobre a placa de vídeo.
+
+| Nível | Sombras                  | Luzes coloridas (RGB, abajur) | Luar | Latas e controles | Densidade de pixels |
+| ----- | ------------------------ | ----------------------------- | ---- | ----------------- | ------------------- |
+| Baixa | Não                      | Não (só o brilho das peças)   | Não  | Não               | 1×                  |
+| Média | Sim (luminária, 1024 px) | Sim                           | Não  | Sim               | até 1,5×            |
+| Alta  | Sim (luminária, 2048 px) | Sim                           | Sim  | Sim               | até 2×              |
 
 ### 2.9 Áudio
 
@@ -236,6 +263,6 @@ Cada etapa termina com algo **jogável ou testável**.
 | 4   | ✅ **Mesa 3D**                | Mesa, lugares de 3 a 10, cartas 3D animadas, câmera em primeira pessoa e momentos cinematográficos. Peões simples.    |
 | 5   | ✅ **Personagem**             | Boneco feijão com mãos flutuantes, olhar e leque sincronizados, ações à toa, montes de compra, editor de skin e foto. |
 | 6   | ✅ **Social**                 | Emotes (mão e rosto), roda de emotes, chat lateral, sons e música.                                                    |
-| 7   | **A sala**                    | Quarto do viciado em jogos, iluminação, pôsteres, qualidade gráfica.                                                  |
+| 7   | ✅ **A sala**                 | Quarto do viciado em jogos, iluminação, pôsteres, qualidade gráfica.                                                  |
 | 8   | **Regras da casa + migração** | Reiniciar o Universo, Deus Está Morto, "Assumir controle".                                                            |
 | 9   | **Polimento**                 | Créditos, ajustes, correção de bugs, testes com 10 jogadores.                                                         |

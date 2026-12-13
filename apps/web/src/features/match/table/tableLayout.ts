@@ -70,16 +70,29 @@ const DOUBLE_ROW = [0.15, 0.58] as const;
 
 /** Lugares da mesa, na ordem dos jogadores, com o jogador local na frente. */
 export function seatsOf(view: PlayerView): readonly SeatModel[] {
-  const myIndex = Math.max(
-    0,
-    view.players.findIndex((player) => player.id === view.playerId),
-  );
+  const myIndex = myIndexOf(view);
   return view.players.map((player, index) => ({
     player,
     angle: seatAngle(index, view.players.length, myIndex),
     index,
     isMe: player.id === view.playerId,
   }));
+}
+
+/**
+ * Giro da sala em volta da mesa. Cada jogador monta a mesa com ele mesmo no ângulo 0; girando
+ * a sala junto, os lugares e a sala ficam na mesma posição uns em relação aos outros em todos
+ * os PCs (o pufe fica atrás da mesma pessoa para todo mundo). A sala "segue" o primeiro lugar.
+ */
+export function roomRotationOf(view: PlayerView): number {
+  return seatAngle(0, view.players.length, myIndexOf(view));
+}
+
+function myIndexOf(view: PlayerView): number {
+  return Math.max(
+    0,
+    view.players.findIndex((player) => player.id === view.playerId),
+  );
 }
 
 /** Raio da mesa para esta partida. */

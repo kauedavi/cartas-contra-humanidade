@@ -9,7 +9,7 @@ import { useSocialActivity } from '@/shared/social';
 import { freezeWindowPointer, isTypingTarget, useWindowKeys, useWindowPointer } from '@/shared/ui';
 import { ChatPanel } from './ChatPanel';
 import { EmoteWheel, emotesOf } from './EmoteWheel';
-import { SoundSettings } from './SoundSettings';
+import { SettingsPanel } from './SettingsPanel';
 import { SEND_PROBLEM_TEXT } from './socialText';
 import { useChatPanel } from './useChatPanel';
 import { useEmoteWheel } from './useEmoteWheel';
@@ -32,7 +32,7 @@ interface SocialDockProps {
 }
 
 /**
- * Canto social da tela (etapa 6): chat lateral retrátil, roda de emotes e volumes.
+ * Canto social da tela (etapa 6): chat lateral retrátil, roda de emotes e ajustes (som e gráficos).
  * Atalhos: Enter abre o chat, segurar E abre a roda de emotes.
  */
 export function SocialDock({
@@ -44,7 +44,7 @@ export function SocialDock({
   aimsWithPointer,
 }: SocialDockProps) {
   const chat = useChatPanel(session, playerId);
-  const [isSoundOpen, setSoundOpen] = useState(false);
+  const [isSettingsOpen, setSettingsOpen] = useState(false);
   const { notice, show } = useNotice();
   const wheel = useEmoteWheel(sendEmote, isActive);
   const pointer = useWindowPointer();
@@ -96,7 +96,7 @@ export function SocialDock({
 
   return (
     <>
-      <aside className={styles.dock} aria-label="Chat, emotes e som">
+      <aside className={styles.dock} aria-label="Chat, emotes e ajustes">
         {chat.isOpen && (
           <ChatPanel
             messages={chat.messages}
@@ -106,7 +106,7 @@ export function SocialDock({
             onClose={chat.close}
           />
         )}
-        {isSoundOpen && <SoundSettings />}
+        {isSettingsOpen && <SettingsPanel />}
         {/* Emotes em andamento: o próprio jogador não vê o seu boneco, e no 2D ninguém vê. */}
         <ul className={styles.feed} aria-live="polite" aria-label="Emotes">
           {Object.entries(emotes).map(([id, { key, emote }]) => (
@@ -127,11 +127,11 @@ export function SocialDock({
           <button
             type="button"
             className={styles.button}
-            aria-label="Som"
-            aria-expanded={isSoundOpen}
-            onClick={() => setSoundOpen(!isSoundOpen)}
+            aria-label="Ajustes de som e gráficos"
+            aria-expanded={isSettingsOpen}
+            onClick={() => setSettingsOpen(!isSettingsOpen)}
           >
-            🔊
+            ⚙
           </button>
           <button
             type="button"

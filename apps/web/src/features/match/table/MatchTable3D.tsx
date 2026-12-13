@@ -14,13 +14,20 @@ import {
   pointOnCircle,
   type AvatarLive,
 } from '@/scene';
+import { graphicsProfile, useGraphicsQuality } from '@/shared/graphics';
 import { playerSkin } from '@/shared/skin';
 import { expressionWith, handEmoteOf, type SocialActivity } from '@/shared/social';
 import { czarIdOf } from '../matchView';
 import { shotFor, showsOwnPawn, type Cinematic } from './cinematics';
 import { FlyingCards } from './FlyingCards';
 import { pawnExpression } from './pawnExpression';
-import { seatsOf, tableCardsOf, tableRadiusOf, type CardAction } from './tableLayout';
+import {
+  roomRotationOf,
+  seatsOf,
+  tableCardsOf,
+  tableRadiusOf,
+  type CardAction,
+} from './tableLayout';
 import { DECK_POINTS } from './tablePoints';
 import { useCardFlights } from './useCardFlights';
 import styles from './MatchTable3D.module.css';
@@ -72,11 +79,19 @@ export function MatchTable3D({
   const shot = shotFor(cinematic, { radius, focusAngle });
   const visibleSeats = seats.filter((seat) => !seat.isMe || showsOwnPawn(cinematic));
   const flights = useCardFlights(view);
+  const quality = useGraphicsQuality();
+  const profile = graphicsProfile(quality);
 
   return (
     <div className={styles.scene} role="img" aria-label="Mesa 3D da partida">
-      <Canvas camera={CAMERA} dpr={[1, 2]}>
-        <Room />
+      {/* Trocar a qualidade recria a cena: os materiais só passam a usar sombra quando são montados. */}
+      <Canvas
+        key={quality}
+        camera={CAMERA}
+        dpr={[1, profile.maxDpr]}
+        shadows={profile.shadowMapSize !== null}
+      >
+        <Room profile={profile} rotationY={roomRotationOf(view)} />
         <Table radius={radius} />
         <CardDeck3D color="white" position={DECK_POINTS.white} rotationY={0.12} />
         <CardDeck3D color="black" position={DECK_POINTS.black} rotationY={-0.1} />

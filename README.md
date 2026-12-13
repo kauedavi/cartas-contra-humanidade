@@ -68,7 +68,7 @@ cartas-contra-humanidade/
 │       └── src/
 │           ├── app/          raiz da aplicação: troca de telas, providers globais
 │           ├── features/     uma pasta por funcionalidade (lobby, partida, editor de skin, chat...)
-│           ├── scene/        cena 3D compartilhada: sala, mesa, câmera, iluminação e o boneco (avatar/)
+│           ├── scene/        cena 3D compartilhada: o quarto (room/), mesa, câmera e o boneco (avatar/)
 │           └── shared/       peças reutilizáveis: componentes de UI, hooks, estilos, utilitários
 │
 ├── packages/
@@ -175,4 +175,4 @@ O endereço base (`/nome-do-repositorio/`) é definido automaticamente pelo work
 
 - _Cards Against Humanity_ — [cardsagainsthumanity.com](https://cardsagainsthumanity.com) (CC BY-NC-SA 2.0)
 - Tradução e adaptação BR — [pentalpha/Cards-Against-Humanity-BR](https://github.com/pentalpha/Cards-Against-Humanity-BR)
-- Os recursos gráficos e sonoros de terceiros serão listados aqui conforme forem adicionados.
+- O quarto, os bonecos, os pôsteres e os sons são feitos em código (sem arquivos de terceiros). Recursos de terceiros, se entrarem, serão listados aqui.
