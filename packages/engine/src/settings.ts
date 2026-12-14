@@ -18,6 +18,11 @@ export interface GameSettings {
   /** Quem escolhe a resposta vencedora (só um estilo vale por vez). */
   readonly ruleStyle: RuleStyle;
   readonly houseRules: HouseRules;
+  /**
+   * Pacotes de cartas desativados pelo anfitrião. Guardar os desativados (e não os ativos)
+   * faz todo pacote, inclusive um novo, entrar por padrão.
+   */
+  readonly excludedDeckIds: readonly string[];
 }
 
 /**
@@ -70,4 +75,5 @@ export const DEFAULT_SETTINGS: GameSettings = {
   houseRules: {
     rebootTheUniverse: false,
   },
+  excludedDeckIds: [],
 };

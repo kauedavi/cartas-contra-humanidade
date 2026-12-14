@@ -37,6 +37,12 @@ describe('migração de anfitrião: restaurar a partida', () => {
     });
   });
 
+  it('volta a usar todos os pacotes se a seleção recebida não existe aqui', () => {
+    const view = getPlayerView(game, newHost);
+    const unknown = { ...view, settings: { ...view.settings, excludedDeckIds: ['inventado'] } };
+    expect(restoreGame([TEST_DECK], unknown, random).settings.excludedDeckIds).toEqual([]);
+  });
+
   it('espera os jogadores voltarem e recomeça com uma rodada nova', () => {
     expect(restored.phase.kind).toBe('waitingForPlayers');
     const back = ['p1', 'p3'].reduce(

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CZAR_ROTATIONS, RULE_STYLES, type GameSettings } from '@cah/engine';
 import { CZAR_ROTATION_TEXT, RULE_STYLE_TEXT } from '@/shared/text/messages';
+import { DeckPicker } from './DeckPicker';
 import {
   POINTS_OPTIONS,
   TIME_LIMIT_OPTIONS,
@@ -108,6 +109,11 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
             </small>
           </span>
         </label>
+
+        <DeckPicker
+          excludedDeckIds={settings.excludedDeckIds}
+          onChange={onChange && ((excludedDeckIds) => update({ excludedDeckIds }))}
+        />
       </fieldset>
     </section>
   );

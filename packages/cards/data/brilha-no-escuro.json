@@ -1,0 +1,1238 @@
+{
+  "id": "brilha-no-escuro",
+  "name": "Brilha no Escuro",
+  "language": "pt-BR",
+  "black": [
+    {
+      "id": "brilha-no-escuro-b-001",
+      "text": "E o tema do baile de formatura deste ano é: \"Uma Noite de ___\".",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-002",
+      "text": "E a sopa do dia é creme de ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-003",
+      "text": "Qualquer um sabe dançar! É só levantar as mãos e fingir que você é ___!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-004",
+      "text": "Como seu médico, preciso dizer que essa quantidade de ___ não é normal para uma menina da sua idade.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-005",
+      "text": "Atenção, clientes do Carrefour. Infelizmente, vamos fechar mais cedo por causa de ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-006",
+      "text": "Já saio do banheiro! Só estou com um probleminha com ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-007",
+      "text": "Au au au! Eu sou um cachorrão fedido e eu amoooooo ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-008",
+      "text": "Meninos adoram ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-009",
+      "text": "CHUNGO ERRAR. CHUNGO PERCEBER QUE ___ É RUIM AGORA.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-010",
+      "text": "Bora, gente! Vamos descer pro porão e jogar meu jogo favorito: ___ no Porão!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-011",
+      "text": "Crianças de hoje! No meu tempo, tudo o que a gente precisava pra se divertir era ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-012",
+      "text": "Estilistas! No desafio desta semana, vocês precisam criar um vestido feito para ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-013",
+      "text": "NÃO entra na piscina. Tem ___ lá dentro.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-014",
+      "text": "Pronto ou não, lá vem ___!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-015",
+      "text": "Cheguem perto da fogueira, crianças, que eu vou contar a história de arrepiar de ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-016",
+      "text": "HAHAHAHA! CHUNGO FELIZ. CHUNGO SE DIVERTIR COM ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-017",
+      "text": "Aqui jaz Davi Fedido. Ele morreu de ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-018",
+      "text": "Ei, Uberlândia! Procurando comida boa e diversão pra família? Venha pro ___ Bar e Grill!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-019",
+      "text": "Caramba! Meu vídeo de ___ tem dez milhões de visualizações!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-020",
+      "text": "Minha nossa senhora! ISSO é o que eu chamo de ___!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-021",
+      "text": "Querido, deixa sua irmã em paz. Ela está ocupada com ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-022",
+      "text": "Eu posso te mostrar ___. Brilhante, radiante, esplendoroso.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-023",
+      "text": "Finalmente terminei minha autobiografia. Se chama \"Minha esposa: a história de ___\".",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-024",
+      "text": "Tenho uma condição raríssima chamada \"Cara de ___\".",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-025",
+      "text": "Eu te enfeiticei! E agora você é ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-026",
+      "text": "Se eu tivesse um milhão de reais, gastaria tudo com ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-027",
+      "text": "Escuta! Eu vim do futuro. Vocês precisam parar ___!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-028",
+      "text": "Mamma Mia. Lá vou eu de novo. Minha nossa! Como resistir a ___?",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-029",
+      "text": "Mãe! Mãe! Olha pra mim, mãe! Eu sou ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-030",
+      "text": "A seguir no show de talentos, Jordana vai nos impressionar com ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-031",
+      "text": "Nada une uma família como ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-032",
+      "text": "Já nas lojas de brinquedos: é o Batman ___!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-033",
+      "text": "Ai, não. O novo namorado da mamãe é ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-034",
+      "text": "Seu Lobato tinha ___. Ia-ia-ô!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-035",
+      "text": "Filho, precisamos conversar. Encontramos ___ debaixo da sua cama.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-036",
+      "text": "Obrigada por vir cuidar das crianças! Só um aviso: a Kaylane está numa fase meio \"___\".",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-037",
+      "text": "As colinas ganham vida com o som de ___!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-038",
+      "text": "O presidente ligou. Ele precisa de ___, AGORA!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-039",
+      "text": "Neste dia de eleição, lembre-se: um voto em mim é um voto em ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-040",
+      "text": "Aqui quem fala é o comandante. Apertem os cintos e preparem-se para ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-041",
+      "text": "Hoje a escola fez uma palestra alertando sobre os perigos de ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-042",
+      "text": "Tá tudo bem, mãe! Tirando ___, tá tudo ótimo!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-043",
+      "text": "Bem-vindo à Pizzaria do Kevin, onde toda pizza vem com ___!",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-044",
+      "text": "O que estragou o Natal?",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-045",
+      "text": "O que ficaria bem mais legal pegando fogo?",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-046",
+      "text": "Qual é o meu superpoder?",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-047",
+      "text": "Quando eu vomitei, o que saiu da minha boca?",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-048",
+      "text": "Quando eu crescer, eu vou ser ___.",
+      "pick": 1
+    },
+    {
+      "id": "brilha-no-escuro-b-049",
+      "text": "Arrrr! Capitão Jack, dá azar trazer ___ a bordo de um navio!",
+      "pick": 1
+    }
+  ],
+  "white": [
+    {
+      "id": "brilha-no-escuro-w-001",
+      "text": "20 milhões de lhamas com olhos de fogo hipnotizantes"
+    },
+    {
+      "id": "brilha-no-escuro-w-002",
+      "text": "Um palhaço ruim que é uma merda"
+    },
+    {
+      "id": "brilha-no-escuro-w-003",
+      "text": "Um professor ruim que é uma merda ensinando"
+    },
+    {
+      "id": "brilha-no-escuro-w-004",
+      "text": "Uma linda pintura de uma bundona"
+    },
+    {
+      "id": "brilha-no-escuro-w-005",
+      "text": "Um aluno grandão do quinto ano vindo em casa e batendo no meu pai"
+    },
+    {
+      "id": "brilha-no-escuro-w-006",
+      "text": "Um pratão de fettuccine alfredo"
+    },
+    {
+      "id": "brilha-no-escuro-w-007",
+      "text": "Um homem grande e suado"
+    },
+    {
+      "id": "brilha-no-escuro-w-008",
+      "text": "Um pula-pula"
+    },
+    {
+      "id": "brilha-no-escuro-w-009",
+      "text": "Uma boy band, mas em vez de cantar e dançar eles machucam as pessoas"
+    },
+    {
+      "id": "brilha-no-escuro-w-010",
+      "text": "Um garoto muito fofo, mas muito burro"
+    },
+    {
+      "id": "brilha-no-escuro-w-011",
+      "text": "Uma bunda que fala português"
+    },
+    {
+      "id": "brilha-no-escuro-w-012",
+      "text": "Um carro com pernas no lugar das rodas"
+    },
+    {
+      "id": "brilha-no-escuro-w-013",
+      "text": "Um gambá morto"
+    },
+    {
+      "id": "brilha-no-escuro-w-014",
+      "text": "Um peido que dá pra ouvir por cima da orquestra"
+    },
+    {
+      "id": "brilha-no-escuro-w-015",
+      "text": "Um bebê enorme e musculoso"
+    },
+    {
+      "id": "brilha-no-escuro-w-016",
+      "text": "Um homem com uma bunda no lugar da cara e uma cara no lugar da bunda"
+    },
+    {
+      "id": "brilha-no-escuro-w-017",
+      "text": "Uma banda de mariachis"
+    },
+    {
+      "id": "brilha-no-escuro-w-018",
+      "text": "Um esfregão que também é um amigo"
+    },
+    {
+      "id": "brilha-no-escuro-w-019",
+      "text": "Um pescoço incrivelmente grosso como o do Gaston"
+    },
+    {
+      "id": "brilha-no-escuro-w-020",
+      "text": "Um par de pernas andando por aí"
+    },
+    {
+      "id": "brilha-no-escuro-w-021",
+      "text": "Um frango assado de smoking"
+    },
+    {
+      "id": "brilha-no-escuro-w-022",
+      "text": "Um serial killer"
+    },
+    {
+      "id": "brilha-no-escuro-w-023",
+      "text": "Uma preguiça furtando bem devagarinho e se safando"
+    },
+    {
+      "id": "brilha-no-escuro-w-024",
+      "text": "Um homem fedido do século 19"
+    },
+    {
+      "id": "brilha-no-escuro-w-025",
+      "text": "Um estranho oferecendo doce"
+    },
+    {
+      "id": "brilha-no-escuro-w-026",
+      "text": "Uma pistola d'água cheia de diarreia"
+    },
+    {
+      "id": "brilha-no-escuro-w-027",
+      "text": "Um mapa do tesouro que leva a um palhaço morto"
+    },
+    {
+      "id": "brilha-no-escuro-w-028",
+      "text": "Um unicórnio que vomita arco-íris"
+    },
+    {
+      "id": "brilha-no-escuro-w-029",
+      "text": "Uma alergia muito séria a amendoim"
+    },
+    {
+      "id": "brilha-no-escuro-w-030",
+      "text": "Um montão de sangue"
+    },
+    {
+      "id": "brilha-no-escuro-w-031",
+      "text": "Botar fogo na escola sem querer"
+    },
+    {
+      "id": "brilha-no-escuro-w-032",
+      "text": "Chamar a professora de \"mãe\" sem querer"
+    },
+    {
+      "id": "brilha-no-escuro-w-033",
+      "text": "Adultos"
+    },
+    {
+      "id": "brilha-no-escuro-w-034",
+      "text": "África"
+    },
+    {
+      "id": "brilha-no-escuro-w-035",
+      "text": "Um tempinho sozinho"
+    },
+    {
+      "id": "brilha-no-escuro-w-036",
+      "text": "Uma mulher independente"
+    },
+    {
+      "id": "brilha-no-escuro-w-037",
+      "text": "Um homem feio que come passarinhos"
+    },
+    {
+      "id": "brilha-no-escuro-w-038",
+      "text": "Formigas"
+    },
+    {
+      "id": "brilha-no-escuro-w-039",
+      "text": "Ansiedade e depressão"
+    },
+    {
+      "id": "brilha-no-escuro-w-040",
+      "text": "Tanta batata frita com cheddar quanto couber nesse estojo de violão"
+    },
+    {
+      "id": "brilha-no-escuro-w-041",
+      "text": "Espinhas nas costas"
+    },
+    {
+      "id": "brilha-no-escuro-w-042",
+      "text": "Nascer da bunda de um elefante"
+    },
+    {
+      "id": "brilha-no-escuro-w-043",
+      "text": "Ser caçado por corujas"
+    },
+    {
+      "id": "brilha-no-escuro-w-044",
+      "text": "Ter preguiça"
+    },
+    {
+      "id": "brilha-no-escuro-w-045",
+      "text": "Ser barulhento e irritante"
+    },
+    {
+      "id": "brilha-no-escuro-w-046",
+      "text": "Estar grávida"
+    },
+    {
+      "id": "brilha-no-escuro-w-047",
+      "text": "Ficar preso numa máquina de salgadinho"
+    },
+    {
+      "id": "brilha-no-escuro-w-048",
+      "text": "Ser vegano"
+    },
+    {
+      "id": "brilha-no-escuro-w-049",
+      "text": "Cobra grande!"
+    },
+    {
+      "id": "brilha-no-escuro-w-050",
+      "text": "Arrancar a orelha de um homem com uma mordida"
+    },
+    {
+      "id": "brilha-no-escuro-w-051",
+      "text": "Pôr a culpa de um peido num parente morto"
+    },
+    {
+      "id": "brilha-no-escuro-w-052",
+      "text": "Mandar beijinhos pro carteiro"
+    },
+    {
+      "id": "brilha-no-escuro-w-053",
+      "text": "Glitter no corpo"
+    },
+    {
+      "id": "brilha-no-escuro-w-054",
+      "text": "Repolho"
+    },
+    {
+      "id": "brilha-no-escuro-w-055",
+      "text": "Cardi B"
+    },
+    {
+      "id": "brilha-no-escuro-w-056",
+      "text": "Carlos, o homem que ama hambúrgueres"
+    },
+    {
+      "id": "brilha-no-escuro-w-057",
+      "text": "Dar estrelinha no meio do trânsito"
+    },
+    {
+      "id": "brilha-no-escuro-w-058",
+      "text": "Trabalho infantil"
+    },
+    {
+      "id": "brilha-no-escuro-w-059",
+      "text": "Prisão de ventre"
+    },
+    {
+      "id": "brilha-no-escuro-w-060",
+      "text": "COVID-19"
+    },
+    {
+      "id": "brilha-no-escuro-w-061",
+      "text": "Os amigos do papai"
+    },
+    {
+      "id": "brilha-no-escuro-w-062",
+      "text": "Os pés nojentos do papai"
+    },
+    {
+      "id": "brilha-no-escuro-w-063",
+      "text": "A cabeça do papai no corpo da mamãe"
+    },
+    {
+      "id": "brilha-no-escuro-w-064",
+      "text": "Danny DeVito"
+    },
+    {
+      "id": "brilha-no-escuro-w-065",
+      "text": "A morte"
+    },
+    {
+      "id": "brilha-no-escuro-w-066",
+      "text": "Exigir falar com o gerente"
+    },
+    {
+      "id": "brilha-no-escuro-w-067",
+      "text": "Destruir o meio ambiente"
+    },
+    {
+      "id": "brilha-no-escuro-w-068",
+      "text": "Cavar um buraco, fazer cocô no buraco, cair no buraco e morrer no buraco"
+    },
+    {
+      "id": "brilha-no-escuro-w-069",
+      "text": "Dar um mortal pra trás em cima da privada e fazer cocô na hora"
+    },
+    {
+      "id": "brilha-no-escuro-w-070",
+      "text": "Fazer coisas de Homem-Aranha"
+    },
+    {
+      "id": "brilha-no-escuro-w-071",
+      "text": "Beber xixi numa taça de champanhe"
+    },
+    {
+      "id": "brilha-no-escuro-w-072",
+      "text": "Beber uísque e fumar cachimbo"
+    },
+    {
+      "id": "brilha-no-escuro-w-073",
+      "text": "Dirigir um jipe da Barbie na rodovia"
+    },
+    {
+      "id": "brilha-no-escuro-w-074",
+      "text": "Professores bêbados"
+    },
+    {
+      "id": "brilha-no-escuro-w-075",
+      "text": "Dua Lipa"
+    },
+    {
+      "id": "brilha-no-escuro-w-076",
+      "text": "O Dwight de The Office"
+    },
+    {
+      "id": "brilha-no-escuro-w-077",
+      "text": "Comer uma águia-careca"
+    },
+    {
+      "id": "brilha-no-escuro-w-078",
+      "text": "Comer uma árvore de Natal inteira, com enfeites e tudo"
+    },
+    {
+      "id": "brilha-no-escuro-w-079",
+      "text": "Comer um pacote inteiro de Negresco"
+    },
+    {
+      "id": "brilha-no-escuro-w-080",
+      "text": "Comer pipoca de cinema tirada do lixo"
+    },
+    {
+      "id": "brilha-no-escuro-w-081",
+      "text": "Comer pimenta e fazer cocô de fogo"
+    },
+    {
+      "id": "brilha-no-escuro-w-082",
+      "text": "Comer com os pés"
+    },
+    {
+      "id": "brilha-no-escuro-w-083",
+      "text": "Todo mundo sendo tão burro"
+    },
+    {
+      "id": "brilha-no-escuro-w-084",
+      "text": "Cair da escada"
+    },
+    {
+      "id": "brilha-no-escuro-w-085",
+      "text": "Cair num bueiro aberto"
+    },
+    {
+      "id": "brilha-no-escuro-w-086",
+      "text": "Peidar na cara da minha irmã"
+    },
+    {
+      "id": "brilha-no-escuro-w-087",
+      "text": "Peidar dentro de um saxofone"
+    },
+    {
+      "id": "brilha-no-escuro-w-088",
+      "text": "FOGO!!!"
+    },
+    {
+      "id": "brilha-no-escuro-w-089",
+      "text": "Se debater feito um peixe"
+    },
+    {
+      "id": "brilha-no-escuro-w-090",
+      "text": "Voar num balão fazendo cocô na cabeça das pessoas"
+    },
+    {
+      "id": "brilha-no-escuro-w-091",
+      "text": "Dar um beijo de língua num manequim"
+    },
+    {
+      "id": "brilha-no-escuro-w-092",
+      "text": "Bunda da frente"
+    },
+    {
+      "id": "brilha-no-escuro-w-093",
+      "text": "Fungo"
+    },
+    {
+      "id": "brilha-no-escuro-w-094",
+      "text": "Colocar o máximo possível de salada de ovo dentro do meu corpo"
+    },
+    {
+      "id": "brilha-no-escuro-w-095",
+      "text": "Ser atacado por gaivotas"
+    },
+    {
+      "id": "brilha-no-escuro-w-096",
+      "text": "Ser amassado feito uma bola e enterrado na cesta pelo LeBron James"
+    },
+    {
+      "id": "brilha-no-escuro-w-097",
+      "text": "Ser decapitado por um helicóptero"
+    },
+    {
+      "id": "brilha-no-escuro-w-098",
+      "text": "Levar um pé na bunda"
+    },
+    {
+      "id": "brilha-no-escuro-w-099",
+      "text": "Levar um coice de girafa na cabeça"
+    },
+    {
+      "id": "brilha-no-escuro-w-100",
+      "text": "Ser sequestrado"
+    },
+    {
+      "id": "brilha-no-escuro-w-101",
+      "text": "Levar bicadas de pica-pau nos olhos"
+    },
+    {
+      "id": "brilha-no-escuro-w-102",
+      "text": "Fazer cirurgia plástica"
+    },
+    {
+      "id": "brilha-no-escuro-w-103",
+      "text": "Ser atingido por um raio"
+    },
+    {
+      "id": "brilha-no-escuro-w-104",
+      "text": "Ser levado embora numa ambulância"
+    },
+    {
+      "id": "brilha-no-escuro-w-105",
+      "text": "Levar um choque de taser"
+    },
+    {
+      "id": "brilha-no-escuro-w-106",
+      "text": "Ficar preso num banheiro químico"
+    },
+    {
+      "id": "brilha-no-escuro-w-107",
+      "text": "Parir um filhote de cavalo escorregadio"
+    },
+    {
+      "id": "brilha-no-escuro-w-108",
+      "text": "Dar banho de esponja na vovó"
+    },
+    {
+      "id": "brilha-no-escuro-w-109",
+      "text": "Danoninho"
+    },
+    {
+      "id": "brilha-no-escuro-w-110",
+      "text": "Fazer QUÉN-QUÉN igual um ganso"
+    },
+    {
+      "id": "brilha-no-escuro-w-111",
+      "text": "Ficar maluco"
+    },
+    {
+      "id": "brilha-no-escuro-w-112",
+      "text": "Agarrar um pombo e enfiar dentro da calça"
+    },
+    {
+      "id": "brilha-no-escuro-w-113",
+      "text": "O novo namorado gato da vovó"
+    },
+    {
+      "id": "brilha-no-escuro-w-114",
+      "text": "O vovô de sunga"
+    },
+    {
+      "id": "brilha-no-escuro-w-115",
+      "text": "Deixar crescer um bigode inteiro em 30 segundos"
+    },
+    {
+      "id": "brilha-no-escuro-w-116",
+      "text": "Ter um ataque cardíaco"
+    },
+    {
+      "id": "brilha-no-escuro-w-117",
+      "text": "Ganchos no lugar das mãos"
+    },
+    {
+      "id": "brilha-no-escuro-w-118",
+      "text": "Castanhas quentes"
+    },
+    {
+      "id": "brilha-no-escuro-w-119",
+      "text": "O Haroldo"
+    },
+    {
+      "id": "brilha-no-escuro-w-120",
+      "text": "Umberto, o rei da privada"
+    },
+    {
+      "id": "brilha-no-escuro-w-121",
+      "text": "Vovô sarado"
+    },
+    {
+      "id": "brilha-no-escuro-w-122",
+      "text": "Corrida ilegal de caranguejos"
+    },
+    {
+      "id": "brilha-no-escuro-w-123",
+      "text": "Fogos de artifício ilegais"
+    },
+    {
+      "id": "brilha-no-escuro-w-124",
+      "text": "Tacos infinitos"
+    },
+    {
+      "id": "brilha-no-escuro-w-125",
+      "text": "Cu coçando"
+    },
+    {
+      "id": "brilha-no-escuro-w-126",
+      "text": "A dentadura do Joe Biden"
+    },
+    {
+      "id": "brilha-no-escuro-w-127",
+      "text": "Só de boa, comendo pinha"
+    },
+    {
+      "id": "brilha-no-escuro-w-128",
+      "text": "Uma uva só"
+    },
+    {
+      "id": "brilha-no-escuro-w-129",
+      "text": "Chutar bundas"
+    },
+    {
+      "id": "brilha-no-escuro-w-130",
+      "text": "O lago Titicaca"
+    },
+    {
+      "id": "brilha-no-escuro-w-131",
+      "text": "Lasers"
+    },
+    {
+      "id": "brilha-no-escuro-w-132",
+      "text": "Laçar velhinhos"
+    },
+    {
+      "id": "brilha-no-escuro-w-133",
+      "text": "Advogados"
+    },
+    {
+      "id": "brilha-no-escuro-w-134",
+      "text": "A vida"
+    },
+    {
+      "id": "brilha-no-escuro-w-135",
+      "text": "Tipo, sei lá"
+    },
+    {
+      "id": "brilha-no-escuro-w-136",
+      "text": "Morar num barraco com 200 pombos"
+    },
+    {
+      "id": "brilha-no-escuro-w-137",
+      "text": "Trancar o papai no porão"
+    },
+    {
+      "id": "brilha-no-escuro-w-138",
+      "text": "Solidão"
+    },
+    {
+      "id": "brilha-no-escuro-w-139",
+      "text": "Dedos compridos e assustadores"
+    },
+    {
+      "id": "brilha-no-escuro-w-140",
+      "text": "Mentir"
+    },
+    {
+      "id": "brilha-no-escuro-w-141",
+      "text": "Fazer os meninos chorarem"
+    },
+    {
+      "id": "brilha-no-escuro-w-142",
+      "text": "Papais Noéis de shopping"
+    },
+    {
+      "id": "brilha-no-escuro-w-143",
+      "text": "A comida caseira da mamãe"
+    },
+    {
+      "id": "brilha-no-escuro-w-144",
+      "text": "Mario Kart"
+    },
+    {
+      "id": "brilha-no-escuro-w-145",
+      "text": "Martin Luther King Jr."
+    },
+    {
+      "id": "brilha-no-escuro-w-146",
+      "text": "O novo namorado da mamãe, Darth Maul"
+    },
+    {
+      "id": "brilha-no-escuro-w-147",
+      "text": "A maior parte de um cavalo"
+    },
+    {
+      "id": "brilha-no-escuro-w-148",
+      "text": "Respiração boca a boca"
+    },
+    {
+      "id": "brilha-no-escuro-w-149",
+      "text": "Minha tia gay que é muito legal"
+    },
+    {
+      "id": "brilha-no-escuro-w-150",
+      "text": "Meu escorpião de estimação, Tina"
+    },
+    {
+      "id": "brilha-no-escuro-w-151",
+      "text": "Minha madrasta"
+    },
+    {
+      "id": "brilha-no-escuro-w-152",
+      "text": "Mamilos que disparam lasers"
+    },
+    {
+      "id": "brilha-no-escuro-w-153",
+      "text": "Sem calça"
+    },
+    {
+      "id": "brilha-no-escuro-w-154",
+      "text": "Não se limpar direito"
+    },
+    {
+      "id": "brilha-no-escuro-w-155",
+      "text": "Carne velha"
+    },
+    {
+      "id": "brilha-no-escuro-w-156",
+      "text": "Religião organizada"
+    },
+    {
+      "id": "brilha-no-escuro-w-157",
+      "text": "Xixi, só que roxo"
+    },
+    {
+      "id": "brilha-no-escuro-w-158",
+      "text": "Fazer xixi no chuveiro"
+    },
+    {
+      "id": "brilha-no-escuro-w-159",
+      "text": "Arremessar meu irmão no chão num pilão do WWE"
+    },
+    {
+      "id": "brilha-no-escuro-w-160",
+      "text": "Mergulhar na privada com todas as minhas irmãs cocô"
+    },
+    {
+      "id": "brilha-no-escuro-w-161",
+      "text": "Fazer cocô dentro do notebook e fechar"
+    },
+    {
+      "id": "brilha-no-escuro-w-162",
+      "text": "Fazer cocô correndo a toda velocidade"
+    },
+    {
+      "id": "brilha-no-escuro-w-163",
+      "text": "Talvez um brownie, ou talvez um cocô"
+    },
+    {
+      "id": "brilha-no-escuro-w-164",
+      "text": "Socar uma colmeia"
+    },
+    {
+      "id": "brilha-no-escuro-w-165",
+      "text": "Dar um soco no palhaço bem na calça larga"
+    },
+    {
+      "id": "brilha-no-escuro-w-166",
+      "text": "Passear com um presunto num carrinho de bebê"
+    },
+    {
+      "id": "brilha-no-escuro-w-167",
+      "text": "Colocar 22 marshmallows na boca"
+    },
+    {
+      "id": "brilha-no-escuro-w-168",
+      "text": "Colocar uma máscara e uma capa e sair por aí socando as pessoas"
+    },
+    {
+      "id": "brilha-no-escuro-w-169",
+      "text": "Passar pasta de amendoim numa banda da bunda e geleia na outra"
+    },
+    {
+      "id": "brilha-no-escuro-w-170",
+      "text": "Desistir"
+    },
+    {
+      "id": "brilha-no-escuro-w-171",
+      "text": "Raiva"
+    },
+    {
+      "id": "brilha-no-escuro-w-172",
+      "text": "Montar um exército de baleias para atacar Florianópolis"
+    },
+    {
+      "id": "brilha-no-escuro-w-173",
+      "text": "Sereias ao contrário"
+    },
+    {
+      "id": "brilha-no-escuro-w-174",
+      "text": "Romance"
+    },
+    {
+      "id": "brilha-no-escuro-w-175",
+      "text": "Estragar o Natal"
+    },
+    {
+      "id": "brilha-no-escuro-w-176",
+      "text": "Correr pelado dentro de um lava-rápido"
+    },
+    {
+      "id": "brilha-no-escuro-w-177",
+      "text": "Salada"
+    },
+    {
+      "id": "brilha-no-escuro-w-178",
+      "text": "Satanás"
+    },
+    {
+      "id": "brilha-no-escuro-w-179",
+      "text": "Coçar a bunda e cheirar os dedos"
+    },
+    {
+      "id": "brilha-no-escuro-w-180",
+      "text": "Setenta e três esquilos idênticos"
+    },
+    {
+      "id": "brilha-no-escuro-w-181",
+      "text": "Vergonha"
+    },
+    {
+      "id": "brilha-no-escuro-w-182",
+      "text": "Raspar as sobrancelhas com um ralador de queijo"
+    },
+    {
+      "id": "brilha-no-escuro-w-183",
+      "text": "Bombeiros sem camisa"
+    },
+    {
+      "id": "brilha-no-escuro-w-184",
+      "text": "Shortinho curto"
+    },
+    {
+      "id": "brilha-no-escuro-w-185",
+      "text": "Gritar \"Iiiiirrá!\""
+    },
+    {
+      "id": "brilha-no-escuro-w-186",
+      "text": "Enfiar um garfo na tomada"
+    },
+    {
+      "id": "brilha-no-escuro-w-187",
+      "text": "Internet lenta"
+    },
+    {
+      "id": "brilha-no-escuro-w-188",
+      "text": "Espremer um cocô por uma porta de tela"
+    },
+    {
+      "id": "brilha-no-escuro-w-189",
+      "text": "Espirrar vômito pela bunda"
+    },
+    {
+      "id": "brilha-no-escuro-w-190",
+      "text": "Snoop Dogg"
+    },
+    {
+      "id": "brilha-no-escuro-w-191",
+      "text": "Assoar o nariz sem lenço"
+    },
+    {
+      "id": "brilha-no-escuro-w-192",
+      "text": "Um tipo de duende do nacho que me segue pedindo nachos"
+    },
+    {
+      "id": "brilha-no-escuro-w-193",
+      "text": "Uma mulher fedida que mora no mar"
+    },
+    {
+      "id": "brilha-no-escuro-w-194",
+      "text": "Sopa"
+    },
+    {
+      "id": "brilha-no-escuro-w-195",
+      "text": "Guinchar feito um porco"
+    },
+    {
+      "id": "brilha-no-escuro-w-196",
+      "text": "Roubar uma viatura da polícia"
+    },
+    {
+      "id": "brilha-no-escuro-w-197",
+      "text": "Roubar dinheiro de idosos"
+    },
+    {
+      "id": "brilha-no-escuro-w-198",
+      "text": "Roubar a patela das pessoas"
+    },
+    {
+      "id": "brilha-no-escuro-w-199",
+      "text": "Deixar o carro inteiro fedendo"
+    },
+    {
+      "id": "brilha-no-escuro-w-200",
+      "text": "Ser ruim de guitarra"
+    },
+    {
+      "id": "brilha-no-escuro-w-201",
+      "text": "Cagar na mesa da professora"
+    },
+    {
+      "id": "brilha-no-escuro-w-202",
+      "text": "FALAR MUITO ALTO"
+    },
+    {
+      "id": "brilha-no-escuro-w-203",
+      "text": "Conversar com as bonecas da minha irmã sobre os problemas da vida"
+    },
+    {
+      "id": "brilha-no-escuro-w-204",
+      "text": "Gostosuras gostosinhas pro meu buraco da cara"
+    },
+    {
+      "id": "brilha-no-escuro-w-205",
+      "text": "Sonegar imposto"
+    },
+    {
+      "id": "brilha-no-escuro-w-206",
+      "text": "Terrorismo"
+    },
+    {
+      "id": "brilha-no-escuro-w-207",
+      "text": "Thanos"
+    },
+    {
+      "id": "brilha-no-escuro-w-208",
+      "text": "O jacaré que comeu o papai"
+    },
+    {
+      "id": "brilha-no-escuro-w-209",
+      "text": "O paraquedas gigante da aula de educação física"
+    },
+    {
+      "id": "brilha-no-escuro-w-210",
+      "text": "O maior garfo que você já viu"
+    },
+    {
+      "id": "brilha-no-escuro-w-211",
+      "text": "O sabor ousado e a crocância do Cheetos Requeijão"
+    },
+    {
+      "id": "brilha-no-escuro-w-212",
+      "text": "O sofá"
+    },
+    {
+      "id": "brilha-no-escuro-w-213",
+      "text": "O pato que come pão da minha bunda"
+    },
+    {
+      "id": "brilha-no-escuro-w-214",
+      "text": "O guaxinim mais gordo que o mundo já conheceu"
+    },
+    {
+      "id": "brilha-no-escuro-w-215",
+      "text": "A menina que me bateu"
+    },
+    {
+      "id": "brilha-no-escuro-w-216",
+      "text": "A Bíblia Sagrada"
+    },
+    {
+      "id": "brilha-no-escuro-w-217",
+      "text": "O zelador"
+    },
+    {
+      "id": "brilha-no-escuro-w-218",
+      "text": "O Papa"
+    },
+    {
+      "id": "brilha-no-escuro-w-219",
+      "text": "A polícia do salame"
+    },
+    {
+      "id": "brilha-no-escuro-w-220",
+      "text": "A música que nunca acaba, ela continua sem parar, meus amigos"
+    },
+    {
+      "id": "brilha-no-escuro-w-221",
+      "text": "A galera do teatro"
+    },
+    {
+      "id": "brilha-no-escuro-w-222",
+      "text": "Terapia"
+    },
+    {
+      "id": "brilha-no-escuro-w-223",
+      "text": "Este graveto enorme"
+    },
+    {
+      "id": "brilha-no-escuro-w-224",
+      "text": "Esta pilha de vômito de cachorro"
+    },
+    {
+      "id": "brilha-no-escuro-w-225",
+      "text": "Fio-dental, a calcinha que entra na bunda"
+    },
+    {
+      "id": "brilha-no-escuro-w-226",
+      "text": "Jogar picles nos carros que passam"
+    },
+    {
+      "id": "brilha-no-escuro-w-227",
+      "text": "Jogar pedra nas coisas"
+    },
+    {
+      "id": "brilha-no-escuro-w-228",
+      "text": "Jogar o papai numa caçamba de lixo e gritar \"Agora EU sou o pai!\""
+    },
+    {
+      "id": "brilha-no-escuro-w-229",
+      "text": "Fazer cócegas na mamãe até ela fazer xixi"
+    },
+    {
+      "id": "brilha-no-escuro-w-230",
+      "text": "Tofu"
+    },
+    {
+      "id": "brilha-no-escuro-w-231",
+      "text": "Piranhas de privada"
+    },
+    {
+      "id": "brilha-no-escuro-w-232",
+      "text": "Encostar no cocô"
+    },
+    {
+      "id": "brilha-no-escuro-w-233",
+      "text": "Transferir minha consciência para um porquinho-da-índia"
+    },
+    {
+      "id": "brilha-no-escuro-w-234",
+      "text": "Tentar muito não chorar"
+    },
+    {
+      "id": "brilha-no-escuro-w-235",
+      "text": "Molho de peru, o molho que sai de dentro de um peru"
+    },
+    {
+      "id": "brilha-no-escuro-w-236",
+      "text": "Dois cus"
+    },
+    {
+      "id": "brilha-no-escuro-w-237",
+      "text": "Desemprego"
+    },
+    {
+      "id": "brilha-no-escuro-w-238",
+      "text": "Vape"
+    },
+    {
+      "id": "brilha-no-escuro-w-239",
+      "text": "Videogames violentos"
+    },
+    {
+      "id": "brilha-no-escuro-w-240",
+      "text": "Andar por aí com uma lupa enorme fazendo \"hmmmmm\""
+    },
+    {
+      "id": "brilha-no-escuro-w-241",
+      "text": "Crimes de guerra"
+    },
+    {
+      "id": "brilha-no-escuro-w-242",
+      "text": "Lavar a bunda com água e sabão"
+    },
+    {
+      "id": "brilha-no-escuro-w-243",
+      "text": "Ver você fazer cocô"
+    },
+    {
+      "id": "brilha-no-escuro-w-244",
+      "text": "Usar peruca e salto alto"
+    },
+    {
+      "id": "brilha-no-escuro-w-245",
+      "text": "Ioga"
+    },
+    {
+      "id": "brilha-no-escuro-w-246",
+      "text": "Fechar meu irmãozinho dentro de uma mala"
+    }
+  ]
+}

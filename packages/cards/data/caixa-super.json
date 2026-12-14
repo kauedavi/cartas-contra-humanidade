@@ -1,0 +1,1184 @@
+{
+  "id": "caixa-super",
+  "name": "Caixa Super",
+  "language": "pt-BR",
+  "black": [
+    {
+      "id": "caixa-super-b-001",
+      "text": "___?!? Com essa economia?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-002",
+      "text": "\"Se você quer uma imagem do futuro, imagine ___… para sempre.\" – George Orwell",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-003",
+      "text": "Um verdadeiro Homem da Ciência precisa estar disposto a experimentar com qualquer coisa, até com ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-004",
+      "text": "Segundo o grupo de WhatsApp da família, ___ causa autismo.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-005",
+      "text": "Muito bem, alunos, prestem atenção. Se querem um 10 fácil, estão no lugar errado. Só existe um jeito de passar nesta matéria: ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-006",
+      "text": "A Amazon anunciou oficialmente que o novo James Bond será ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-007",
+      "text": "Lembramos que, para a segurança dos nossos visitantes, a Disney não permite ___ em nenhum lugar dos parques.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-008",
+      "text": "Bienvenue! Bem-vindo a Paris, a Cidade de ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-009",
+      "text": "Mano. As mina piram em ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-010",
+      "text": "Olha minha playlist no Spotify! Se chama \"Músicas para ___\".",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-011",
+      "text": "NÃO fiquem nesse Airbnb. A localização é linda, mas a casa é cheia de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-012",
+      "text": "Doutor, o senhor precisa saber: tenho histórico de ___ na família.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-013",
+      "text": "Toda manhã eu me olho no espelho e digo: \"Eu sou linda. Eu sou poderosa. Eu mereço ___\".",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-014",
+      "text": "Dizem que no interior tudo é maior, principalmente ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-015",
+      "text": "Boa notícia! Seu entregador do iFood, Nicolas, está chegando com ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-016",
+      "text": "Já leram sua mão antes? A curva da sua linha da vida é muito incomum. Hmmm… Vejo ___ no seu futuro.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-017",
+      "text": "Ei, cristãos, se a Bíblia é a Palavra de Deus, por que ela não fala nada sobre ___?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-018",
+      "text": "Oi, moço do balão? Você pode fazer um balão no formato de ___?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-019",
+      "text": "Acho que descobri algo grande! O ChatGPT disse que minhas ideias sobre ___ estão \"muito à frente do seu tempo\".",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-020",
+      "text": "Desculpa, não tenho dinheiro pra pizza. Posso te oferecer ___?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-021",
+      "text": "Na terapia de casal, ficar jogando a culpa um no outro nunca ajuda. Vamos voltar a conversa para ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-022",
+      "text": "Não adianta, Superman. Nem sua superforça é páreo para ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-023",
+      "text": "É o seu dia especial, amigão, e se você quer ___ na sua festa de aniversário, você vai ter.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-024",
+      "text": "Fazer amigos depois de adulto não é tão difícil. Larga o celular e vai procurar gente na sua cidade que também curte ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-025",
+      "text": "Mãe, quantas vezes eu já te disse? Tô ocupado demais pra arrumar emprego. Estou fazendo um trabalho muito importante sobre ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-026",
+      "text": "Mães do Facebook, preciso de ajuda! Qual é um jeito adequado para a idade de explicar ___ pro meu filho de 5 anos?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-027",
+      "text": "Minha autoconfiança foi lá pro alto desde que comecei o ___-maxxing!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-028",
+      "text": "Brasileiros e brasileiras, eu sou ___ e sou candidato a presidente.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-029",
+      "text": "À sua esquerda ficam os alojamentos dos calouros, e à sua direita fica o novo Centro Universitário de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-030",
+      "text": "O poliamor está funcionando muito bem pra mim! Tenho dois namorados: um pra ___ e outro pra ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-super-b-031",
+      "text": "O Pornhub revelou que a busca mais comum deste ano foi \"meia-irmã ___\".",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-032",
+      "text": "Senhor, o 190 é só para emergências. ___ não é uma emergência.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-033",
+      "text": "Querida, eu amo seus desenhos. São tão divertidos e coloridos! Mas… por que você colocou ___ em todos eles?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-034",
+      "text": "Sintomas de depressão incluem sentimento de desesperança e perda de interesse em ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-035",
+      "text": "Obrigado pelo seu e-mail! Estou fora do escritório por causa de ___. Respondo assim que puder.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-036",
+      "text": "O segredo para ___ é ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-super-b-037",
+      "text": "Finalmente conseguiram. Inventaram ___ sabor paçoca.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-038",
+      "text": "Para garantir a supremacia militar no século 21, o Pentágono investiu bilhões em pesquisas sobre ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-039",
+      "text": "5 sinais de que você é autista: 1) Você sabe MUITO sobre ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-040",
+      "text": "Experimente o novo Combo Trio do Outback! Uma entrada, um prato principal e ___ por apenas R$ 79,90!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-041",
+      "text": "Que vitória da representatividade! Finalmente criaram um emoji de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-042",
+      "text": "Fazer o quê, eu sou uma piranha quando o assunto é ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-043",
+      "text": "O que é uma merda quando você está sóbrio, mas incrível quando está chapado?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-044",
+      "text": "Que porra é essa, Kléber? Por que seu pau tem cheiro de ___?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-045",
+      "text": "O que você quer, meu amigo gringo? Meninas? Meninos? ___? Eu arrumo pra você.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-046",
+      "text": "O que é uma vibe?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-047",
+      "text": "O que é o mais molhado?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-048",
+      "text": "Quem tá pronta pra noite das garotas? A gente começa com caipirinha no bar do Zé, vai pra balada e termina com ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-049",
+      "text": "Acha o SEU proprietário ruim? O MEU proprietário é ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-050",
+      "text": "Rapaz, seu bisavô não foi pra guerra contra os nazistas pra você desperdiçar a vida com ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-super-b-051",
+      "text": "Seu filho é um prazer em sala de aula. Mas acho que ele se distrai facilmente com ___.",
+      "pick": 1
+    }
+  ],
+  "white": [
+    {
+      "id": "caixa-super-w-001",
+      "text": "Buceta de 53 anos"
+    },
+    {
+      "id": "caixa-super-w-002",
+      "text": "Uma carta melhor que esta"
+    },
+    {
+      "id": "caixa-super-w-003",
+      "text": "Um bíceps com uma tatuagem escrita \"bíceps\""
+    },
+    {
+      "id": "caixa-super-w-004",
+      "text": "Uma pilha grande de pedras"
+    },
+    {
+      "id": "caixa-super-w-005",
+      "text": "Uma morsa bissexual"
+    },
+    {
+      "id": "caixa-super-w-006",
+      "text": "Uma combinação de fatores genéticos e ambientais"
+    },
+    {
+      "id": "caixa-super-w-007",
+      "text": "Uma festa do Diddy"
+    },
+    {
+      "id": "caixa-super-w-008",
+      "text": "Um outro cara chamado Jeffrey Epstein"
+    },
+    {
+      "id": "caixa-super-w-009",
+      "text": "Um drinque de 80 reais, porra"
+    },
+    {
+      "id": "caixa-super-w-010",
+      "text": "Uma boneca sexual em tamanho real do Avatar"
+    },
+    {
+      "id": "caixa-super-w-011",
+      "text": "Umas boas palmadas"
+    },
+    {
+      "id": "caixa-super-w-012",
+      "text": "Um relacionamento saudável e duradouro"
+    },
+    {
+      "id": "caixa-super-w-013",
+      "text": "Uma piada"
+    },
+    {
+      "id": "caixa-super-w-014",
+      "text": "Uma criança do Make-A-Wish que só quer uma punheta"
+    },
+    {
+      "id": "caixa-super-w-015",
+      "text": "Um míssil Patriot"
+    },
+    {
+      "id": "caixa-super-w-016",
+      "text": "Uma performance artística em que eu cago nas calças"
+    },
+    {
+      "id": "caixa-super-w-017",
+      "text": "Um teste de gravidez positivo"
+    },
+    {
+      "id": "caixa-super-w-018",
+      "text": "Um ânus prolapsado"
+    },
+    {
+      "id": "caixa-super-w-019",
+      "text": "Um cachorrinho e um patinho que são melhores amigos"
+    },
+    {
+      "id": "caixa-super-w-020",
+      "text": "Um deputado conservador secretamente gay"
+    },
+    {
+      "id": "caixa-super-w-021",
+      "text": "Uma mulher sexy com chifres sexy"
+    },
+    {
+      "id": "caixa-super-w-022",
+      "text": "Um cinema especial do Avatar onde pode fumar maconha e se masturbar"
+    },
+    {
+      "id": "caixa-super-w-023",
+      "text": "Uma playlist no Spotify chamada \"Músicas para Sufocar o Vovô\""
+    },
+    {
+      "id": "caixa-super-w-024",
+      "text": "Uma quantidade suspeita de óleo de bebê"
+    },
+    {
+      "id": "caixa-super-w-025",
+      "text": "Uma trend viral do TikTok em que adolescentes dão uns tapas na vovó"
+    },
+    {
+      "id": "caixa-super-w-026",
+      "text": "Um clube do livro de supremacistas brancos"
+    },
+    {
+      "id": "caixa-super-w-027",
+      "text": "Uma mulher que consegue esmagar uma maçã com a vagina"
+    },
+    {
+      "id": "caixa-super-w-028",
+      "text": "Recursos avançados de IA que vão multiplicar por 10 a sua produtividade!"
+    },
+    {
+      "id": "caixa-super-w-029",
+      "text": "Cuidados pós-sexo"
+    },
+    {
+      "id": "caixa-super-w-030",
+      "text": "Pornô do Bob Esponja gerado por IA"
+    },
+    {
+      "id": "caixa-super-w-031",
+      "text": "Todas as piranhas burras do BBB"
+    },
+    {
+      "id": "caixa-super-w-032",
+      "text": "Cidadania americana"
+    },
+    {
+      "id": "caixa-super-w-033",
+      "text": "Uma ducha íntima de verdade"
+    },
+    {
+      "id": "caixa-super-w-034",
+      "text": "Uma caçamba de verdade cheia de porra de verdade"
+    },
+    {
+      "id": "caixa-super-w-035",
+      "text": "Um babaca"
+    },
+    {
+      "id": "caixa-super-w-036",
+      "text": "Uma velhinha polonesa"
+    },
+    {
+      "id": "caixa-super-w-037",
+      "text": "Ser levado pelo ICE"
+    },
+    {
+      "id": "caixa-super-w-038",
+      "text": "Higiene anal"
+    },
+    {
+      "id": "caixa-super-w-039",
+      "text": "Anne Frank"
+    },
+    {
+      "id": "caixa-super-w-040",
+      "text": "Mais um filme do Avatar, caralho"
+    },
+    {
+      "id": "caixa-super-w-041",
+      "text": "Mais um Cheetos"
+    },
+    {
+      "id": "caixa-super-w-042",
+      "text": "Babaganuche"
+    },
+    {
+      "id": "caixa-super-w-043",
+      "text": "Dor nas costas"
+    },
+    {
+      "id": "caixa-super-w-044",
+      "text": "Aulas de fagote"
+    },
+    {
+      "id": "caixa-super-w-045",
+      "text": "Virar alcoólatra aos 11 anos"
+    },
+    {
+      "id": "caixa-super-w-046",
+      "text": "Ser lésbica na Arábia Saudita"
+    },
+    {
+      "id": "caixa-super-w-047",
+      "text": "Ficar ofendido com o jogo \"Hipopótamos Comilões\" porque meu irmão é um gordo de merda"
+    },
+    {
+      "id": "caixa-super-w-048",
+      "text": "Ser substituído por IA"
+    },
+    {
+      "id": "caixa-super-w-049",
+      "text": "Estar bêbado demais pro pinto funcionar"
+    },
+    {
+      "id": "caixa-super-w-050",
+      "text": "Ser gordo demais pra montanha-russa, mas não o bastante pra ganhar um reality na TV"
+    },
+    {
+      "id": "caixa-super-w-051",
+      "text": "Ser pobre demais pra fazer terapia"
+    },
+    {
+      "id": "caixa-super-w-052",
+      "text": "Pagar boquete pro sorveteiro em troca de um picolé"
+    },
+    {
+      "id": "caixa-super-w-053",
+      "text": "Bundas"
+    },
+    {
+      "id": "caixa-super-w-054",
+      "text": "Ligar com uma ameaça de bomba"
+    },
+    {
+      "id": "caixa-super-w-055",
+      "text": "Se importar"
+    },
+    {
+      "id": "caixa-super-w-056",
+      "text": "O ChatGPT num corpo de robô sexy"
+    },
+    {
+      "id": "caixa-super-w-057",
+      "text": "Frango tikka masala"
+    },
+    {
+      "id": "caixa-super-w-058",
+      "text": "Chinês"
+    },
+    {
+      "id": "caixa-super-w-059",
+      "text": "Maionese de chipotle"
+    },
+    {
+      "id": "caixa-super-w-060",
+      "text": "Cristãos"
+    },
+    {
+      "id": "caixa-super-w-061",
+      "text": "Sair do armário pros pais como squirter"
+    },
+    {
+      "id": "caixa-super-w-062",
+      "text": "Me matar pra não ter que ver mais nenhum filme do Jurassic World"
+    },
+    {
+      "id": "caixa-super-w-063",
+      "text": "Comparar vaginas com a mamãe"
+    },
+    {
+      "id": "caixa-super-w-064",
+      "text": "Contemplar minha própria mortalidade"
+    },
+    {
+      "id": "caixa-super-w-065",
+      "text": "Lasers maneiros"
+    },
+    {
+      "id": "caixa-super-w-066",
+      "text": "Cortar fora o pênis de um homem sem a permissão dele"
+    },
+    {
+      "id": "caixa-super-w-067",
+      "text": "Limpar a fundo minha buceta com cápsulas de Omo"
+    },
+    {
+      "id": "caixa-super-w-068",
+      "text": "Terra"
+    },
+    {
+      "id": "caixa-super-w-069",
+      "text": "Mandar DM para adolescentes"
+    },
+    {
+      "id": "caixa-super-w-070",
+      "text": "Cachorro"
+    },
+    {
+      "id": "caixa-super-w-071",
+      "text": "Encharcar minha família de gasolina, só de zoeira"
+    },
+    {
+      "id": "caixa-super-w-072",
+      "text": "Afogamento"
+    },
+    {
+      "id": "caixa-super-w-073",
+      "text": "Drogas"
+    },
+    {
+      "id": "caixa-super-w-074",
+      "text": "Alzheimer precoce"
+    },
+    {
+      "id": "caixa-super-w-075",
+      "text": "Comer bebês"
+    },
+    {
+      "id": "caixa-super-w-076",
+      "text": "Chupar a buceta da minha esposa"
+    },
+    {
+      "id": "caixa-super-w-077",
+      "text": "Trinidad ou Tobago, esqueci qual"
+    },
+    {
+      "id": "caixa-super-w-078",
+      "text": "Tudo o que está errado neste país"
+    },
+    {
+      "id": "caixa-super-w-079",
+      "text": "O Mal"
+    },
+    {
+      "id": "caixa-super-w-080",
+      "text": "Explicar pras crianças que o divórcio é culpa delas"
+    },
+    {
+      "id": "caixa-super-w-081",
+      "text": "Cair quarenta lances de escada ao longo de uma hora"
+    },
+    {
+      "id": "caixa-super-w-082",
+      "text": "Encontrar uma mulher que curte carecas fracassados sem habilidade social"
+    },
+    {
+      "id": "caixa-super-w-083",
+      "text": "Peixe"
+    },
+    {
+      "id": "caixa-super-w-084",
+      "text": "Seguir mulheres do metrô até em casa"
+    },
+    {
+      "id": "caixa-super-w-085",
+      "text": "Estrangeiros"
+    },
+    {
+      "id": "caixa-super-w-086",
+      "text": "Quatro margaritas"
+    },
+    {
+      "id": "caixa-super-w-087",
+      "text": "Congelar meus óvulos"
+    },
+    {
+      "id": "caixa-super-w-088",
+      "text": "Os franceses e toda a palhaçada francesa deles"
+    },
+    {
+      "id": "caixa-super-w-089",
+      "text": "Boy lixo"
+    },
+    {
+      "id": "caixa-super-w-090",
+      "text": "Comer a irmã da minha esposa enquanto minha esposa está no hospital"
+    },
+    {
+      "id": "caixa-super-w-091",
+      "text": "Galopar pelo drive-thru do McDonald's a cavalo"
+    },
+    {
+      "id": "caixa-super-w-092",
+      "text": "Gargathoth, o Demônio da Privada de Cincinnati"
+    },
+    {
+      "id": "caixa-super-w-093",
+      "text": "Remédio pra ereção de posto de gasolina"
+    },
+    {
+      "id": "caixa-super-w-094",
+      "text": "Fazer uma tatuagem de suástica"
+    },
+    {
+      "id": "caixa-super-w-095",
+      "text": "Ser banido do Instagram"
+    },
+    {
+      "id": "caixa-super-w-096",
+      "text": "Ser perseguido por um homenzinho pelado com uma lança. Mas, só pra deixar claro, ele é branco"
+    },
+    {
+      "id": "caixa-super-w-097",
+      "text": "Levar gozada de cinco espécies diferentes"
+    },
+    {
+      "id": "caixa-super-w-098",
+      "text": "Ser aliciado"
+    },
+    {
+      "id": "caixa-super-w-099",
+      "text": "Levar uma surra de rola de um mochileiro alemão no beliche do albergue"
+    },
+    {
+      "id": "caixa-super-w-100",
+      "text": "Sumir com um corpo"
+    },
+    {
+      "id": "caixa-super-w-101",
+      "text": "Ser processado pela Disney"
+    },
+    {
+      "id": "caixa-super-w-102",
+      "text": "Me dar cem reais"
+    },
+    {
+      "id": "caixa-super-w-103",
+      "text": "Me pagar um boquete enquanto dirijo"
+    },
+    {
+      "id": "caixa-super-w-104",
+      "text": "Brilhar no escuro"
+    },
+    {
+      "id": "caixa-super-w-105",
+      "text": "Voltar no tempo pra comer eu mesmo"
+    },
+    {
+      "id": "caixa-super-w-106",
+      "text": "Ir num segundo terapeuta pra falar sobre transar com meu primeiro terapeuta, e depois transar com o segundo terapeuta"
+    },
+    {
+      "id": "caixa-super-w-107",
+      "text": "Um bom e velho pornô tradicional com pterodáctilos e gorilas sangrando"
+    },
+    {
+      "id": "caixa-super-w-108",
+      "text": "Ficar horas na punheta"
+    },
+    {
+      "id": "caixa-super-w-109",
+      "text": "Boquete"
+    },
+    {
+      "id": "caixa-super-w-110",
+      "text": "Helen Keller"
+    },
+    {
+      "id": "caixa-super-w-111",
+      "text": "Abstinência de heroína"
+    },
+    {
+      "id": "caixa-super-w-112",
+      "text": "Me esconder no armário enquanto minha família é assassinada"
+    },
+    {
+      "id": "caixa-super-w-113",
+      "text": "Terapia de reposição hormonal"
+    },
+    {
+      "id": "caixa-super-w-114",
+      "text": "Cavalos e seus pintos que distraem"
+    },
+    {
+      "id": "caixa-super-w-115",
+      "text": "Apresentar um reality show chamado \"Quem Quer Transar Comigo?\""
+    },
+    {
+      "id": "caixa-super-w-116",
+      "text": "Como a mamãe fica piranha com essa blusa"
+    },
+    {
+      "id": "caixa-super-w-117",
+      "text": "Infanticídio"
+    },
+    {
+      "id": "caixa-super-w-118",
+      "text": "Jake Paul"
+    },
+    {
+      "id": "caixa-super-w-119",
+      "text": "O Jeremias"
+    },
+    {
+      "id": "caixa-super-w-120",
+      "text": "Sequestrar o presidente da Venezuela"
+    },
+    {
+      "id": "caixa-super-w-121",
+      "text": "Beijar meu celular e perguntar pro ChatGPT se ela gostou"
+    },
+    {
+      "id": "caixa-super-w-122",
+      "text": "O Kléber do grupo de jovens da igreja! Aquele cheio de piolho!"
+    },
+    {
+      "id": "caixa-super-w-123",
+      "text": "Le pizza"
+    },
+    {
+      "id": "caixa-super-w-124",
+      "text": "Cirurgia pra alongar as pernas"
+    },
+    {
+      "id": "caixa-super-w-125",
+      "text": "Prisão perpétua"
+    },
+    {
+      "id": "caixa-super-w-126",
+      "text": "Tipo, um monte de multas não pagas"
+    },
+    {
+      "id": "caixa-super-w-127",
+      "text": "Literalmente qualquer coisa"
+    },
+    {
+      "id": "caixa-super-w-128",
+      "text": "Fazer live do meu suicídio"
+    },
+    {
+      "id": "caixa-super-w-129",
+      "text": "Looksmaxxing"
+    },
+    {
+      "id": "caixa-super-w-130",
+      "text": "Perder"
+    },
+    {
+      "id": "caixa-super-w-131",
+      "text": "Fazer amor com minha esposa morta no Metaverso"
+    },
+    {
+      "id": "caixa-super-w-132",
+      "text": "Uma leve decepção"
+    },
+    {
+      "id": "caixa-super-w-133",
+      "text": "O pau duro da mamãe"
+    },
+    {
+      "id": "caixa-super-w-134",
+      "text": "Os mórmons e toda aquela história deles"
+    },
+    {
+      "id": "caixa-super-w-135",
+      "text": "Esclerose múltipla"
+    },
+    {
+      "id": "caixa-super-w-136",
+      "text": "Minhas bolas grandes e peludas"
+    },
+    {
+      "id": "caixa-super-w-137",
+      "text": "Meu pai comendo seu pai"
+    },
+    {
+      "id": "caixa-super-w-138",
+      "text": "Meu cachorro comendo seu cachorro"
+    },
+    {
+      "id": "caixa-super-w-139",
+      "text": "Minha cobra de estimação, \"Mata-Polícia\""
+    },
+    {
+      "id": "caixa-super-w-140",
+      "text": "Minhas investidas sexuais repetidas"
+    },
+    {
+      "id": "caixa-super-w-141",
+      "text": "Meus filhos idiotas do caralho"
+    },
+    {
+      "id": "caixa-super-w-142",
+      "text": "O cu peludo da minha esposa"
+    },
+    {
+      "id": "caixa-super-w-143",
+      "text": "Náusea, azia, indigestão, mal-estar estomacal e diarreia"
+    },
+    {
+      "id": "caixa-super-w-144",
+      "text": "Bostinhas fofas e encaroçadas de menino"
+    },
+    {
+      "id": "caixa-super-w-145",
+      "text": "Prendedores de mamilo"
+    },
+    {
+      "id": "caixa-super-w-146",
+      "text": "Nenhum judeu"
+    },
+    {
+      "id": "caixa-super-w-147",
+      "text": "Nenhum pênis"
+    },
+    {
+      "id": "caixa-super-w-148",
+      "text": "Oferecer 50 reais a mais pro entregador do iFood me matar"
+    },
+    {
+      "id": "caixa-super-w-149",
+      "text": "Outros meninos"
+    },
+    {
+      "id": "caixa-super-w-150",
+      "text": "Nossa mistura secreta de ervas e especiarias"
+    },
+    {
+      "id": "caixa-super-w-151",
+      "text": "Uma mão boba por cima da roupa"
+    },
+    {
+      "id": "caixa-super-w-152",
+      "text": "Ozempic"
+    },
+    {
+      "id": "caixa-super-w-153",
+      "text": "Comer meu senhorio com uma cinta em troca de contas pagas"
+    },
+    {
+      "id": "caixa-super-w-154",
+      "text": "Fotos da minha vagina peluda"
+    },
+    {
+      "id": "caixa-super-w-155",
+      "text": "Picles"
+    },
+    {
+      "id": "caixa-super-w-156",
+      "text": "Mijar no túmulo do meu pai"
+    },
+    {
+      "id": "caixa-super-w-157",
+      "text": "Postar pornô softcore no LinkedIn"
+    },
+    {
+      "id": "caixa-super-w-158",
+      "text": "Fingir que estou amamentando meu bebê pra exibir meus peitões"
+    },
+    {
+      "id": "caixa-super-w-159",
+      "text": "Fingir que entendo de vinho"
+    },
+    {
+      "id": "caixa-super-w-160",
+      "text": "Proteína"
+    },
+    {
+      "id": "caixa-super-w-161",
+      "text": "Anunciar com orgulho que tenho pinto pequeno"
+    },
+    {
+      "id": "caixa-super-w-162",
+      "text": "Colocar a boca inteira em volta da maçaneta"
+    },
+    {
+      "id": "caixa-super-w-163",
+      "text": "Citar \"Mein Kampf\""
+    },
+    {
+      "id": "caixa-super-w-164",
+      "text": "Tirar a etiqueta do colchão que é proibido tirar"
+    },
+    {
+      "id": "caixa-super-w-165",
+      "text": "Inflação descontrolada"
+    },
+    {
+      "id": "caixa-super-w-166",
+      "text": "Óleos de sementes"
+    },
+    {
+      "id": "caixa-super-w-167",
+      "text": "Stand-up político moralista sem nenhuma piada"
+    },
+    {
+      "id": "caixa-super-w-168",
+      "text": "Vender a casa dos meus pais pra especuladores imobiliários chineses"
+    },
+    {
+      "id": "caixa-super-w-169",
+      "text": "Várias batatas assadas"
+    },
+    {
+      "id": "caixa-super-w-170",
+      "text": "Transar com um touro"
+    },
+    {
+      "id": "caixa-super-w-171",
+      "text": "A lei islâmica"
+    },
+    {
+      "id": "caixa-super-w-172",
+      "text": "Raspar os pentelhos da mamãe"
+    },
+    {
+      "id": "caixa-super-w-173",
+      "text": "Atirar nas costas de manifestantes"
+    },
+    {
+      "id": "caixa-super-w-174",
+      "text": "Show business, baby!"
+    },
+    {
+      "id": "caixa-super-w-175",
+      "text": "Mostrar uma foto do meu pinto pro ChatGPT e pedir opinião"
+    },
+    {
+      "id": "caixa-super-w-176",
+      "text": "Pornô de hipnose sissy"
+    },
+    {
+      "id": "caixa-super-w-177",
+      "text": "Conteúdo lixo feito por IA"
+    },
+    {
+      "id": "caixa-super-w-178",
+      "text": "A sociedade, cara"
+    },
+    {
+      "id": "caixa-super-w-179",
+      "text": "Umas entradinhas pra começar"
+    },
+    {
+      "id": "caixa-super-w-180",
+      "text": "Granola especial para lésbicas"
+    },
+    {
+      "id": "caixa-super-w-181",
+      "text": "Coisas"
+    },
+    {
+      "id": "caixa-super-w-182",
+      "text": "Sydney Sweeney"
+    },
+    {
+      "id": "caixa-super-w-183",
+      "text": "Parar um momento pra apreciar esse pôr do sol incrível"
+    },
+    {
+      "id": "caixa-super-w-184",
+      "text": "Cagar na privada de exposição da Leroy Merlin"
+    },
+    {
+      "id": "caixa-super-w-185",
+      "text": "Assumir qualquer tipo de responsabilidade"
+    },
+    {
+      "id": "caixa-super-w-186",
+      "text": "Tomar bala pela primeira vez"
+    },
+    {
+      "id": "caixa-super-w-187",
+      "text": "Anúncios direcionados"
+    },
+    {
+      "id": "caixa-super-w-188",
+      "text": "Gás lacrimogêneo e balas de borracha"
+    },
+    {
+      "id": "caixa-super-w-189",
+      "text": "Descongelar um sanduíche entre as bandas da bunda"
+    },
+    {
+      "id": "caixa-super-w-190",
+      "text": "A habilidade de falar com os animais, mas eles não respondem"
+    },
+    {
+      "id": "caixa-super-w-191",
+      "text": "A babá"
+    },
+    {
+      "id": "caixa-super-w-192",
+      "text": "O buraco negro que destruiu meu planeta natal"
+    },
+    {
+      "id": "caixa-super-w-193",
+      "text": "Chato"
+    },
+    {
+      "id": "caixa-super-w-194",
+      "text": "O inútil do caralho do Centrão"
+    },
+    {
+      "id": "caixa-super-w-195",
+      "text": "A boa nova de que Jesus Cristo morreu pelos nossos pecados e te ama"
+    },
+    {
+      "id": "caixa-super-w-196",
+      "text": "O Holocausto"
+    },
+    {
+      "id": "caixa-super-w-197",
+      "text": "O silêncio de Deus"
+    },
+    {
+      "id": "caixa-super-w-198",
+      "text": "A União Soviética"
+    },
+    {
+      "id": "caixa-super-w-199",
+      "text": "A loja de óculos de sol do shopping"
+    },
+    {
+      "id": "caixa-super-w-200",
+      "text": "O veterinário que faz meus abortos"
+    },
+    {
+      "id": "caixa-super-w-201",
+      "text": "A bruxa que roubou meu pênis"
+    },
+    {
+      "id": "caixa-super-w-202",
+      "text": "O buraco errado"
+    },
+    {
+      "id": "caixa-super-w-203",
+      "text": "Esses beija-flores gays pra caralho"
+    },
+    {
+      "id": "caixa-super-w-204",
+      "text": "Este exato momento, agora, e já passou"
+    },
+    {
+      "id": "caixa-super-w-205",
+      "text": "Jogar um absorvente usado no presidente"
+    },
+    {
+      "id": "caixa-super-w-206",
+      "text": "Conselhos médicos do TikTok"
+    },
+    {
+      "id": "caixa-super-w-207",
+      "text": "Homenzinhos-pinto conservadores entrando escondidos em casa à noite e fodendo meus tímpanos"
+    },
+    {
+      "id": "caixa-super-w-208",
+      "text": "Pegador de salada"
+    },
+    {
+      "id": "caixa-super-w-209",
+      "text": "Esposas tradicionais"
+    },
+    {
+      "id": "caixa-super-w-210",
+      "text": "Trens"
+    },
+    {
+      "id": "caixa-super-w-211",
+      "text": "Tentar não gozar"
+    },
+    {
+      "id": "caixa-super-w-212",
+      "text": "Tentar passar Fanta como xixi num exame antidoping"
+    },
+    {
+      "id": "caixa-super-w-213",
+      "text": "Diabetes tipo 2"
+    },
+    {
+      "id": "caixa-super-w-214",
+      "text": "Filhos indesejados"
+    },
+    {
+      "id": "caixa-super-w-215",
+      "text": "Até 3% de cashback"
+    },
+    {
+      "id": "caixa-super-w-216",
+      "text": "Homens pelados muito simpáticos"
+    },
+    {
+      "id": "caixa-super-w-217",
+      "text": "Aquarelas do interior da Inglaterra"
+    },
+    {
+      "id": "caixa-super-w-218",
+      "text": "Seja lá o que está rolando com a Britney Spears hoje em dia"
+    },
+    {
+      "id": "caixa-super-w-219",
+      "text": "Genocídio branco"
+    },
+    {
+      "id": "caixa-super-w-220",
+      "text": "Problemas de gente branca"
+    },
+    {
+      "id": "caixa-super-w-221",
+      "text": "Quem se importa, caralho?"
+    },
+    {
+      "id": "caixa-super-w-222",
+      "text": "Limpar o cocô do meu brother com lenço umedecido"
+    },
+    {
+      "id": "caixa-super-w-223",
+      "text": "Mulheres e crianças"
+    },
+    {
+      "id": "caixa-super-w-224",
+      "text": "Ficar pensando se eu sou um pouquinho autista"
+    },
+    {
+      "id": "caixa-super-w-225",
+      "text": "Palavras"
+    },
+    {
+      "id": "caixa-super-w-226",
+      "text": "Gravar um disco indie folk lo-fi numa cabana isolada"
+    },
+    {
+      "id": "caixa-super-w-227",
+      "text": "Escrever um livro de autoajuda sobre como escrever livros de autoajuda"
+    },
+    {
+      "id": "caixa-super-w-228",
+      "text": "Sua filha"
+    },
+    {
+      "id": "caixa-super-w-229",
+      "text": "O OnlyFans da sua mãe"
+    },
+    {
+      "id": "caixa-super-w-230",
+      "text": "Sionismo"
+    }
+  ]
+}

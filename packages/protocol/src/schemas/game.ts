@@ -38,6 +38,9 @@ export const blackCardSchema = z.object({
   pick: z.union([z.literal(1), z.literal(2), z.literal(3)]),
 }) satisfies z.ZodType<BlackCard>;
 
+/** Limite de pacotes numa mensagem (bem acima dos que existem), contra listas gigantes. */
+const MAX_DECKS = 64;
+
 const timeLimitSchema = z.number().int().positive().nullable();
 
 export const settingsSchema = z.object({
@@ -47,6 +50,7 @@ export const settingsSchema = z.object({
   czarRotation: z.enum(CZAR_ROTATIONS),
   ruleStyle: z.enum(RULE_STYLES),
   houseRules: z.object({ rebootTheUniverse: z.boolean() }),
+  excludedDeckIds: z.array(idSchema).max(MAX_DECKS),
 }) satisfies z.ZodType<GameSettings>;
 
 const playerIdList = z.array(idSchema).max(MAX_PLAYERS);

@@ -1,6 +1,7 @@
 import { DEFAULT_SKIN } from '@cah/customization';
 import {
   DEFAULT_SETTINGS,
+  MIN_WHITE_CARDS,
   applyAction,
   createGame,
   createSeededRandom,
@@ -123,7 +124,10 @@ describe('mensagens do anfitrião', () => {
     name: 'Teste',
     language: 'pt-BR',
     black: [{ id: 'b1', text: '___ e ___.', pick: 2 }],
-    white: Array.from({ length: 60 }, (_, i) => ({ id: `w${i}`, text: `Resposta ${i}` })),
+    white: Array.from({ length: MIN_WHITE_CARDS }, (_, i) => ({
+      id: `w${i}`,
+      text: `Resposta ${i}`,
+    })),
   };
   const ctx = { now: 1000, random: createSeededRandom(1) };
   const run = (state: GameState, action: GameAction) => {
@@ -169,6 +173,20 @@ describe('mensagens do anfitrião', () => {
     const result = { type: 'state' as const, view: getPlayerView(state, 'Ana'), hostNow: 2 };
     expect(result.view.phase.kind).toBe('roundOver');
     expect(parseHostMessage(encodeMessage(result))).toEqual({ ok: true, message: result });
+  });
+
+  it('aceita pacotes desativados nas regras e recusa lista inválida', () => {
+    const view = getPlayerView(createGame([deck]), 'Ana');
+    const withDecks = (excludedDeckIds: unknown) => ({
+      v: PROTOCOL_VERSION,
+      type: 'state',
+      view: { ...view, settings: { ...view.settings, excludedDeckIds } },
+      hostNow: 0,
+    });
+    expect(parseHostMessage(withDecks(['caixa-azul'])).ok).toBe(true);
+    for (const invalid of [undefined, [''], [42], Array.from({ length: 65 }, (_, i) => `p${i}`)]) {
+      expect(parseHostMessage(withDecks(invalid))).toEqual({ ok: false, reason: 'invalid' });
+    }
   });
 
   it('recusa welcome sem dizer quem é o anfitrião', () => {

@@ -1,0 +1,1217 @@
+{
+  "id": "caixa-absurda",
+  "name": "Caixa Absurda",
+  "language": "pt-BR",
+  "black": [
+    {
+      "id": "caixa-absurda-b-001",
+      "text": "Que demais! Sandra e Roberto fazem bodas de ouro! Então tira a bunda da cadeira e levanta o copo para 50 anos de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-002",
+      "text": "Mano. Você tem que ir pro espaço. ___ é incrível no espaço.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-003",
+      "text": "Cinco, quatro, três, dois, um… ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-004",
+      "text": "Por caçar na floresta do Rei, eu o condeno à morte por ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-005",
+      "text": "Me dê dez bons homens e 48 horas. Eu te trago ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-006",
+      "text": "Adeus, ___. Olá, ___!",
+      "pick": 2
+    },
+    {
+      "id": "caixa-absurda-b-007",
+      "text": "Amor, pro quarto você pensou em \"Azul Ovo de Pássaro\" ou \"Rosa ___\"?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-008",
+      "text": "Odeio este emprego. Odeio este lugar. Mais do que tudo, odeio ___. Eu me demito.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-009",
+      "text": "Eu resolvi a política. Minha solução é ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-010",
+      "text": "Eu tô tão bêbado que ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-011",
+      "text": "Juro por Deus que vou matar meu marido se ele não calar a porra da boca sobre ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-012",
+      "text": "Já nas livrarias: \"De ___ a ___: memórias\".",
+      "pick": 2
+    },
+    {
+      "id": "caixa-absurda-b-013",
+      "text": "No novo single do Radiohead, o Thom Yorke repete a frase \"___\" dezenas de vezes em cima de uma batida picotada.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-014",
+      "text": "Está finalmente acontecendo! Eu finalmente vou fazer! Sim! Chegou a hora de ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-015",
+      "text": "É tarde da noite. Você está na cama com seu amante, Patrick Stewart. Ele se inclina com um brilho nos olhos e pergunta: \"Que tal ___?\"",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-016",
+      "text": "É o século 21. Uma mulher não deveria ter que pedir desculpas por ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-017",
+      "text": "Senhoras e senhores, proponho um plano em duas frentes. A primeira frente será ___ e a segunda será ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-absurda-b-018",
+      "text": "Ao vivo dos Estúdios Globo, é o programa de auditório favorito do Brasil: \"___ ou ___?\"",
+      "pick": 2
+    },
+    {
+      "id": "caixa-absurda-b-019",
+      "text": "Milhões de cópias vendidas! \"A Arte de ___\", de Donald Trump.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-020",
+      "text": "Novidade no Outback! O que você estava esperando: o ___ Burger.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-021",
+      "text": "Ah, não! Lá vem! Ai, meu Deus! É ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-022",
+      "text": "Você PRECISA ver esse documentário novo da Netflix. Não quero dar spoiler, mas digamos que vai mudar o jeito como você vê ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-023",
+      "text": "Lá fora, o tempo está horrível. Mas ___ é tão gostoso.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-024",
+      "text": "Falta: ___. Cartão amarelo e tiro livre direto.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-025",
+      "text": "Tchibum! ___ na banheira!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-026",
+      "text": "Diga em voz alta! Sou ___ e tenho orgulho!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-027",
+      "text": "Sério, gente, não tem nada de engraçado em ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-028",
+      "text": "Querida, você e sua irmã se destacam de jeitos diferentes. Ela tem o violino, e você tem ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-029",
+      "text": "Isso é palhaçada! Eles não podem me demitir por ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-030",
+      "text": "A continuação chegou! Prepare-se para ___ 2: ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-absurda-b-031",
+      "text": "Os tempos mudaram, amiga. Se você quer conhecer gente em São Paulo, tem que topar ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-032",
+      "text": "Infelizmente, ninguém pode explicar o que é ___. Você precisa ver por si mesmo.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-033",
+      "text": "No que minha vida se transformou? Estou batendo punheta pra um vídeo chamado \"universitária completamente destruída por ___\".",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-034",
+      "text": "O que parece ótimo depois de quatro caipirinhas?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-035",
+      "text": "O que é quente, fedorento e está prestes a morrer?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-036",
+      "text": "O que é secretamente um plano russo para desestabilizar o Ocidente?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-037",
+      "text": "Fala, YouTube! O inscrito Danzinho123 queria ver ___, então bora lá.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-038",
+      "text": "Por que meu bigode tá fedendo tanto?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-039",
+      "text": "Isso, que delícia. Tô quase. Fala de ___ de novo! AI, TÔ GOZANDO!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-040",
+      "text": "Pode me chamar de Mister M, porque eu vou fazer ___ desaparecer.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-041",
+      "text": "Vocês da cidade nunca vão entender a dignidade silenciosa de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-042",
+      "text": "Não sei quem você é. Não sei o que você quer. Se está atrás de resgate, não tenho dinheiro. Mas o que eu tenho é um conjunto muito particular de habilidades. Habilidades como ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-043",
+      "text": "Isso aqui não é rodeio, garoto. A Mamãe sabe se virar com ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-absurda-b-044",
+      "text": "Foi o pior sexo da minha vida. Foram tipo vinte minutos de ___.",
+      "pick": 1
+    }
+  ],
+  "white": [
+    {
+      "id": "caixa-absurda-w-001",
+      "text": "…não está claro"
+    },
+    {
+      "id": "caixa-absurda-w-002",
+      "text": "Um cetro de osso de quase 4 metros"
+    },
+    {
+      "id": "caixa-absurda-w-003",
+      "text": "Uma bola de basquete que grita toda vez que quica"
+    },
+    {
+      "id": "caixa-absurda-w-004",
+      "text": "Um urso"
+    },
+    {
+      "id": "caixa-absurda-w-005",
+      "text": "Um buraco grande"
+    },
+    {
+      "id": "caixa-absurda-w-006",
+      "text": "Um fogaréu quente queimando todo mundo"
+    },
+    {
+      "id": "caixa-absurda-w-007",
+      "text": "Um grande, grande, grande, e digo GRANDE grande"
+    },
+    {
+      "id": "caixa-absurda-w-008",
+      "text": "Um boquete grande e babado de um peão malvado e cansado"
+    },
+    {
+      "id": "caixa-absurda-w-009",
+      "text": "Um pássaro que morre"
+    },
+    {
+      "id": "caixa-absurda-w-010",
+      "text": "Um batom vermelho marcante"
+    },
+    {
+      "id": "caixa-absurda-w-011",
+      "text": "Um botão que, quando você aperta, toca jazz"
+    },
+    {
+      "id": "caixa-absurda-w-012",
+      "text": "Um gato com… mãos"
+    },
+    {
+      "id": "caixa-absurda-w-013",
+      "text": "Uma ceia de Natal com ganso e geleias"
+    },
+    {
+      "id": "caixa-absurda-w-014",
+      "text": "Uma quantidade preocupante de gente branca"
+    },
+    {
+      "id": "caixa-absurda-w-015",
+      "text": "Umas geladas"
+    },
+    {
+      "id": "caixa-absurda-w-016",
+      "text": "Um rolinho primavera"
+    },
+    {
+      "id": "caixa-absurda-w-017",
+      "text": "Uma família de gambás"
+    },
+    {
+      "id": "caixa-absurda-w-018",
+      "text": "Um cochilo depressivo de quatro horas"
+    },
+    {
+      "id": "caixa-absurda-w-019",
+      "text": "Um ataque de pânico completo"
+    },
+    {
+      "id": "caixa-absurda-w-020",
+      "text": "Um palhaço lixo que não faz ninguém rir e devia morrer"
+    },
+    {
+      "id": "caixa-absurda-w-021",
+      "text": "Um hambúrguer numa cordinha que sempre é puxado pra longe"
+    },
+    {
+      "id": "caixa-absurda-w-022",
+      "text": "Um casamento odioso de 30 anos"
+    },
+    {
+      "id": "caixa-absurda-w-023",
+      "text": "Um menino com grandes sonhos e batatas no lugar das mãos"
+    },
+    {
+      "id": "caixa-absurda-w-024",
+      "text": "Uma menininha com uma faca"
+    },
+    {
+      "id": "caixa-absurda-w-025",
+      "text": "Uma menininha do esgoto estrangulando um pombo"
+    },
+    {
+      "id": "caixa-absurda-w-026",
+      "text": "Um gostinho de pênis"
+    },
+    {
+      "id": "caixa-absurda-w-027",
+      "text": "Um mágico fazendo merda sem parar"
+    },
+    {
+      "id": "caixa-absurda-w-028",
+      "text": "Um pênis que fica duro demais e explode sangue"
+    },
+    {
+      "id": "caixa-absurda-w-029",
+      "text": "Uma travessa fervendo cheia de feijão e cabelo"
+    },
+    {
+      "id": "caixa-absurda-w-030",
+      "text": "Uma emergência de cocô"
+    },
+    {
+      "id": "caixa-absurda-w-031",
+      "text": "Um filósofo poderoso chamado Cabeção"
+    },
+    {
+      "id": "caixa-absurda-w-032",
+      "text": "Uma Pringles"
+    },
+    {
+      "id": "caixa-absurda-w-033",
+      "text": "Um bumerangue racista que só volta se você for branco"
+    },
+    {
+      "id": "caixa-absurda-w-034",
+      "text": "Um saxofonista que é um verdadeiro depósito de porra"
+    },
+    {
+      "id": "caixa-absurda-w-035",
+      "text": "Um emprego de verdade, com carteira assinada e tudo"
+    },
+    {
+      "id": "caixa-absurda-w-036",
+      "text": "Um buraco de árvore grudento cheio de calda de panqueca"
+    },
+    {
+      "id": "caixa-absurda-w-037",
+      "text": "Uma perereca fedida"
+    },
+    {
+      "id": "caixa-absurda-w-038",
+      "text": "Uma mulher banguela mastigando um pêssego"
+    },
+    {
+      "id": "caixa-absurda-w-039",
+      "text": "Uma infecção urinária"
+    },
+    {
+      "id": "caixa-absurda-w-040",
+      "text": "Uma vagina que faz beatbox quando fica com tesão"
+    },
+    {
+      "id": "caixa-absurda-w-041",
+      "text": "Um jeito totalmente diferente de falar chamado espanhol"
+    },
+    {
+      "id": "caixa-absurda-w-042",
+      "text": "Acusar um homem poderoso de assédio sexual"
+    },
+    {
+      "id": "caixa-absurda-w-043",
+      "text": "Conseguir uma arma com muita facilidade"
+    },
+    {
+      "id": "caixa-absurda-w-044",
+      "text": "Agir como branco"
+    },
+    {
+      "id": "caixa-absurda-w-045",
+      "text": "Todas as minhas irmãs mortas"
+    },
+    {
+      "id": "caixa-absurda-w-046",
+      "text": "Todo tipo de garota, até as feias"
+    },
+    {
+      "id": "caixa-absurda-w-047",
+      "text": "Um macarrão de piscina de 250 metros"
+    },
+    {
+      "id": "caixa-absurda-w-048",
+      "text": "Uma mulher ambiciosa que usa calça"
+    },
+    {
+      "id": "caixa-absurda-w-049",
+      "text": "Uma tropa de elite conhecida como BOPE"
+    },
+    {
+      "id": "caixa-absurda-w-050",
+      "text": "Qualquer coisa asiática"
+    },
+    {
+      "id": "caixa-absurda-w-051",
+      "text": "Uma bunda que parece um saco de bolas de sinuca"
+    },
+    {
+      "id": "caixa-absurda-w-052",
+      "text": "Montar móveis da IKEA"
+    },
+    {
+      "id": "caixa-absurda-w-053",
+      "text": "Carne"
+    },
+    {
+      "id": "caixa-absurda-w-054",
+      "text": "Ser caçado por águias gigantes"
+    },
+    {
+      "id": "caixa-absurda-w-055",
+      "text": "Estar dentro de mim"
+    },
+    {
+      "id": "caixa-absurda-w-056",
+      "text": "Ser visto lendo \"Graça Infinita\""
+    },
+    {
+      "id": "caixa-absurda-w-057",
+      "text": "Ser um merda com todo mundo e chegar atrasado em tudo"
+    },
+    {
+      "id": "caixa-absurda-w-058",
+      "text": "Garotões fortões do vôlei"
+    },
+    {
+      "id": "caixa-absurda-w-059",
+      "text": "Uma nonna italiana grandona fazendo o molho apimentado"
+    },
+    {
+      "id": "caixa-absurda-w-060",
+      "text": "Bimpy, a bolinha de isopor onde todos nós gozamos"
+    },
+    {
+      "id": "caixa-absurda-w-061",
+      "text": "Transtorno bipolar"
+    },
+    {
+      "id": "caixa-absurda-w-062",
+      "text": "Assoprar o pênis pras bolas encherem"
+    },
+    {
+      "id": "caixa-absurda-w-063",
+      "text": "Fumaça azul saindo do meu ânus"
+    },
+    {
+      "id": "caixa-absurda-w-064",
+      "text": "As piores mangas do Canadá"
+    },
+    {
+      "id": "caixa-absurda-w-065",
+      "text": "Carboidratos"
+    },
+    {
+      "id": "caixa-absurda-w-066",
+      "text": "A guitarra chorosa e horrível do Carlos Santana"
+    },
+    {
+      "id": "caixa-absurda-w-067",
+      "text": "Certas coisas, mas não outras"
+    },
+    {
+      "id": "caixa-absurda-w-068",
+      "text": "Chineses"
+    },
+    {
+      "id": "caixa-absurda-w-069",
+      "text": "Sopa de mariscos"
+    },
+    {
+      "id": "caixa-absurda-w-070",
+      "text": "Pedir claramente sem pepino na salada, e mesmo assim aqui estamos"
+    },
+    {
+      "id": "caixa-absurda-w-071",
+      "text": "O Clippy do Microsoft Office"
+    },
+    {
+      "id": "caixa-absurda-w-072",
+      "text": "Conluio com a Rússia"
+    },
+    {
+      "id": "caixa-absurda-w-073",
+      "text": "Milho"
+    },
+    {
+      "id": "caixa-absurda-w-074",
+      "text": "A lenda sertaneja Zezé Di Camargo"
+    },
+    {
+      "id": "caixa-absurda-w-075",
+      "text": "Lanchinhos crocantes pra minha boca grande e mole"
+    },
+    {
+      "id": "caixa-absurda-w-076",
+      "text": "Apropriação cultural"
+    },
+    {
+      "id": "caixa-absurda-w-077",
+      "text": "Batatas tão boas que você sai do Estado Islâmico"
+    },
+    {
+      "id": "caixa-absurda-w-078",
+      "text": "Namorar um conservador"
+    },
+    {
+      "id": "caixa-absurda-w-079",
+      "text": "Morte"
+    },
+    {
+      "id": "caixa-absurda-w-080",
+      "text": "Déjà vu"
+    },
+    {
+      "id": "caixa-absurda-w-081",
+      "text": "Déjà vu"
+    },
+    {
+      "id": "caixa-absurda-w-082",
+      "text": "Negar as mudanças climáticas"
+    },
+    {
+      "id": "caixa-absurda-w-083",
+      "text": "Fazer coisa de piranha"
+    },
+    {
+      "id": "caixa-absurda-w-084",
+      "text": "De quatro, sem beijo"
+    },
+    {
+      "id": "caixa-absurda-w-085",
+      "text": "Fazer coisas mal"
+    },
+    {
+      "id": "caixa-absurda-w-086",
+      "text": "Drake"
+    },
+    {
+      "id": "caixa-absurda-w-087",
+      "text": "Dirigir até o estacionamento do Atacadão e ficar olhando pro nada por oito horas"
+    },
+    {
+      "id": "caixa-absurda-w-088",
+      "text": "Chupar buceta mal"
+    },
+    {
+      "id": "caixa-absurda-w-089",
+      "text": "Ejacular um litro de molho holandês"
+    },
+    {
+      "id": "caixa-absurda-w-090",
+      "text": "Elon Musk"
+    },
+    {
+      "id": "caixa-absurda-w-091",
+      "text": "Atrair um beija-flor pra beber néctar da minha uretra"
+    },
+    {
+      "id": "caixa-absurda-w-092",
+      "text": "Fascismo"
+    },
+    {
+      "id": "caixa-absurda-w-093",
+      "text": "Gordura"
+    },
+    {
+      "id": "caixa-absurda-w-094",
+      "text": "Enfiar o dedo no cu um do outro"
+    },
+    {
+      "id": "caixa-absurda-w-095",
+      "text": "Cagadas veganas fedidas"
+    },
+    {
+      "id": "caixa-absurda-w-096",
+      "text": "Frete grátis com Amazon Prime"
+    },
+    {
+      "id": "caixa-absurda-w-097",
+      "text": "Lavar dinheiro por uma série de empresas de fachada"
+    },
+    {
+      "id": "caixa-absurda-w-098",
+      "text": "Ser cancelado pelo #MeToo"
+    },
+    {
+      "id": "caixa-absurda-w-099",
+      "text": "Ser banido para o Reino das Sombras"
+    },
+    {
+      "id": "caixa-absurda-w-100",
+      "text": "Ficar deprimido e muito gordo"
+    },
+    {
+      "id": "caixa-absurda-w-101",
+      "text": "Levar um fisting de um homem sem dedos"
+    },
+    {
+      "id": "caixa-absurda-w-102",
+      "text": "Ficar meia-bomba e tentar enfiar assim mesmo"
+    },
+    {
+      "id": "caixa-absurda-w-103",
+      "text": "Pegar herpes do Bruce Willis"
+    },
+    {
+      "id": "caixa-absurda-w-104",
+      "text": "Pegar outra cerveja pra mamãe"
+    },
+    {
+      "id": "caixa-absurda-w-105",
+      "text": "Ficar bronzeado, sarado e suculento"
+    },
+    {
+      "id": "caixa-absurda-w-106",
+      "text": "Fazer \"oinc oinc\" igual um porquinho safado"
+    },
+    {
+      "id": "caixa-absurda-w-107",
+      "text": "Comédia cristã boa e limpa"
+    },
+    {
+      "id": "caixa-absurda-w-108",
+      "text": "Jornalismo investigativo contundente"
+    },
+    {
+      "id": "caixa-absurda-w-109",
+      "text": "Passar um dia maravilhoso no zoológico"
+    },
+    {
+      "id": "caixa-absurda-w-110",
+      "text": "Não ter pernas, só dedos do pé"
+    },
+    {
+      "id": "caixa-absurda-w-111",
+      "text": "Ter trinta filhos chamados Enzo"
+    },
+    {
+      "id": "caixa-absurda-w-112",
+      "text": "Comer sanduíche de atum com meus branquelos favoritos"
+    },
+    {
+      "id": "caixa-absurda-w-113",
+      "text": "O aplicativo do SUS"
+    },
+    {
+      "id": "caixa-absurda-w-114",
+      "text": "Subir uma colina coberta de sêmen de urso gritando \"Eu sou a rainha da floresta!\""
+    },
+    {
+      "id": "caixa-absurda-w-115",
+      "text": "Nuggetcesta, o jogo em que você joga um nugget numa cesta"
+    },
+    {
+      "id": "caixa-absurda-w-116",
+      "text": "Quantas rosquinhas eu consigo enfiar no meu pênis"
+    },
+    {
+      "id": "caixa-absurda-w-117",
+      "text": "O silêncio da floresta"
+    },
+    {
+      "id": "caixa-absurda-w-118",
+      "text": "Assoprar, assoprar e chupar meu padrasto"
+    },
+    {
+      "id": "caixa-absurda-w-119",
+      "text": "Caçar homens brancos por esporte"
+    },
+    {
+      "id": "caixa-absurda-w-120",
+      "text": "Dinheiro pra calar a boca"
+    },
+    {
+      "id": "caixa-absurda-w-121",
+      "text": "Interromper mulheres"
+    },
+    {
+      "id": "caixa-absurda-w-122",
+      "text": "O Jeremias e seu corpo idiota, irritante, burro, duro e lindo"
+    },
+    {
+      "id": "caixa-absurda-w-123",
+      "text": "Jörmungandr, a Serpente do Mundo"
+    },
+    {
+      "id": "caixa-absurda-w-124",
+      "text": "Brinquedos soviéticos de madeira sem alegria nenhuma"
+    },
+    {
+      "id": "caixa-absurda-w-125",
+      "text": "Só uma barrinha de cereal no almoço"
+    },
+    {
+      "id": "caixa-absurda-w-126",
+      "text": "O Kanye West, mas se ele fosse um velho fazendeiro japonês"
+    },
+    {
+      "id": "caixa-absurda-w-127",
+      "text": "Churrasco coreano"
+    },
+    {
+      "id": "caixa-absurda-w-128",
+      "text": "Levar um país à guerra com falsos pretextos"
+    },
+    {
+      "id": "caixa-absurda-w-129",
+      "text": "Guiar crianças por aí com uma flauta mágica"
+    },
+    {
+      "id": "caixa-absurda-w-130",
+      "text": "Deixar essa buceta respirar"
+    },
+    {
+      "id": "caixa-absurda-w-131",
+      "text": "Deixar esse perdedor me chupar"
+    },
+    {
+      "id": "caixa-absurda-w-132",
+      "text": "Lamber a privada como a Senhora manda"
+    },
+    {
+      "id": "caixa-absurda-w-133",
+      "text": "A vida"
+    },
+    {
+      "id": "caixa-absurda-w-134",
+      "text": "Hidratante"
+    },
+    {
+      "id": "caixa-absurda-w-135",
+      "text": "Amar a pátria acima de tudo"
+    },
+    {
+      "id": "caixa-absurda-w-136",
+      "text": "Magic: The Gathering"
+    },
+    {
+      "id": "caixa-absurda-w-137",
+      "text": "Fazer contato visual direto com o cu de um cavalo"
+    },
+    {
+      "id": "caixa-absurda-w-138",
+      "text": "Mark Zuckerberg"
+    },
+    {
+      "id": "caixa-absurda-w-139",
+      "text": "Talvez me envolver um pouquinho com venda de heroína de vez em quando"
+    },
+    {
+      "id": "caixa-absurda-w-140",
+      "text": "Melania Trump"
+    },
+    {
+      "id": "caixa-absurda-w-141",
+      "text": "Matar nossos pais"
+    },
+    {
+      "id": "caixa-absurda-w-142",
+      "text": "Meu parça Jeferson"
+    },
+    {
+      "id": "caixa-absurda-w-143",
+      "text": "Minha filha dando pro meu namorado"
+    },
+    {
+      "id": "caixa-absurda-w-144",
+      "text": "O volume na calça do meu professor de matemática"
+    },
+    {
+      "id": "caixa-absurda-w-145",
+      "text": "Minha bunda secreta"
+    },
+    {
+      "id": "caixa-absurda-w-146",
+      "text": "Os amigos babacas do meu filho"
+    },
+    {
+      "id": "caixa-absurda-w-147",
+      "text": "O pauzão do marido do meu filho"
+    },
+    {
+      "id": "caixa-absurda-w-148",
+      "text": "Minha esposa! (com voz de Borat)"
+    },
+    {
+      "id": "caixa-absurda-w-149",
+      "text": "Papai pelado"
+    },
+    {
+      "id": "caixa-absurda-w-150",
+      "text": "Netflix"
+    },
+    {
+      "id": "caixa-absurda-w-151",
+      "text": "Uma nova prova de DNA que inocenta o O.J. Simpson"
+    },
+    {
+      "id": "caixa-absurda-w-152",
+      "text": "Mamilos do tamanho de CDs"
+    },
+    {
+      "id": "caixa-absurda-w-153",
+      "text": "Não é da porra da sua conta"
+    },
+    {
+      "id": "caixa-absurda-w-154",
+      "text": "Atividades não sexuais, como patinar"
+    },
+    {
+      "id": "caixa-absurda-w-155",
+      "text": "Não fazer parte da vida do meu filho"
+    },
+    {
+      "id": "caixa-absurda-w-156",
+      "text": "Oral"
+    },
+    {
+      "id": "caixa-absurda-w-157",
+      "text": "Dever muito dinheiro para umas pessoas muito más"
+    },
+    {
+      "id": "caixa-absurda-w-158",
+      "text": "Pânico e confusão"
+    },
+    {
+      "id": "caixa-absurda-w-159",
+      "text": "Mijar nas calça"
+    },
+    {
+      "id": "caixa-absurda-w-160",
+      "text": "Política"
+    },
+    {
+      "id": "caixa-absurda-w-161",
+      "text": "Rebolar a xereca"
+    },
+    {
+      "id": "caixa-absurda-w-162",
+      "text": "Preparar meu cu pro sexo"
+    },
+    {
+      "id": "caixa-absurda-w-163",
+      "text": "Fingir que golfe é divertido"
+    },
+    {
+      "id": "caixa-absurda-w-164",
+      "text": "Prisão"
+    },
+    {
+      "id": "caixa-absurda-w-165",
+      "text": "Tirar um guaxinim doente e coberto de merda da privada e cuidar dele até ficar bom"
+    },
+    {
+      "id": "caixa-absurda-w-166",
+      "text": "Abrir as bandas da bunda pro peido sair mais baixinho"
+    },
+    {
+      "id": "caixa-absurda-w-167",
+      "text": "Levantar meu peito pra lamber o mamilo"
+    },
+    {
+      "id": "caixa-absurda-w-168",
+      "text": "Deixar a louça suja na pia e torcer pra alguém resolver"
+    },
+    {
+      "id": "caixa-absurda-w-169",
+      "text": "Roupa masculina de qualidade e preço justo"
+    },
+    {
+      "id": "caixa-absurda-w-170",
+      "text": "Reparação pela escravidão"
+    },
+    {
+      "id": "caixa-absurda-w-171",
+      "text": "Representar toda a comunidade negra"
+    },
+    {
+      "id": "caixa-absurda-w-172",
+      "text": "Respeitar as mulheres"
+    },
+    {
+      "id": "caixa-absurda-w-173",
+      "text": "Esfregar meu grelo com uma pistola"
+    },
+    {
+      "id": "caixa-absurda-w-174",
+      "text": "Sanduíche"
+    },
+    {
+      "id": "caixa-absurda-w-175",
+      "text": "A Lista de Schindler"
+    },
+    {
+      "id": "caixa-absurda-w-176",
+      "text": "Impor limites aos colegas de trabalho"
+    },
+    {
+      "id": "caixa-absurda-w-177",
+      "text": "Costurar dois hamsters pra fazer um Hamster Duplo Supremo"
+    },
+    {
+      "id": "caixa-absurda-w-178",
+      "text": "Merda"
+    },
+    {
+      "id": "caixa-absurda-w-179",
+      "text": "Cagar perfeitamente dentro de um pão de cachorro-quente"
+    },
+    {
+      "id": "caixa-absurda-w-180",
+      "text": "Soltar devagar um peidão ao longo de dois minutos"
+    },
+    {
+      "id": "caixa-absurda-w-181",
+      "text": "Vadias, putas e piranhas"
+    },
+    {
+      "id": "caixa-absurda-w-182",
+      "text": "Pratinhos, ou tapas, se preferir"
+    },
+    {
+      "id": "caixa-absurda-w-183",
+      "text": "Algum branquelo filho da puta"
+    },
+    {
+      "id": "caixa-absurda-w-184",
+      "text": "Um enforcamentozinho de leve"
+    },
+    {
+      "id": "caixa-absurda-w-185",
+      "text": "Dançar quadrilha com outros racistas"
+    },
+    {
+      "id": "caixa-absurda-w-186",
+      "text": "Grampear uma borboleta numa vaca"
+    },
+    {
+      "id": "caixa-absurda-w-187",
+      "text": "Manter-se hidratado"
+    },
+    {
+      "id": "caixa-absurda-w-188",
+      "text": "Enfiar meu pau duro de rato na buceta molhada de rata da minha namorada"
+    },
+    {
+      "id": "caixa-absurda-w-189",
+      "text": "Trocar a batata frita por batata-doce por R$ 2"
+    },
+    {
+      "id": "caixa-absurda-w-190",
+      "text": "Chupar o caviar direto da buceta de um peixe"
+    },
+    {
+      "id": "caixa-absurda-w-191",
+      "text": "De repente ficar muito triste por 40 anos"
+    },
+    {
+      "id": "caixa-absurda-w-192",
+      "text": "Duelo de espadas"
+    },
+    {
+      "id": "caixa-absurda-w-193",
+      "text": "Dar uma cagada"
+    },
+    {
+      "id": "caixa-absurda-w-194",
+      "text": "Piche"
+    },
+    {
+      "id": "caixa-absurda-w-195",
+      "text": "O Destruidor de Cus 3000"
+    },
+    {
+      "id": "caixa-absurda-w-196",
+      "text": "O incrível poder do Senhor"
+    },
+    {
+      "id": "caixa-absurda-w-197",
+      "text": "O garoto que chupa os peidos da minha calça de moletom"
+    },
+    {
+      "id": "caixa-absurda-w-198",
+      "text": "A guerra racial que está por vir"
+    },
+    {
+      "id": "caixa-absurda-w-199",
+      "text": "O clima político atual"
+    },
+    {
+      "id": "caixa-absurda-w-200",
+      "text": "Os sapatos mais fofos da porra que eu já vi"
+    },
+    {
+      "id": "caixa-absurda-w-201",
+      "text": "O fim de toda a vida na Terra"
+    },
+    {
+      "id": "caixa-absurda-w-202",
+      "text": "O fato de que o tempo está andando pra trás agora e ninguém está percebendo"
+    },
+    {
+      "id": "caixa-absurda-w-203",
+      "text": "A dura realidade de que todos os cavalos são pessoas fantasiadas de cavalo"
+    },
+    {
+      "id": "caixa-absurda-w-204",
+      "text": "O incrível Valdir, ele chupa seus mamilos"
+    },
+    {
+      "id": "caixa-absurda-w-205",
+      "text": "O tipo de pornô com cocô"
+    },
+    {
+      "id": "caixa-absurda-w-206",
+      "text": "O Rei dos Judeus"
+    },
+    {
+      "id": "caixa-absurda-w-207",
+      "text": "O fato pouco conhecido de que poloneses não sonham"
+    },
+    {
+      "id": "caixa-absurda-w-208",
+      "text": "O homem do porão"
+    },
+    {
+      "id": "caixa-absurda-w-209",
+      "text": "O homem que come eu e minha esposa"
+    },
+    {
+      "id": "caixa-absurda-w-210",
+      "text": "A Lua"
+    },
+    {
+      "id": "caixa-absurda-w-211",
+      "text": "O pelicano que um dia vai comer o bebê da Scarlett Johansson"
+    },
+    {
+      "id": "caixa-absurda-w-212",
+      "text": "A perseguição de budistas pelo governo do Vietnã do Sul apoiado pelos EUA"
+    },
+    {
+      "id": "caixa-absurda-w-213",
+      "text": "O prazer de ver meus meninos devorarem meu assado e saírem correndo pro mato"
+    },
+    {
+      "id": "caixa-absurda-w-214",
+      "text": "A pedra que deu nome ao The Rock"
+    },
+    {
+      "id": "caixa-absurda-w-215",
+      "text": "A maravilhosa colher gigante conhecida como \"concha\""
+    },
+    {
+      "id": "caixa-absurda-w-216",
+      "text": "O maior bebê do mundo, pesando mais de 300 quilos"
+    },
+    {
+      "id": "caixa-absurda-w-217",
+      "text": "O verme que comeu meu pênis e agora é meu pênis"
+    },
+    {
+      "id": "caixa-absurda-w-218",
+      "text": "Estes meus seios"
+    },
+    {
+      "id": "caixa-absurda-w-219",
+      "text": "Essa branquela chata pra caralho do trabalho"
+    },
+    {
+      "id": "caixa-absurda-w-220",
+      "text": "Essa criança que eu achei"
+    },
+    {
+      "id": "caixa-absurda-w-221",
+      "text": "Pensamentos e orações"
+    },
+    {
+      "id": "caixa-absurda-w-222",
+      "text": "Três homens e três cachorros-quentes"
+    },
+    {
+      "id": "caixa-absurda-w-223",
+      "text": "Arremessar um homem pelo pauzão dele"
+    },
+    {
+      "id": "caixa-absurda-w-224",
+      "text": "Estocar e gemer"
+    },
+    {
+      "id": "caixa-absurda-w-225",
+      "text": "Polegar, o Rei dos Dedos"
+    },
+    {
+      "id": "caixa-absurda-w-226",
+      "text": "Beijinhos azedos de um anão limão"
+    },
+    {
+      "id": "caixa-absurda-w-227",
+      "text": "Travolta"
+    },
+    {
+      "id": "caixa-absurda-w-228",
+      "text": "Árvores com pele humana"
+    },
+    {
+      "id": "caixa-absurda-w-229",
+      "text": "Jogar pobre contra pobre pra eles não prestarem atenção na desigualdade"
+    },
+    {
+      "id": "caixa-absurda-w-230",
+      "text": "Girar uma bengala, enfiar no cu e tirar o chapéu"
+    },
+    {
+      "id": "caixa-absurda-w-231",
+      "text": "Tios"
+    },
+    {
+      "id": "caixa-absurda-w-232",
+      "text": "Rola de coroa sem circuncisão"
+    },
+    {
+      "id": "caixa-absurda-w-233",
+      "text": "Violar a Convenção de Genebra"
+    },
+    {
+      "id": "caixa-absurda-w-234",
+      "text": "Voldemort"
+    },
+    {
+      "id": "caixa-absurda-w-235",
+      "text": "Compra de votos"
+    },
+    {
+      "id": "caixa-absurda-w-236",
+      "text": "O que parecia uma fábrica de armas químicas, mas era um hospital infantil"
+    },
+    {
+      "id": "caixa-absurda-w-237",
+      "text": "Mulheres em cargos de poder"
+    },
+    {
+      "id": "caixa-absurda-w-238",
+      "text": "Esse teu rabo fedido"
+    },
+    {
+      "id": "caixa-absurda-w-239",
+      "text": "Iogurte que geme de prazer enquanto você come"
+    },
+    {
+      "id": "caixa-absurda-w-240",
+      "text": "Seu bumbunzinho nessa calcinha"
+    },
+    {
+      "id": "caixa-absurda-w-241",
+      "text": "Sua boca"
+    },
+    {
+      "id": "caixa-absurda-w-242",
+      "text": "Buceta de rata gostosa gostosa gostosa gostosa"
+    },
+    {
+      "id": "caixa-absurda-w-243",
+      "text": "A cabeça sorridente e explodindo do JFK"
+    },
+    {
+      "id": "caixa-absurda-w-244",
+      "text": "Bater punheta vendo vídeo de decapitação do Estado Islâmico"
+    },
+    {
+      "id": "caixa-absurda-w-245",
+      "text": "Meu pai biológico"
+    },
+    {
+      "id": "caixa-absurda-w-246",
+      "text": "Escravidão"
+    },
+    {
+      "id": "caixa-absurda-w-247",
+      "text": "Papéis de gênero tradicionais"
+    }
+  ]
+}

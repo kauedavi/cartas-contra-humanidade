@@ -1,8 +1,9 @@
 import { createPile, emptyPile } from '../pile';
 import { MAX_NAME_LENGTH, createPlayer, isEligible, type Player, type PlayerId } from '../players';
+import { areKnownDecks, hasEnoughCards, libraryOf, selectDecks } from '../decks';
 import { fail, ok, type ActionResult } from '../result';
 import { MAX_PLAYERS, MIN_PLAYERS, isValidSettings, type GameSettings } from '../settings';
-import type { ActionContext, GameState } from '../state';
+import { activeLibrary, type ActionContext, type GameState } from '../state';
 import { beginRound } from './round';
 
 /**
@@ -34,6 +35,9 @@ export function addPlayer(
 export function updateSettings(state: GameState, settings: GameSettings): ActionResult {
   if (state.phase.kind !== 'lobby') return fail('wrong-phase');
   if (!isValidSettings(settings)) return fail('invalid-settings');
+  if (!areKnownDecks(state.decks, settings.excludedDeckIds)) return fail('invalid-settings');
+  const library = libraryOf(selectDecks(state.decks, settings.excludedDeckIds));
+  if (!hasEnoughCards(library)) return fail('not-enough-cards');
   return ok({ ...state, settings });
 }
 
@@ -41,13 +45,15 @@ export function updateSettings(state: GameState, settings: GameSettings): Action
 export function startGame(state: GameState, ctx: ActionContext): ActionResult {
   if (state.phase.kind !== 'lobby') return fail('wrong-phase');
   if (state.players.filter(isEligible).length < MIN_PLAYERS) return fail('not-enough-players');
+  const library = activeLibrary(state);
+  if (!hasEnoughCards(library)) return fail('not-enough-cards');
 
   return ok(
     beginRound(
       {
         ...state,
-        black: createPile(state.library.black, ctx.random),
-        white: createPile(state.library.white, ctx.random),
+        black: createPile(library.black, ctx.random),
+        white: createPile(library.white, ctx.random),
         roundNumber: 0,
         lastCzarId: null,
         lastRoundWinnerId: null,

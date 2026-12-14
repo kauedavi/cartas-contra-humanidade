@@ -1,0 +1,1264 @@
+{
+  "id": "caixa-azul",
+  "name": "Caixa Azul",
+  "language": "pt-BR",
+  "black": [
+    {
+      "id": "caixa-azul-b-001",
+      "text": "___ pode passar, mas ___ é para sempre.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-002",
+      "text": "___ nunca mais vai ser o mesmo depois de ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-003",
+      "text": "Duas da manhã na cidade que nunca dorme. A porta se abre e ela entra, com pernas até aqui. Algo nos olhos dela diz que ela está procurando ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-004",
+      "text": "Aventura. Romance. ___. Da Paramount Pictures: \"___\".",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-005",
+      "text": "E a sopa do dia é creme de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-006",
+      "text": "E essas asinhas de frango, vai querer suave, picante ou ___?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-007",
+      "text": "Terno Armani: R$ 5.000. Jantar para dois naquele restaurante chique: R$ 1.500. A cara dela quando você a surpreende com ___: não tem preço.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-008",
+      "text": "Atenção, clientes do Carrefour. Infelizmente, vamos fechar mais cedo por causa de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-009",
+      "text": "Por trás de todo homem poderoso existe ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-010",
+      "text": "Vadia, você é nojenta. Você é asquerosa. Você é ___. Vai pra casa, vadia.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-011",
+      "text": "Venha para Dubai, onde você pode relaxar em spas mundialmente famosos, curtir a vida noturna ou simplesmente aproveitar ___ à beira da piscina.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-012",
+      "text": "Porra, Gérson. Você não pode resolver todo problema com ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-013",
+      "text": "Querido Líder Kim Jong-un, nossa aldeia louva sua infinita sabedoria com uma humilde oferenda de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-014",
+      "text": "Não mexe comigo! Eu estou literalmente ___ agora.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-015",
+      "text": "Prove o sabor mais radical da Fanta até hoje: Fanta ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-016",
+      "text": "Falta energia? Às vezes parece que o mundo todo é ___? Pergunte ao seu médico sobre Rivotril.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-017",
+      "text": "Não esqueçam! A partir desta semana, a sexta-feira casual passa a ser oficialmente a \"sexta-feira de ___\".",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-018",
+      "text": "Relaxa, garoto. Melhora. Eu convivo com ___ há 20 anos.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-019",
+      "text": "Cada passo em direção a ___ me deixa um pouquinho mais perto de ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-020",
+      "text": "Todo mundo de mãos dadas e olhos fechados. Estão sentindo? É a presença de ___ nesta sala.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-021",
+      "text": "Esqueça tudo o que você sabe sobre ___, porque agora turbinamos com ___!",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-022",
+      "text": "Prepare-se para o filme do verão! Um policial segue as regras. O outro só se importa com uma coisa: ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-023",
+      "text": "Tendo o pior dia DA VIDA. #___",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-024",
+      "text": "Ouçam minha voz, mortais! Sou o deus de ___ e não vou tolerar ___!",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-025",
+      "text": "Me ajuda, doutor, estou com ___ no meu cu!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-026",
+      "text": "Aqui na Academia para Crianças Superdotadas, os alunos exploram ___ no seu próprio ritmo.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-027",
+      "text": "Oi, gente! Meu nome é Kéllen, moro na Barra da Tijuca, curto ___ e amo curtir a vida.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-028",
+      "text": "Oi, aqui é o Jorge da contabilidade. Notamos uma despesa de R$ 1.200 com a descrição \"___\". Pode explicar?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-029",
+      "text": "Amor, tem uma fantasia nova que eu quero tentar hoje! Você pode ser ___ e eu vou ser ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-030",
+      "text": "Como eu compenso meu pinto minúsculo?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-031",
+      "text": "Eu me tornei ___, o destruidor de ___!",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-032",
+      "text": "Não quero me gabar, mas me chamam de Pelé de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-033",
+      "text": "Tenho uma regra rígida. Primeiro encontro, jantar. Segundo encontro, beijo. Terceiro encontro, ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-034",
+      "text": "Eu ralo o dia inteiro por essa família, e é isso que eu encontro quando chego em casa? ___?!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-035",
+      "text": "Sou a Miss Goiás, e se eu pudesse melhorar o mundo mudando uma coisa, eu acabaria com ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-036",
+      "text": "Acho que estou chapado, porque estou completamente hipnotizado por ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-037",
+      "text": "Sinto muito, dona Cida, mas não havia nada que pudéssemos fazer. Às 4h15 desta manhã, seu filho sucumbiu a ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-038",
+      "text": "Sinto muito, senhor, mas não permitimos ___ no clube.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-039",
+      "text": "Se você não aguenta ___, é melhor ficar longe de ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-040",
+      "text": "Se você tivesse que descrever o Czar com só uma das cartas da sua mão, qual seria?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-041",
+      "text": "Em seu exílio, Dom Pedro II alertou os brasileiros sobre os perigos de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-042",
+      "text": "Em troca da minha alma, o Diabo me prometeu ___, mas tudo o que recebi foi ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-043",
+      "text": "No princípio havia ___. E o Senhor disse: \"Haja ___\".",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-044",
+      "text": "No novo filme do John Wick, o Keanu Reeves precisa enfrentar ninjas enquanto lida com ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-045",
+      "text": "Ele espreita na noite. Tem fome de carne. Neste verão, ninguém está a salvo de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-046",
+      "text": "Joãozinho é um menino solitário. Mas, quando descobre uma porta secreta no sótão, ele conhece um novo amigo mágico: ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-047",
+      "text": "A vida na pista é dura. Por isso eu nunca saio de casa sem ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-048",
+      "text": "Escuta, Gérson, eu gosto de você. Mas, se quer aquela sala da diretoria, vai ter que me mostrar ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-049",
+      "text": "Mamãe consegue o que Mamãe quer, e Mamãe quer ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-050",
+      "text": "Cara, isso é palhaçada. Foda-se ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-051",
+      "text": "Meu avô começou do nada. Quando chegou a este país, tudo o que tinha eram os sapatos nos pés e ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-052",
+      "text": "O livro do mês do clube de leitura é \"___ para ___: uma história de esperança\".",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-053",
+      "text": "Os pais estão preocupados com uma nova moda do YouTube chamada \"Desafio ___\".",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-054",
+      "text": "Paciente apresenta ___. Provavelmente resultado de ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-055",
+      "text": "A puberdade é uma época de mudanças. Você pode notar pelos crescendo em lugares novos. Pode desenvolver interesse por ___. Isso é normal.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-056",
+      "text": "Ela passa a noite acordada pela diversão. Eu passo a noite acordado por ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-057",
+      "text": "Os japoneses desenvolveram uma versão menor e mais eficiente de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-058",
+      "text": "As seis coisas sem as quais eu não vivo: oxigênio, Instagram, chocolate, Netflix, amigos e ___ KKKK!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-059",
+      "text": "Aqui é o Brasil. Se você não trabalha duro, não vence na vida. Não me importa se você é preto, branco, roxo ou ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-060",
+      "text": "Estou no auge da vida. Sou jovem, gostoso e cheio de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-061",
+      "text": "O álbum mais quente do ano é \"___\", de ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-062",
+      "text": "Hoje à noite vamos transar. E depois, se você quiser, um pouquinho de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-063",
+      "text": "Nunca encontramos ___, mas pelo caminho aprendemos muito sobre ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-064",
+      "text": "Bom, se ___ é bom o suficiente para ___, é bom o suficiente pra mim.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-065",
+      "text": "E então, o que você tem a dizer, Kevin? É a terceira vez que você vem parar na diretoria por causa de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-066",
+      "text": "O novo filme do Wes Anderson conta a história de uma criança precoce aprendendo a lidar com ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-067",
+      "text": "O que me fez broxar?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-068",
+      "text": "O que é divertido até ficar esquisito?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-069",
+      "text": "O que está deixando o clima constrangedor na sauna?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-070",
+      "text": "UHUUU! Puta merda, como eu amo ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-071",
+      "text": "Por que eu estou sem grana?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-072",
+      "text": "Por que você não transa mais comigo? É por causa de ___?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-073",
+      "text": "Tá todo mundo pronto? Eu sou o Luciano Huck, e este é o Caldeirão de ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-074",
+      "text": "Sua mãe é tão gorda que ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-075",
+      "text": "Você não está sozinho. Milhões de brasileiros lutam contra ___ todos os dias.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-076",
+      "text": "Gente, vi um filme muito doido ontem. Começa com ___, depois tem umas coisas sobre ___ e termina com ___.",
+      "pick": 3
+    },
+    {
+      "id": "caixa-azul-b-077",
+      "text": "Sabe, depois que você supera ___, ___ nem é tão ruim.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-azul-b-078",
+      "text": "Você não vai acreditar nesses 15 erros de gravação hilários de ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-azul-b-079",
+      "text": "Vocês já viram a mulher barbada! Já viram o anel de fogo! Agora, senhoras e senhores, contemplem ___!",
+      "pick": 1
+    }
+  ],
+  "white": [
+    {
+      "id": "caixa-azul-w-001",
+      "text": "10 fatos incríveis sobre o ânus"
+    },
+    {
+      "id": "caixa-azul-w-002",
+      "text": "Um drop tão pesado que rasga a abóbada celeste e revela a face de Deus"
+    },
+    {
+      "id": "caixa-azul-w-003",
+      "text": "Um bando de idiotas jogando um jogo de cartas em vez de interagir como pessoas normais"
+    },
+    {
+      "id": "caixa-azul-w-004",
+      "text": "Uma bundada de doces"
+    },
+    {
+      "id": "caixa-azul-w-005",
+      "text": "Um compromisso com a contratação de talentos diversos"
+    },
+    {
+      "id": "caixa-azul-w-006",
+      "text": "Uma necessidade constante de validação"
+    },
+    {
+      "id": "caixa-azul-w-007",
+      "text": "Uma coisinha louca chamada amor"
+    },
+    {
+      "id": "caixa-azul-w-008",
+      "text": "Um passo de dança que é basicamente sexo"
+    },
+    {
+      "id": "caixa-azul-w-009",
+      "text": "Uma salada decepcionante"
+    },
+    {
+      "id": "caixa-azul-w-010",
+      "text": "Uma cara cheia de porra de cavalo"
+    },
+    {
+      "id": "caixa-azul-w-011",
+      "text": "Um peido"
+    },
+    {
+      "id": "caixa-azul-w-012",
+      "text": "Um bebezão gigante e talcado"
+    },
+    {
+      "id": "caixa-azul-w-013",
+      "text": "Uma conspiração global de bilionários pedófilos"
+    },
+    {
+      "id": "caixa-azul-w-014",
+      "text": "Uma quantidade desesperadora de aranhas"
+    },
+    {
+      "id": "caixa-azul-w-015",
+      "text": "Um cavalo sem pernas"
+    },
+    {
+      "id": "caixa-azul-w-016",
+      "text": "Um beijo na boca"
+    },
+    {
+      "id": "caixa-azul-w-017",
+      "text": "Uma vadiazinha burra pra caralho"
+    },
+    {
+      "id": "caixa-azul-w-018",
+      "text": "Um homem tão descolado que anda de moto"
+    },
+    {
+      "id": "caixa-azul-w-019",
+      "text": "Um bueiro"
+    },
+    {
+      "id": "caixa-azul-w-020",
+      "text": "Uma boca cheia de maionese de batata"
+    },
+    {
+      "id": "caixa-azul-w-021",
+      "text": "Uma jornada espiritual à base de ayahuasca"
+    },
+    {
+      "id": "caixa-azul-w-022",
+      "text": "Um entregador de pizza que fez merda"
+    },
+    {
+      "id": "caixa-azul-w-023",
+      "text": "Um motivo para não se matar"
+    },
+    {
+      "id": "caixa-azul-w-024",
+      "text": "Um burrito que se esquenta sozinho no micro-ondas"
+    },
+    {
+      "id": "caixa-azul-w-025",
+      "text": "Um goblin sexual com um pênis de parque de diversões"
+    },
+    {
+      "id": "caixa-azul-w-026",
+      "text": "Uma equipe de advogados"
+    },
+    {
+      "id": "caixa-azul-w-027",
+      "text": "Um tolete"
+    },
+    {
+      "id": "caixa-azul-w-028",
+      "text": "Um senhor da guerra ugandense"
+    },
+    {
+      "id": "caixa-azul-w-029",
+      "text": "Um mulherão da porra"
+    },
+    {
+      "id": "caixa-azul-w-030",
+      "text": "Um tipo totalmente novo de pornô"
+    },
+    {
+      "id": "caixa-azul-w-031",
+      "text": "Uma mulher muito mais forte do que eu"
+    },
+    {
+      "id": "caixa-azul-w-032",
+      "text": "Uma mulher"
+    },
+    {
+      "id": "caixa-azul-w-033",
+      "text": "Um jeito sem risco de ganhar R$ 2.000 sem sair de casa"
+    },
+    {
+      "id": "caixa-azul-w-034",
+      "text": "Reconhecer que estamos pisando em terras indígenas não demarcadas"
+    },
+    {
+      "id": "caixa-azul-w-035",
+      "text": "África"
+    },
+    {
+      "id": "caixa-azul-w-036",
+      "text": "Todas as solteiras"
+    },
+    {
+      "id": "caixa-azul-w-037",
+      "text": "Todas essas almofadas decorativas"
+    },
+    {
+      "id": "caixa-azul-w-038",
+      "text": "Quase dar dinheiro para um morador de rua"
+    },
+    {
+      "id": "caixa-azul-w-039",
+      "text": "Sarcasmo ambíguo"
+    },
+    {
+      "id": "caixa-azul-w-040",
+      "text": "Uma incapacidade de criar relações significativas"
+    },
+    {
+      "id": "caixa-azul-w-041",
+      "text": "Um povo oprimido com uma cultura vibrante"
+    },
+    {
+      "id": "caixa-azul-w-042",
+      "text": "Uma variedade enorme de queijos"
+    },
+    {
+      "id": "caixa-azul-w-043",
+      "text": "Uma festa de quinze anos inesquecível"
+    },
+    {
+      "id": "caixa-azul-w-044",
+      "text": "Uma história ininterrupta de imperialismo e exploração"
+    },
+    {
+      "id": "caixa-azul-w-045",
+      "text": "Fissuras anais inacreditáveis"
+    },
+    {
+      "id": "caixa-azul-w-046",
+      "text": "A pederastia na Grécia Antiga"
+    },
+    {
+      "id": "caixa-azul-w-047",
+      "text": "Hipsters com cabeça de anjo ardendo pela antiga conexão celestial com o dínamo estrelado da maquinaria da noite"
+    },
+    {
+      "id": "caixa-azul-w-048",
+      "text": "Do cu pra boca"
+    },
+    {
+      "id": "caixa-azul-w-049",
+      "text": "Joelhos ao contrário"
+    },
+    {
+      "id": "caixa-azul-w-050",
+      "text": "Camarão estragado pra pobre"
+    },
+    {
+      "id": "caixa-azul-w-051",
+      "text": "Banhar-se em sangue lunar e dançar ao redor do carvalho ancestral"
+    },
+    {
+      "id": "caixa-azul-w-052",
+      "text": "Ser uma péssima mãe"
+    },
+    {
+      "id": "caixa-azul-w-053",
+      "text": "Ter nove anos de idade"
+    },
+    {
+      "id": "caixa-azul-w-054",
+      "text": "Ser popular e bom de esporte"
+    },
+    {
+      "id": "caixa-azul-w-055",
+      "text": "Estar triste e com tesão"
+    },
+    {
+      "id": "caixa-azul-w-056",
+      "text": "Ser adorado como o único Deus verdadeiro"
+    },
+    {
+      "id": "caixa-azul-w-057",
+      "text": "O querido astro da TV Bill Cosby"
+    },
+    {
+      "id": "caixa-azul-w-058",
+      "text": "Blackface"
+    },
+    {
+      "id": "caixa-azul-w-059",
+      "text": "Chupar um homem rico e feio"
+    },
+    {
+      "id": "caixa-azul-w-060",
+      "text": "Boquete pra todo mundo"
+    },
+    {
+      "id": "caixa-azul-w-061",
+      "text": "Sexo vaginal sem graça"
+    },
+    {
+      "id": "caixa-azul-w-062",
+      "text": "Quicar pra cima e pra baixo"
+    },
+    {
+      "id": "caixa-azul-w-063",
+      "text": "Balas"
+    },
+    {
+      "id": "caixa-azul-w-064",
+      "text": "Gozar dentro de uma melancia"
+    },
+    {
+      "id": "caixa-azul-w-065",
+      "text": "Coisas de bunda"
+    },
+    {
+      "id": "caixa-azul-w-066",
+      "text": "Câncer"
+    },
+    {
+      "id": "caixa-azul-w-067",
+      "text": "Mudar a opinião de alguém com lógica e fatos"
+    },
+    {
+      "id": "caixa-azul-w-068",
+      "text": "O Conselho Tutelar"
+    },
+    {
+      "id": "caixa-azul-w-069",
+      "text": "Pensão alimentícia"
+    },
+    {
+      "id": "caixa-azul-w-070",
+      "text": "Sonegar imposto"
+    },
+    {
+      "id": "caixa-azul-w-071",
+      "text": "Leis sensatas de controle de armas"
+    },
+    {
+      "id": "caixa-azul-w-072",
+      "text": "Olhos chapados de ópio"
+    },
+    {
+      "id": "caixa-azul-w-073",
+      "text": "Ansiedade social paralisante"
+    },
+    {
+      "id": "caixa-azul-w-074",
+      "text": "Chorar, cagar e comer espaguete"
+    },
+    {
+      "id": "caixa-azul-w-075",
+      "text": "Garotos fofos"
+    },
+    {
+      "id": "caixa-azul-w-076",
+      "text": "Cortar as pernas de um flamingo com uma tesoura de jardim"
+    },
+    {
+      "id": "caixa-azul-w-077",
+      "text": "Papai"
+    },
+    {
+      "id": "caixa-azul-w-078",
+      "text": "O cartão de crédito do papai"
+    },
+    {
+      "id": "caixa-azul-w-079",
+      "text": "Meu ovo"
+    },
+    {
+      "id": "caixa-azul-w-080",
+      "text": "Esses peitão"
+    },
+    {
+      "id": "caixa-azul-w-081",
+      "text": "Depressão"
+    },
+    {
+      "id": "caixa-azul-w-082",
+      "text": "Fazer as coisas certas com os mamilos dela"
+    },
+    {
+      "id": "caixa-azul-w-083",
+      "text": "Caquinha"
+    },
+    {
+      "id": "caixa-azul-w-084",
+      "text": "Beber com moderação"
+    },
+    {
+      "id": "caixa-azul-w-085",
+      "text": "Comer junto como uma porra de família pelo menos uma vez"
+    },
+    {
+      "id": "caixa-azul-w-086",
+      "text": "Ovos"
+    },
+    {
+      "id": "caixa-azul-w-087",
+      "text": "Gozar dentro da esposa de outro homem"
+    },
+    {
+      "id": "caixa-azul-w-088",
+      "text": "Ejacular abelhas vivas, e as abelhas estão bravas"
+    },
+    {
+      "id": "caixa-azul-w-089",
+      "text": "Existir como uma pessoa não branca"
+    },
+    {
+      "id": "caixa-azul-w-090",
+      "text": "Pombos explosivos"
+    },
+    {
+      "id": "caixa-azul-w-091",
+      "text": "Cair dentro da privada"
+    },
+    {
+      "id": "caixa-azul-w-092",
+      "text": "Descobrir como transar com um golfinho"
+    },
+    {
+      "id": "caixa-azul-w-093",
+      "text": "Encher o ânus de um homem com concreto"
+    },
+    {
+      "id": "caixa-azul-w-094",
+      "text": "Sorvete de graça, mano"
+    },
+    {
+      "id": "caixa-azul-w-095",
+      "text": "Endro fresquinho da varanda"
+    },
+    {
+      "id": "caixa-azul-w-096",
+      "text": "Foder um cadáver até ele voltar à vida"
+    },
+    {
+      "id": "caixa-azul-w-097",
+      "text": "O pau grosso e sem circuncisão do Gérson"
+    },
+    {
+      "id": "caixa-azul-w-098",
+      "text": "Não fazer a menor ideia do que está acontecendo"
+    },
+    {
+      "id": "caixa-azul-w-099",
+      "text": "O DNA do Gengis Khan"
+    },
+    {
+      "id": "caixa-azul-w-100",
+      "text": "Ser pego pela polícia e ir pra cadeia"
+    },
+    {
+      "id": "caixa-azul-w-101",
+      "text": "Mandar ver para derrotar os hunos"
+    },
+    {
+      "id": "caixa-azul-w-102",
+      "text": "Ser despejado"
+    },
+    {
+      "id": "caixa-azul-w-103",
+      "text": "Ficar ofendido"
+    },
+    {
+      "id": "caixa-azul-w-104",
+      "text": "Levar um tiro da polícia"
+    },
+    {
+      "id": "caixa-azul-w-105",
+      "text": "Espermatozoides gigantes do espaço sideral"
+    },
+    {
+      "id": "caixa-azul-w-106",
+      "text": "Cair de boca numa mulher, descobrir que a vagina dela é cheia de olhos e curtir muito isso"
+    },
+    {
+      "id": "caixa-azul-w-107",
+      "text": "Entrar em casa em algum momento por causa dos mosquitos"
+    },
+    {
+      "id": "caixa-azul-w-108",
+      "text": "Ir a uma reunião da turma da escola chapado de cetamina"
+    },
+    {
+      "id": "caixa-azul-w-109",
+      "text": "Gringos"
+    },
+    {
+      "id": "caixa-azul-w-110",
+      "text": "As opiniões da Gwyneth Paltrow"
+    },
+    {
+      "id": "caixa-azul-w-111",
+      "text": "Estar morto há um tempinho"
+    },
+    {
+      "id": "caixa-azul-w-112",
+      "text": "O quão incrível eu sou"
+    },
+    {
+      "id": "caixa-azul-w-113",
+      "text": "Creme da imortalidade"
+    },
+    {
+      "id": "caixa-azul-w-114",
+      "text": "Injetar anfetamina num braço e tranquilizante de cavalo no outro"
+    },
+    {
+      "id": "caixa-azul-w-115",
+      "text": "Provas irrefutáveis de que Deus existe"
+    },
+    {
+      "id": "caixa-azul-w-116",
+      "text": "Porra"
+    },
+    {
+      "id": "caixa-azul-w-117",
+      "text": "Couve"
+    },
+    {
+      "id": "caixa-azul-w-118",
+      "text": "Calça cáqui"
+    },
+    {
+      "id": "caixa-azul-w-119",
+      "text": "Reis musculosos coreanos"
+    },
+    {
+      "id": "caixa-azul-w-120",
+      "text": "Soltar 20 anos de peidos acumulados"
+    },
+    {
+      "id": "caixa-azul-w-121",
+      "text": "Tipo, um milhão de jacarés"
+    },
+    {
+      "id": "caixa-azul-w-122",
+      "text": "Muitos e muitos abortos"
+    },
+    {
+      "id": "caixa-azul-w-123",
+      "text": "Maximizar o ROI em gestão de riscos da cadeia de suprimentos e operações"
+    },
+    {
+      "id": "caixa-azul-w-124",
+      "text": "Sexo sem sentido"
+    },
+    {
+      "id": "caixa-azul-w-125",
+      "text": "Mediocridade"
+    },
+    {
+      "id": "caixa-azul-w-126",
+      "text": "Dor nas articulações de moderada a intensa"
+    },
+    {
+      "id": "caixa-azul-w-127",
+      "text": "O novo namorado da mamãe"
+    },
+    {
+      "id": "caixa-azul-w-128",
+      "text": "O pinto idiota do meu namorado"
+    },
+    {
+      "id": "caixa-azul-w-129",
+      "text": "Meu gato que morreu"
+    },
+    {
+      "id": "caixa-azul-w-130",
+      "text": "A cara idiota do caralho do meu pai"
+    },
+    {
+      "id": "caixa-azul-w-131",
+      "text": "A chuteira do meu filho morto"
+    },
+    {
+      "id": "caixa-azul-w-132",
+      "text": "Minha primeira menstruação"
+    },
+    {
+      "id": "caixa-azul-w-133",
+      "text": "O mijo do meu amante"
+    },
+    {
+      "id": "caixa-azul-w-134",
+      "text": "Minha mãe, QUE ESTÁ SENDO UMA VACA AGORA"
+    },
+    {
+      "id": "caixa-azul-w-135",
+      "text": "Minha masmorra sexual"
+    },
+    {
+      "id": "caixa-azul-w-136",
+      "text": "Meu corpo nu e vergonhoso"
+    },
+    {
+      "id": "caixa-azul-w-137",
+      "text": "Meu filho inútil"
+    },
+    {
+      "id": "caixa-azul-w-138",
+      "text": "Os maiores sucessos do Fábio Jr."
+    },
+    {
+      "id": "caixa-azul-w-139",
+      "text": "Nunca mais fazer sexo"
+    },
+    {
+      "id": "caixa-azul-w-140",
+      "text": "Sem roupa, pênis na vagina"
+    },
+    {
+      "id": "caixa-azul-w-141",
+      "text": "Não acreditar em girafas"
+    },
+    {
+      "id": "caixa-azul-w-142",
+      "text": "Uma noite inesquecível de paixão"
+    },
+    {
+      "id": "caixa-azul-w-143",
+      "text": "Peitões de outro mundo"
+    },
+    {
+      "id": "caixa-azul-w-144",
+      "text": "Corujas, as predadoras perfeitas"
+    },
+    {
+      "id": "caixa-azul-w-145",
+      "text": "Fazer xixi no bumbum de uma garota pra fazer um bebê"
+    },
+    {
+      "id": "caixa-azul-w-146",
+      "text": "Batata"
+    },
+    {
+      "id": "caixa-azul-w-147",
+      "text": "Fingir ser hétero"
+    },
+    {
+      "id": "caixa-azul-w-148",
+      "text": "Príncipe Ali, fabuloso ele, Ali Ababwa"
+    },
+    {
+      "id": "caixa-azul-w-149",
+      "text": "Buceta"
+    },
+    {
+      "id": "caixa-azul-w-150",
+      "text": "Rasgar um cachorro ao meio"
+    },
+    {
+      "id": "caixa-azul-w-151",
+      "text": "Robôs que só querem curtir"
+    },
+    {
+      "id": "caixa-azul-w-152",
+      "text": "Supertuberculose russa"
+    },
+    {
+      "id": "caixa-azul-w-153",
+      "text": "Ver minha aldeia queimada e minha família massacrada diante dos meus olhos"
+    },
+    {
+      "id": "caixa-azul-w-154",
+      "text": "Ver as coisas pela perspectiva do Hitler"
+    },
+    {
+      "id": "caixa-azul-w-155",
+      "text": "11 de setembro de 2001"
+    },
+    {
+      "id": "caixa-azul-w-156",
+      "text": "Tacar fogo nas minhas bolas e dar estrelinha até a Bahia"
+    },
+    {
+      "id": "caixa-azul-w-157",
+      "text": "Formas e cores"
+    },
+    {
+      "id": "caixa-azul-w-158",
+      "text": "Tubarões com pernas"
+    },
+    {
+      "id": "caixa-azul-w-159",
+      "text": "Cagar no chão todo como uma menina muito, muito má"
+    },
+    {
+      "id": "caixa-azul-w-160",
+      "text": "Sentar devagarinho num pepino"
+    },
+    {
+      "id": "caixa-azul-w-161",
+      "text": "Fumar crack, por exemplo"
+    },
+    {
+      "id": "caixa-azul-w-162",
+      "text": "Cheirar pó no pau duro de um palhaço"
+    },
+    {
+      "id": "caixa-azul-w-163",
+      "text": "Esportes"
+    },
+    {
+      "id": "caixa-azul-w-164",
+      "text": "Guardar um monte de nozes na minha buceta"
+    },
+    {
+      "id": "caixa-azul-w-165",
+      "text": "Entupir uma criança de pirulito até ela começar a se divertir"
+    },
+    {
+      "id": "caixa-azul-w-166",
+      "text": "Burro"
+    },
+    {
+      "id": "caixa-azul-w-167",
+      "text": "Que menino grandão"
+    },
+    {
+      "id": "caixa-azul-w-168",
+      "text": "Chupar todo o leite de um iaque"
+    },
+    {
+      "id": "caixa-azul-w-169",
+      "text": "Perda súbita do pênis"
+    },
+    {
+      "id": "caixa-azul-w-170",
+      "text": "Texas"
+    },
+    {
+      "id": "caixa-azul-w-171",
+      "text": "O novo Fiat Mobi com taxa zero!"
+    },
+    {
+      "id": "caixa-azul-w-172",
+      "text": "O tanto que eu sou gay"
+    },
+    {
+      "id": "caixa-azul-w-173",
+      "text": "O sofrimento básico que permeia toda a existência"
+    },
+    {
+      "id": "caixa-azul-w-174",
+      "text": "A melhor coxinha da galáxia"
+    },
+    {
+      "id": "caixa-azul-w-175",
+      "text": "A metade negra do Barack Obama"
+    },
+    {
+      "id": "caixa-azul-w-176",
+      "text": "A cor \"gelo\""
+    },
+    {
+      "id": "caixa-azul-w-177",
+      "text": "O complexo atoleiro geopolítico que é o Oriente Médio"
+    },
+    {
+      "id": "caixa-azul-w-178",
+      "text": "O dentista"
+    },
+    {
+      "id": "caixa-azul-w-179",
+      "text": "Os oito bruxos gays que ditam as regras da moda"
+    },
+    {
+      "id": "caixa-azul-w-180",
+      "text": "Os alunos do oitavo ano"
+    },
+    {
+      "id": "caixa-azul-w-181",
+      "text": "A euforia de estrangular um andarilho"
+    },
+    {
+      "id": "caixa-azul-w-182",
+      "text": "O olhar masculino"
+    },
+    {
+      "id": "caixa-azul-w-183",
+      "text": "A passagem do tempo"
+    },
+    {
+      "id": "caixa-azul-w-184",
+      "text": "A ascensão pacífica e nada ameaçadora da China"
+    },
+    {
+      "id": "caixa-azul-w-185",
+      "text": "O poder do Lado Sombrio"
+    },
+    {
+      "id": "caixa-azul-w-186",
+      "text": "A quantidade certa de cocaína"
+    },
+    {
+      "id": "caixa-azul-w-187",
+      "text": "A palavra de segurança"
+    },
+    {
+      "id": "caixa-azul-w-188",
+      "text": "O tamanho do meu pênis"
+    },
+    {
+      "id": "caixa-azul-w-189",
+      "text": "O doce som de espada contra espada e o rugido de poderosas feras de guerra"
+    },
+    {
+      "id": "caixa-azul-w-190",
+      "text": "A equipe de natação, toda de uma vez"
+    },
+    {
+      "id": "caixa-azul-w-191",
+      "text": "O tigre que matou meu pai"
+    },
+    {
+      "id": "caixa-azul-w-192",
+      "text": "O mundo inacreditável dos cogumelos"
+    },
+    {
+      "id": "caixa-azul-w-193",
+      "text": "A metade branca do Barack Obama"
+    },
+    {
+      "id": "caixa-azul-w-194",
+      "text": "Três segundos seguidos de felicidade"
+    },
+    {
+      "id": "caixa-azul-w-195",
+      "text": "Três ou quatro mulheres esfregando os peitos umas nas outras, sei lá"
+    },
+    {
+      "id": "caixa-azul-w-196",
+      "text": "Apedrejar um homem até a morte"
+    },
+    {
+      "id": "caixa-azul-w-197",
+      "text": "Cocaína demais"
+    },
+    {
+      "id": "caixa-azul-w-198",
+      "text": "Caos total da porra"
+    },
+    {
+      "id": "caixa-azul-w-199",
+      "text": "Feministas radicais trans-excludentes"
+    },
+    {
+      "id": "caixa-azul-w-200",
+      "text": "Tingir os rios de vermelho com o sangue dos infiéis"
+    },
+    {
+      "id": "caixa-azul-w-201",
+      "text": "Duas baleias fodendo pra caralho"
+    },
+    {
+      "id": "caixa-azul-w-202",
+      "text": "Obediência inquestionável"
+    },
+    {
+      "id": "caixa-azul-w-203",
+      "text": "Punição genital implacável"
+    },
+    {
+      "id": "caixa-azul-w-204",
+      "text": "Desembainhar meu enorme pau de cavalo"
+    },
+    {
+      "id": "caixa-azul-w-205",
+      "text": "Assinar o Pornhub Premium"
+    },
+    {
+      "id": "caixa-azul-w-206",
+      "text": "Opções vegetarianas"
+    },
+    {
+      "id": "caixa-azul-w-207",
+      "text": "Dar de cara numa porta de vidro"
+    },
+    {
+      "id": "caixa-azul-w-208",
+      "text": "Usar óculos e parecer inteligente"
+    },
+    {
+      "id": "caixa-azul-w-209",
+      "text": "Padrões ocidentais de beleza"
+    },
+    {
+      "id": "caixa-azul-w-210",
+      "text": "O que Jesus faria"
+    },
+    {
+      "id": "caixa-azul-w-211",
+      "text": "Seja lá do que é feita a salsicha"
+    },
+    {
+      "id": "caixa-azul-w-212",
+      "text": "O que você quiser, mamãe"
+    },
+    {
+      "id": "caixa-azul-w-213",
+      "text": "Sussurrar todo sexy"
+    },
+    {
+      "id": "caixa-azul-w-214",
+      "text": "Cultura branca"
+    },
+    {
+      "id": "caixa-azul-w-215",
+      "text": "Seu pau dentro dessa calça"
+    }
+  ]
+}

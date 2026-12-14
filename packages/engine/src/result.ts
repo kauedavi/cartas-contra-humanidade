@@ -10,6 +10,7 @@ export const GAME_ERRORS = [
   'name-taken',
   'not-enough-players',
   'invalid-settings',
+  'not-enough-cards',
   'not-a-participant',
   'czar-cannot-play',
   'already-submitted',

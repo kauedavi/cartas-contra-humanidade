@@ -1,0 +1,1255 @@
+{
+  "id": "caixa-vermelha",
+  "name": "Caixa Vermelha",
+  "language": "pt-BR",
+  "black": [
+    {
+      "id": "caixa-vermelha-b-001",
+      "text": "___ voltou! Só no McDonald's.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-002",
+      "text": "___ ficaria terrivelmente incompleto sem ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-003",
+      "text": "___: incrível na teoria, meio bagunçado na prática.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-004",
+      "text": "Um estudo impressionante mostrou que os chimpanzés desenvolveram sua própria versão primitiva de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-005",
+      "text": "Uma entrevista de emprego bem-sucedida começa com um aperto de mão firme e termina com ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-006",
+      "text": "Depois de meses praticando com ___, acho que finalmente estou pronto para ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-007",
+      "text": "E eu teria me safado, se não fosse por ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-008",
+      "text": "E o que você trouxe para mostrar para a turma hoje?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-009",
+      "text": "Como parte da sua rotina diária, o William Bonner reserva 15 minutos para ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-010",
+      "text": "Caraca, que irado! Acabei de ver um skatista dar um 720 kickflip em cima de ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-011",
+      "text": "Antes de ___, tudo o que tínhamos era ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-012",
+      "text": "Ligue para o escritório de advocacia Goldstein & Goldstein, porque ninguém deveria tolerar ___ no trabalho.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-013",
+      "text": "Mímica nunca mais foi a mesma pra mim depois que minha mãe teve que imitar ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-014",
+      "text": "Doutor, você foi longe demais! O corpo humano não foi feito para aguentar tanto ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-015",
+      "text": "No ensino médio eu nunca me enturmei, até encontrar o clube de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-016",
+      "text": "Na crise da meia-idade, meu pai ficou obcecado por ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-017",
+      "text": "Finalmente! Um serviço que entrega ___ direto na sua porta.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-018",
+      "text": "Os historiadores do futuro vão concordar que ___ marcou o começo da decadência do Brasil.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-019",
+      "text": "Problemas com ___? Experimente ___!",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-020",
+      "text": "Ei, gata, vem pra minha casa que eu te mostro ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-021",
+      "text": "Aprendi do pior jeito que não dá pra animar um amigo de luto com ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-022",
+      "text": "Amo ser mãe. Mas é difícil quando as crianças chegam imundas de ___. Por isso existe Omo.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-023",
+      "text": "Passei a vida inteira lutando por ___, só pra ver tudo ser arruinado por ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-024",
+      "text": "Eu passei de ___ para ___, tudo graças a ___.",
+      "pick": 3
+    },
+    {
+      "id": "caixa-vermelha-b-025",
+      "text": "Não sou como vocês. Sou rico e ocupado demais para ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-026",
+      "text": "Se Deus não quisesse que a gente curtisse ___, Ele não teria nos dado ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-027",
+      "text": "No novo álbum, o Kanye West faz rap em cima de sons de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-028",
+      "text": "Na sua manobra mais difícil, o mágico David Blaine precisa escapar de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-029",
+      "text": "Na cultura irlandesa, quem está de luto expressa a dor através da prática tradicional de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-030",
+      "text": "Em sua nova campanha de turismo, o Rio de Janeiro anuncia com orgulho que finalmente eliminou ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-031",
+      "text": "No sétimo círculo do Inferno, os pecadores precisam aguentar ___ por toda a eternidade.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-032",
+      "text": "Dizem que o Prince não subia no palco sem ___ no camarim.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-033",
+      "text": "Escuta, filho. Se você quer se envolver com ___, eu não vou te impedir. Só fique longe de ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-034",
+      "text": "Atirei o pau no gato-to, mas o gato-to não morreu-reu-reu. Dona Chica-ca admirou-se-se de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-035",
+      "text": "Te amar é fácil porque você é ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-036",
+      "text": "Membros da elite paulistana estão pagando milhares de reais só para experimentar ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-037",
+      "text": "O novo épico de ação de três horas do Michael Bay coloca ___ contra ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-038",
+      "text": "Dinheiro não compra amor, mas compra ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-039",
+      "text": "Ó Pátria amada, idolatrada, salve, salve ___!",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-040",
+      "text": "Meu professor de educação física foi demitido por colocar ___ no circuito de obstáculos.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-041",
+      "text": "Minha vida é um ciclo vicioso de ___ e ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-042",
+      "text": "Minha mãe surtou quando viu meu histórico do navegador e encontrou ___.com.br/___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-043",
+      "text": "Meu novo ator pornô favorito é o Zé \"___\" da Silva.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-044",
+      "text": "Meu plano de dominação mundial começa com ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-045",
+      "text": "No próximo Fantástico: como conversar com seu filho sobre ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-046",
+      "text": "Semana que vem no Discovery Channel: um homem precisa sobreviver nas profundezas da Amazônia só com ___ e a própria esperteza.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-047",
+      "text": "Só duas coisas na vida são certas: a morte e ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-048",
+      "text": "A ciência jamais vai explicar ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-049",
+      "text": "O encontro às cegas estava horrível até descobrirmos nosso interesse em comum por ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-050",
+      "text": "Os cinco estágios do luto: negação, raiva, barganha, ___ e aceitação.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-051",
+      "text": "O processo de cura começou quando entrei num grupo de apoio para vítimas de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-052",
+      "text": "O segredo de um casamento duradouro é comunicação, comunicação e ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-053",
+      "text": "Aqui quem fala é o comandante. Apertem os cintos e preparem-se para ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-054",
+      "text": "Na revista Nova deste mês: \"Apimente sua vida sexual levando ___ para a cama\".",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-055",
+      "text": "Para se preparar para o próximo papel, o Wagner Moura mergulhou no mundo de ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-056",
+      "text": "Hoje no Globo Repórter: o que você não sabe sobre ___ pode te matar.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-057",
+      "text": "No fim das contas, o Homem-___ não era o herói de que precisávamos nem o que queríamos.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-058",
+      "text": "Bem-vindo ao quiosque do Zé! Quer provar nosso drinque da casa, o \"___ na Praia\"?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-059",
+      "text": "O que fez a orgia parar de repente?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-060",
+      "text": "O que anda complicando a vida na colônia de nudismo?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-061",
+      "text": "O que deixou essa mancha no meu sofá?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-062",
+      "text": "O que faz a vovó se sentir jovem de novo?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-063",
+      "text": "O que me faz chorar toda vez?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-064",
+      "text": "Quando tudo mais falha, eu sempre posso bater uma pensando em ___.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-065",
+      "text": "Quando eu fiz cocô, o que saiu do meu bumbum?",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-066",
+      "text": "Quando o cão morde / Quando a abelha pica / Quando estou triste / Eu simplesmente lembro de ___ / E aí não me sinto tão mal.",
+      "pick": 1
+    },
+    {
+      "id": "caixa-vermelha-b-067",
+      "text": "No fundo, ___ é só ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-068",
+      "text": "Com tempo e pressão suficientes, ___ vira ___.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-069",
+      "text": "Você não viveu de verdade até experimentar ___ e ___ ao mesmo tempo.",
+      "pick": 2
+    },
+    {
+      "id": "caixa-vermelha-b-070",
+      "text": "Sua persistência é admirável, meu caro príncipe. Mas você não vai conquistar meu coração só com ___.",
+      "pick": 1
+    }
+  ],
+  "white": [
+    {
+      "id": "caixa-vermelha-w-001",
+      "text": "Um galão de 200 litros de lubrificante"
+    },
+    {
+      "id": "caixa-vermelha-w-002",
+      "text": "Um pau preto enorme"
+    },
+    {
+      "id": "caixa-vermelha-w-003",
+      "text": "Um pau ainda maior e mais preto"
+    },
+    {
+      "id": "caixa-vermelha-w-004",
+      "text": "Um dodói"
+    },
+    {
+      "id": "caixa-vermelha-w-005",
+      "text": "Um vídeo de gatinho tão fofo que seus olhos reviram e sua coluna sai pelo cu"
+    },
+    {
+      "id": "caixa-vermelha-w-006",
+      "text": "Uma relação complicada com comida"
+    },
+    {
+      "id": "caixa-vermelha-w-007",
+      "text": "Um policial que também é um cachorro"
+    },
+    {
+      "id": "caixa-vermelha-w-008",
+      "text": "Uma colherada de requeijão"
+    },
+    {
+      "id": "caixa-vermelha-w-009",
+      "text": "Um ataque de drone"
+    },
+    {
+      "id": "caixa-vermelha-w-010",
+      "text": "Uma colheita de nabos muito afortunada"
+    },
+    {
+      "id": "caixa-vermelha-w-011",
+      "text": "Uma torradeira japonesa que dá pra comer"
+    },
+    {
+      "id": "caixa-vermelha-w-012",
+      "text": "Um padrão de vida baixo"
+    },
+    {
+      "id": "caixa-vermelha-w-013",
+      "text": "Uma nuvem mágica de amor hippie"
+    },
+    {
+      "id": "caixa-vermelha-w-014",
+      "text": "Um homem de calça de ioga, rabo de cavalo e brinco de pena"
+    },
+    {
+      "id": "caixa-vermelha-w-015",
+      "text": "Um amante latino fogoso"
+    },
+    {
+      "id": "caixa-vermelha-w-016",
+      "text": "Uma fantasmagoria de delícias anais"
+    },
+    {
+      "id": "caixa-vermelha-w-017",
+      "text": "Uma pilha de corpos se contorcendo"
+    },
+    {
+      "id": "caixa-vermelha-w-018",
+      "text": "Uma piñata cheia de escorpiões"
+    },
+    {
+      "id": "caixa-vermelha-w-019",
+      "text": "Um desentupidor na cara"
+    },
+    {
+      "id": "caixa-vermelha-w-020",
+      "text": "Uma apresentação de PowerPoint"
+    },
+    {
+      "id": "caixa-vermelha-w-021",
+      "text": "Um dragão gordo e triste sem amigos"
+    },
+    {
+      "id": "caixa-vermelha-w-022",
+      "text": "Uma equipe de vendas formada por palhaços e pedófilos"
+    },
+    {
+      "id": "caixa-vermelha-w-023",
+      "text": "Um sofá que diz \"tenho estilo, mas gosto de conforto\""
+    },
+    {
+      "id": "caixa-vermelha-w-024",
+      "text": "Um tipo especial de iogurte chamado \"porra\""
+    },
+    {
+      "id": "caixa-vermelha-w-025",
+      "text": "Um trenzinho espontâneo"
+    },
+    {
+      "id": "caixa-vermelha-w-026",
+      "text": "Um coroa de couro, suado e ofegante"
+    },
+    {
+      "id": "caixa-vermelha-w-027",
+      "text": "Uma privada"
+    },
+    {
+      "id": "caixa-vermelha-w-028",
+      "text": "Uma vagina que leva para outra dimensão"
+    },
+    {
+      "id": "caixa-vermelha-w-029",
+      "text": "Levar um tiro de verdade, sem brincadeira"
+    },
+    {
+      "id": "caixa-vermelha-w-030",
+      "text": "Todos os meus amigos morrendo"
+    },
+    {
+      "id": "caixa-vermelha-w-031",
+      "text": "Todo esse sangue"
+    },
+    {
+      "id": "caixa-vermelha-w-032",
+      "text": "Um atirador à solta"
+    },
+    {
+      "id": "caixa-vermelha-w-033",
+      "text": "Um exército de esqueletos"
+    },
+    {
+      "id": "caixa-vermelha-w-034",
+      "text": "Um desastre anal"
+    },
+    {
+      "id": "caixa-vermelha-w-035",
+      "text": "Um pano encharcado de éter"
+    },
+    {
+      "id": "caixa-vermelha-w-036",
+      "text": "Uma cinta peniana steampunk comprada no Elo7"
+    },
+    {
+      "id": "caixa-vermelha-w-037",
+      "text": "Um homem malvado com roupas malvadas"
+    },
+    {
+      "id": "caixa-vermelha-w-038",
+      "text": "Uma onda imparável de formigas lava-pés"
+    },
+    {
+      "id": "caixa-vermelha-w-039",
+      "text": "O saco enorme e coriáceo do André, o Gigante"
+    },
+    {
+      "id": "caixa-vermelha-w-040",
+      "text": "Mais uma dose de morfina"
+    },
+    {
+      "id": "caixa-vermelha-w-041",
+      "text": "A Antifa"
+    },
+    {
+      "id": "caixa-vermelha-w-042",
+      "text": "Garotos que acabaram de fazer 18 anos"
+    },
+    {
+      "id": "caixa-vermelha-w-043",
+      "text": "Decência humana básica"
+    },
+    {
+      "id": "caixa-vermelha-w-044",
+      "text": "Parir muitos filhos fortes para trabalhar na roça de batata"
+    },
+    {
+      "id": "caixa-vermelha-w-045",
+      "text": "Ser um adulto ocupado com muitas coisas importantes pra fazer"
+    },
+    {
+      "id": "caixa-vermelha-w-046",
+      "text": "Ser um perigo para mim mesmo e para os outros"
+    },
+    {
+      "id": "caixa-vermelha-w-047",
+      "text": "Ser uma fera horrenda que ninguém consegue amar"
+    },
+    {
+      "id": "caixa-vermelha-w-048",
+      "text": "Mandar muito bem no sexo"
+    },
+    {
+      "id": "caixa-vermelha-w-049",
+      "text": "Ser negro"
+    },
+    {
+      "id": "caixa-vermelha-w-050",
+      "text": "Ser gordo de tanto comer miojo"
+    },
+    {
+      "id": "caixa-vermelha-w-051",
+      "text": "Ser inútil"
+    },
+    {
+      "id": "caixa-vermelha-w-052",
+      "text": "Ser branco"
+    },
+    {
+      "id": "caixa-vermelha-w-053",
+      "text": "Mamilões de mãe brava"
+    },
+    {
+      "id": "caixa-vermelha-w-054",
+      "text": "O cu marrom e cascudo do Garibaldo"
+    },
+    {
+      "id": "caixa-vermelha-w-055",
+      "text": "Peitões caídos"
+    },
+    {
+      "id": "caixa-vermelha-w-056",
+      "text": "Bill Clinton pelado num tapete de pele de urso tocando saxofone"
+    },
+    {
+      "id": "caixa-vermelha-w-057",
+      "text": "Vadias que fazem tricô"
+    },
+    {
+      "id": "caixa-vermelha-w-058",
+      "text": "Peidos de sangue"
+    },
+    {
+      "id": "caixa-vermelha-w-059",
+      "text": "Pagar boquete pra uns caras num beco"
+    },
+    {
+      "id": "caixa-vermelha-w-060",
+      "text": "Boris, o Martelo do Amor Soviético"
+    },
+    {
+      "id": "caixa-vermelha-w-061",
+      "text": "Papo furado"
+    },
+    {
+      "id": "caixa-vermelha-w-062",
+      "text": "Queimar no inferno"
+    },
+    {
+      "id": "caixa-vermelha-w-063",
+      "text": "Comprar a calça certa pra ser descolado"
+    },
+    {
+      "id": "caixa-vermelha-w-064",
+      "text": "Trauma uretral catastrófico"
+    },
+    {
+      "id": "caixa-vermelha-w-065",
+      "text": "Mão de obra imigrante barata"
+    },
+    {
+      "id": "caixa-vermelha-w-066",
+      "text": "Virar uma lâmpada de lava de uma vez só"
+    },
+    {
+      "id": "caixa-vermelha-w-067",
+      "text": "Mariscos"
+    },
+    {
+      "id": "caixa-vermelha-w-068",
+      "text": "Pica"
+    },
+    {
+      "id": "caixa-vermelha-w-069",
+      "text": "Consentimento"
+    },
+    {
+      "id": "caixa-vermelha-w-070",
+      "text": "Se converter ao islamismo"
+    },
+    {
+      "id": "caixa-vermelha-w-071",
+      "text": "Mangas podres espalhadas pela porra da calçada"
+    },
+    {
+      "id": "caixa-vermelha-w-072",
+      "text": "Chorar em cima das páginas da Clarice Lispector"
+    },
+    {
+      "id": "caixa-vermelha-w-073",
+      "text": "Gozar fundo e forte dentro de uma salada Caesar"
+    },
+    {
+      "id": "caixa-vermelha-w-074",
+      "text": "Gozar fundo dentro do meu melhor amigo"
+    },
+    {
+      "id": "caixa-vermelha-w-075",
+      "text": "As bolas engraçadas do papai"
+    },
+    {
+      "id": "caixa-vermelha-w-076",
+      "text": "O cinto do papai"
+    },
+    {
+      "id": "caixa-vermelha-w-077",
+      "text": "Possessão demoníaca"
+    },
+    {
+      "id": "caixa-vermelha-w-078",
+      "text": "Febre da discoteca"
+    },
+    {
+      "id": "caixa-vermelha-w-079",
+      "text": "Dupla penetração"
+    },
+    {
+      "id": "caixa-vermelha-w-080",
+      "text": "Beber o xixi do meu brother direto do pinto dele"
+    },
+    {
+      "id": "caixa-vermelha-w-081",
+      "text": "Tomar dez latas de energético pra ficar cinquenta horas seguidas acordado"
+    },
+    {
+      "id": "caixa-vermelha-w-082",
+      "text": "Morrer sozinho e com dor"
+    },
+    {
+      "id": "caixa-vermelha-w-083",
+      "text": "Bagagem emocional"
+    },
+    {
+      "id": "caixa-vermelha-w-084",
+      "text": "Trocar sexo por promoção no trabalho"
+    },
+    {
+      "id": "caixa-vermelha-w-085",
+      "text": "Existir"
+    },
+    {
+      "id": "caixa-vermelha-w-086",
+      "text": "Encher todos os orifícios com pudim de caramelo"
+    },
+    {
+      "id": "caixa-vermelha-w-087",
+      "text": "Encher meu filho de espaguete"
+    },
+    {
+      "id": "caixa-vermelha-w-088",
+      "text": "Encontrar o Wally"
+    },
+    {
+      "id": "caixa-vermelha-w-089",
+      "text": "Enfiar o punho inteiro"
+    },
+    {
+      "id": "caixa-vermelha-w-090",
+      "text": "Gandalf"
+    },
+    {
+      "id": "caixa-vermelha-w-091",
+      "text": "Gargarejar porra"
+    },
+    {
+      "id": "caixa-vermelha-w-092",
+      "text": "Alienígenas gays"
+    },
+    {
+      "id": "caixa-vermelha-w-093",
+      "text": "Riqueza herdada"
+    },
+    {
+      "id": "caixa-vermelha-w-094",
+      "text": "Ficar mais velho e mais feio"
+    },
+    {
+      "id": "caixa-vermelha-w-095",
+      "text": "Sair por aí dando soco nas pessoas"
+    },
+    {
+      "id": "caixa-vermelha-w-096",
+      "text": "Ir nanar"
+    },
+    {
+      "id": "caixa-vermelha-w-097",
+      "text": "Uma crise de gota"
+    },
+    {
+      "id": "caixa-vermelha-w-098",
+      "text": "A vovó rebolando a raba"
+    },
+    {
+      "id": "caixa-vermelha-w-099",
+      "text": "As cinzas do vovô"
+    },
+    {
+      "id": "caixa-vermelha-w-100",
+      "text": "Violência gráfica, linguagem adulta e algum conteúdo sexual"
+    },
+    {
+      "id": "caixa-vermelha-w-101",
+      "text": "Ter 57 reais no banco"
+    },
+    {
+      "id": "caixa-vermelha-w-102",
+      "text": "Ter um pênis"
+    },
+    {
+      "id": "caixa-vermelha-w-103",
+      "text": "Transar em cima de uma pizza"
+    },
+    {
+      "id": "caixa-vermelha-w-104",
+      "text": "Ter espingardas no lugar das pernas"
+    },
+    {
+      "id": "caixa-vermelha-w-105",
+      "text": "Hillary Clinton"
+    },
+    {
+      "id": "caixa-vermelha-w-106",
+      "text": "Mijo marrom e quente"
+    },
+    {
+      "id": "caixa-vermelha-w-107",
+      "text": "Cachorro-quenteeeeeee"
+    },
+    {
+      "id": "caixa-vermelha-w-108",
+      "text": "Como é incrível ser branco"
+    },
+    {
+      "id": "caixa-vermelha-w-109",
+      "text": "O quanto minha buceta está molhada"
+    },
+    {
+      "id": "caixa-vermelha-w-110",
+      "text": "Peitões e uma atitude proativa"
+    },
+    {
+      "id": "caixa-vermelha-w-111",
+      "text": "Uma solidão indescritível"
+    },
+    {
+      "id": "caixa-vermelha-w-112",
+      "text": "Problemas de intimidade"
+    },
+    {
+      "id": "caixa-vermelha-w-113",
+      "text": "Jafar"
+    },
+    {
+      "id": "caixa-vermelha-w-114",
+      "text": "Jeff Goldblum"
+    },
+    {
+      "id": "caixa-vermelha-w-115",
+      "text": "Jesus"
+    },
+    {
+      "id": "caixa-vermelha-w-116",
+      "text": "Só a cabecinha"
+    },
+    {
+      "id": "caixa-vermelha-w-117",
+      "text": "Kim Jong-un"
+    },
+    {
+      "id": "caixa-vermelha-w-118",
+      "text": "Decepcionar todo mundo"
+    },
+    {
+      "id": "caixa-vermelha-w-119",
+      "text": "Lamber mostarda do cu de uma lhama"
+    },
+    {
+      "id": "caixa-vermelha-w-120",
+      "text": "Comer merda, literalmente"
+    },
+    {
+      "id": "caixa-vermelha-w-121",
+      "text": "Mandar muito bem na altinha"
+    },
+    {
+      "id": "caixa-vermelha-w-122",
+      "text": "Manter contato visual com um homem adulto enquanto ele caga"
+    },
+    {
+      "id": "caixa-vermelha-w-123",
+      "text": "Fazer um amigo"
+    },
+    {
+      "id": "caixa-vermelha-w-124",
+      "text": "Fazer meu homem esguichar"
+    },
+    {
+      "id": "caixa-vermelha-w-125",
+      "text": "Inventar merda"
+    },
+    {
+      "id": "caixa-vermelha-w-126",
+      "text": "Fazer os pintos se beijarem"
+    },
+    {
+      "id": "caixa-vermelha-w-127",
+      "text": "Bater punheta de roupão igual gente rica"
+    },
+    {
+      "id": "caixa-vermelha-w-128",
+      "text": "Eu"
+    },
+    {
+      "id": "caixa-vermelha-w-129",
+      "text": "Mamãe"
+    },
+    {
+      "id": "caixa-vermelha-w-130",
+      "text": "Mugir"
+    },
+    {
+      "id": "caixa-vermelha-w-131",
+      "text": "A cena da morte do Mufasa"
+    },
+    {
+      "id": "caixa-vermelha-w-132",
+      "text": "Orgasmos múltiplos"
+    },
+    {
+      "id": "caixa-vermelha-w-133",
+      "text": "Meu pai, que morreu quando eu tinha sete anos"
+    },
+    {
+      "id": "caixa-vermelha-w-134",
+      "text": "Meu primeiro assassinato"
+    },
+    {
+      "id": "caixa-vermelha-w-135",
+      "text": "Meu facão"
+    },
+    {
+      "id": "caixa-vermelha-w-136",
+      "text": "Meu criado, Claude"
+    },
+    {
+      "id": "caixa-vermelha-w-137",
+      "text": "Meu grelo inchado"
+    },
+    {
+      "id": "caixa-vermelha-w-138",
+      "text": "Não contribuir com a sociedade de nenhuma forma significativa"
+    },
+    {
+      "id": "caixa-vermelha-w-139",
+      "text": "Não fazer sexo"
+    },
+    {
+      "id": "caixa-vermelha-w-140",
+      "text": "Nada"
+    },
+    {
+      "id": "caixa-vermelha-w-141",
+      "text": "Música de fundo ameaçadora"
+    },
+    {
+      "id": "caixa-vermelha-w-142",
+      "text": "Um carro vindo na contramão"
+    },
+    {
+      "id": "caixa-vermelha-w-143",
+      "text": "Um Anel para a todos governar"
+    },
+    {
+      "id": "caixa-vermelha-w-144",
+      "text": "Mil salaminhos"
+    },
+    {
+      "id": "caixa-vermelha-w-145",
+      "text": "Nosso amigo em comum, o Robson"
+    },
+    {
+      "id": "caixa-vermelha-w-146",
+      "text": "Dominar o seu pai"
+    },
+    {
+      "id": "caixa-vermelha-w-147",
+      "text": "Praticar o sexo da mão"
+    },
+    {
+      "id": "caixa-vermelha-w-148",
+      "text": "Parir um bebê a cada nove meses"
+    },
+    {
+      "id": "caixa-vermelha-w-149",
+      "text": "Quiche"
+    },
+    {
+      "id": "caixa-vermelha-w-150",
+      "text": "Racismo nas abordagens policiais"
+    },
+    {
+      "id": "caixa-vermelha-w-151",
+      "text": "Sentar de costas"
+    },
+    {
+      "id": "caixa-vermelha-w-152",
+      "text": "Gente rica"
+    },
+    {
+      "id": "caixa-vermelha-w-153",
+      "text": "Levantar do túmulo"
+    },
+    {
+      "id": "caixa-vermelha-w-154",
+      "text": "Rolando, o Peidorreiro, flatulista oficial do rei"
+    },
+    {
+      "id": "caixa-vermelha-w-155",
+      "text": "Correr pelado num shopping mijando e cagando em tudo"
+    },
+    {
+      "id": "caixa-vermelha-w-156",
+      "text": "Samuel L. Jackson"
+    },
+    {
+      "id": "caixa-vermelha-w-157",
+      "text": "Lixar o nariz de um homem"
+    },
+    {
+      "id": "caixa-vermelha-w-158",
+      "text": "Papai Noel"
+    },
+    {
+      "id": "caixa-vermelha-w-159",
+      "text": "Gritar feito um maníaco"
+    },
+    {
+      "id": "caixa-vermelha-w-160",
+      "text": "Cócegas no saco"
+    },
+    {
+      "id": "caixa-vermelha-w-161",
+      "text": "Autoflagelação"
+    },
+    {
+      "id": "caixa-vermelha-w-162",
+      "text": "Humilhação sexual"
+    },
+    {
+      "id": "caixa-vermelha-w-163",
+      "text": "Relação sexual"
+    },
+    {
+      "id": "caixa-vermelha-w-164",
+      "text": "Cagar um rosto que grita"
+    },
+    {
+      "id": "caixa-vermelha-w-165",
+      "text": "Calar a porra da boca"
+    },
+    {
+      "id": "caixa-vermelha-w-166",
+      "text": "Sentar numa rola tomando chá verde"
+    },
+    {
+      "id": "caixa-vermelha-w-167",
+      "text": "Dar um tapa numa velha racista"
+    },
+    {
+      "id": "caixa-vermelha-w-168",
+      "text": "Dedinhos delicados implorando para serem chupados"
+    },
+    {
+      "id": "caixa-vermelha-w-169",
+      "text": "Espirrar, peidar e gozar ao mesmo tempo"
+    },
+    {
+      "id": "caixa-vermelha-w-170",
+      "text": "Um babaca com violão na roda"
+    },
+    {
+      "id": "caixa-vermelha-w-171",
+      "text": "Algum tipo de homem-pássaro"
+    },
+    {
+      "id": "caixa-vermelha-w-172",
+      "text": "Uma merda muito bizarra"
+    },
+    {
+      "id": "caixa-vermelha-w-173",
+      "text": "Feitiçaria"
+    },
+    {
+      "id": "caixa-vermelha-w-174",
+      "text": "Atração musical especial: Anitta"
+    },
+    {
+      "id": "caixa-vermelha-w-175",
+      "text": "Gastar muito dinheiro"
+    },
+    {
+      "id": "caixa-vermelha-w-176",
+      "text": "Olhar para um quadro e fazer \"hmmmmmm…\""
+    },
+    {
+      "id": "caixa-vermelha-w-177",
+      "text": "Feder a merda"
+    },
+    {
+      "id": "caixa-vermelha-w-178",
+      "text": "Síndrome de Estocolmo"
+    },
+    {
+      "id": "caixa-vermelha-w-179",
+      "text": "A Doença da Explosão Repentina de Cocô"
+    },
+    {
+      "id": "caixa-vermelha-w-180",
+      "text": "Pensamentos suicidas"
+    },
+    {
+      "id": "caixa-vermelha-w-181",
+      "text": "Homens-bomba"
+    },
+    {
+      "id": "caixa-vermelha-w-182",
+      "text": "Culpa de sobrevivente"
+    },
+    {
+      "id": "caixa-vermelha-w-183",
+      "text": "Suecos"
+    },
+    {
+      "id": "caixa-vermelha-w-184",
+      "text": "Sífilis"
+    },
+    {
+      "id": "caixa-vermelha-w-185",
+      "text": "Arrancar os olhos e as bolas de um homem, pôr os olhos no lugar das bolas e as bolas nos buracos dos olhos"
+    },
+    {
+      "id": "caixa-vermelha-w-186",
+      "text": "Aquela bunda"
+    },
+    {
+      "id": "caixa-vermelha-w-187",
+      "text": "O bebê que arruinou minha buceta"
+    },
+    {
+      "id": "caixa-vermelha-w-188",
+      "text": "As ereções dos idosos"
+    },
+    {
+      "id": "caixa-vermelha-w-189",
+      "text": "O dia em que os pássaros atacaram"
+    },
+    {
+      "id": "caixa-vermelha-w-190",
+      "text": "A economia"
+    },
+    {
+      "id": "caixa-vermelha-w-191",
+      "text": "A internet inteira"
+    },
+    {
+      "id": "caixa-vermelha-w-192",
+      "text": "A flauta"
+    },
+    {
+      "id": "caixa-vermelha-w-193",
+      "text": "Os Harlem Globetrotters"
+    },
+    {
+      "id": "caixa-vermelha-w-194",
+      "text": "A dura luz do dia"
+    },
+    {
+      "id": "caixa-vermelha-w-195",
+      "text": "Soluço"
+    },
+    {
+      "id": "caixa-vermelha-w-196",
+      "text": "A mangueira"
+    },
+    {
+      "id": "caixa-vermelha-w-197",
+      "text": "O corpo humano"
+    },
+    {
+      "id": "caixa-vermelha-w-198",
+      "text": "O perfume persistente de gardênias"
+    },
+    {
+      "id": "caixa-vermelha-w-199",
+      "text": "O simples conceito do Outback"
+    },
+    {
+      "id": "caixa-vermelha-w-200",
+      "text": "O leite que sai de uma pessoa"
+    },
+    {
+      "id": "caixa-vermelha-w-201",
+      "text": "A mistura das raças"
+    },
+    {
+      "id": "caixa-vermelha-w-202",
+      "text": "O abismo úmido e exigente da boca dele"
+    },
+    {
+      "id": "caixa-vermelha-w-203",
+      "text": "O sexo selvagem, com batida de saco, que seus pais estão fazendo agora"
+    },
+    {
+      "id": "caixa-vermelha-w-204",
+      "text": "As ameixas secas que guardei pra você nas minhas axilas"
+    },
+    {
+      "id": "caixa-vermelha-w-205",
+      "text": "A destruição sistemática de um povo inteiro e do seu modo de vida"
+    },
+    {
+      "id": "caixa-vermelha-w-206",
+      "text": "O colapso total do sistema financeiro global"
+    },
+    {
+      "id": "caixa-vermelha-w-207",
+      "text": "O jeito que os branco é"
+    },
+    {
+      "id": "caixa-vermelha-w-208",
+      "text": "Mamilos minúsculos"
+    },
+    {
+      "id": "caixa-vermelha-w-209",
+      "text": "Língua"
+    },
+    {
+      "id": "caixa-vermelha-w-210",
+      "text": "Estar chapado de ácido"
+    },
+    {
+      "id": "caixa-vermelha-w-211",
+      "text": "Rodízio de pizza"
+    },
+    {
+      "id": "caixa-vermelha-w-212",
+      "text": "Velcro"
+    },
+    {
+      "id": "caixa-vermelha-w-213",
+      "text": "Flashbacks do Vietnã"
+    },
+    {
+      "id": "caixa-vermelha-w-214",
+      "text": "Vomitar no meio do boquete"
+    },
+    {
+      "id": "caixa-vermelha-w-215",
+      "text": "Pegar o papai fazendo xixi na boca da mamãe"
+    },
+    {
+      "id": "caixa-vermelha-w-216",
+      "text": "Sexo quentinho e aveludado entre fantoches"
+    },
+    {
+      "id": "caixa-vermelha-w-217",
+      "text": "Usar um polvo como chapéu"
+    },
+    {
+      "id": "caixa-vermelha-w-218",
+      "text": "Usar calça de moletom pra exibir o pinto"
+    },
+    {
+      "id": "caixa-vermelha-w-219",
+      "text": "Bunda molhada"
+    },
+    {
+      "id": "caixa-vermelha-w-220",
+      "text": "Choramingar feito uma vadiazinha"
+    },
+    {
+      "id": "caixa-vermelha-w-221",
+      "text": "Poder branco"
+    },
+    {
+      "id": "caixa-vermelha-w-222",
+      "text": "Ganhar o primeiro lugar no Torneio Nacional de Foder Porcos"
+    },
+    {
+      "id": "caixa-vermelha-w-223",
+      "text": "Cantar tirolesa dentro da vagina de uma grávida"
+    },
+    {
+      "id": "caixa-vermelha-w-224",
+      "text": "Seu pai, que mandou um \"oi\""
+    }
+  ]
+}

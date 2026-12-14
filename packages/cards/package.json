@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "import": "tsx scripts/import-pentalpha-br.ts",
+    "import": "tsx scripts/import-pentalpha-br.ts && tsx scripts/import-official-packs.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },

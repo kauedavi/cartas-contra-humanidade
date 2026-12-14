@@ -1,4 +1,5 @@
 import type { BlackCard, Deck, WhiteCard } from './cards';
+import { libraryOf, selectDecks, type CardLibrary } from './decks';
 import { emptyPile, type Pile } from './pile';
 import type { Player, PlayerId } from './players';
 import type { RandomSource } from './random';
@@ -62,8 +63,8 @@ export type PhaseKind = Phase['kind'];
 
 export interface GameState {
   readonly settings: GameSettings;
-  /** Todas as cartas dos baralhos escolhidos (fonte para montar os montes). */
-  readonly library: { readonly black: readonly BlackCard[]; readonly white: readonly WhiteCard[] };
+  /** Todos os pacotes disponíveis; os montes usam só os ativos em `settings.excludedDeckIds`. */
+  readonly decks: readonly Deck[];
   /** Jogadores na ordem dos lugares da mesa (sentido horário). */
   readonly players: readonly Player[];
   readonly phase: Phase;
@@ -84,10 +85,7 @@ export interface ActionContext {
 export function createGame(decks: readonly Deck[], settings = DEFAULT_SETTINGS): GameState {
   return {
     settings,
-    library: {
-      black: decks.flatMap((deck) => deck.black),
-      white: decks.flatMap((deck) => deck.white),
-    },
+    decks,
     players: [],
     phase: { kind: 'lobby' },
     black: emptyPile(),
@@ -96,4 +94,9 @@ export function createGame(decks: readonly Deck[], settings = DEFAULT_SETTINGS):
     lastCzarId: null,
     lastRoundWinnerId: null,
   };
+}
+
+/** As cartas dos pacotes ativos: é delas que os montes da partida são montados. */
+export function activeLibrary(state: GameState): CardLibrary {
+  return libraryOf(selectDecks(state.decks, state.settings.excludedDeckIds));
 }

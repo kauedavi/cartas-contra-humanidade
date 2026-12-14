@@ -1,0 +1,120 @@
+{
+  "id": "bilionarios-malvados",
+  "name": "Bilionários Malvados",
+  "language": "pt-BR",
+  "black": [
+    {
+      "id": "bilionarios-malvados-b-001",
+      "text": "Pessoal, sei que os investidores estão ficando impacientes, mas eu tenho um plano ousado: vamos pivotar para ___.",
+      "pick": 1
+    },
+    {
+      "id": "bilionarios-malvados-b-002",
+      "text": "A Fundação Gates vai gastar 100 milhões de dólares para levar ___ à África.",
+      "pick": 1
+    },
+    {
+      "id": "bilionarios-malvados-b-003",
+      "text": "Quem quer testar minha nova IA, a ___GPT?",
+      "pick": 1
+    }
+  ],
+  "white": [
+    {
+      "id": "bilionarios-malvados-w-001",
+      "text": "Um indulto presidencial"
+    },
+    {
+      "id": "bilionarios-malvados-w-002",
+      "text": "Ser rico o bastante para cometer crimes sem ir preso"
+    },
+    {
+      "id": "bilionarios-malvados-w-003",
+      "text": "Bill Gates"
+    },
+    {
+      "id": "bilionarios-malvados-w-004",
+      "text": "Bombardear o Irã"
+    },
+    {
+      "id": "bilionarios-malvados-w-005",
+      "text": "Fazer uma saudação nazista"
+    },
+    {
+      "id": "bilionarios-malvados-w-006",
+      "text": "Eutanasiar os membros menos produtivos da sociedade"
+    },
+    {
+      "id": "bilionarios-malvados-w-007",
+      "text": "Ser engravidada pelo Elon Musk"
+    },
+    {
+      "id": "bilionarios-malvados-w-008",
+      "text": "Pesquisar no Google \"idade de consentimento em águas internacionais\""
+    },
+    {
+      "id": "bilionarios-malvados-w-009",
+      "text": "Contratar um consultor de ejaculação"
+    },
+    {
+      "id": "bilionarios-malvados-w-010",
+      "text": "O Jeff Bezos casando com um peixe-pescador de peito siliconado"
+    },
+    {
+      "id": "bilionarios-malvados-w-011",
+      "text": "Viver para sempre"
+    },
+    {
+      "id": "bilionarios-malvados-w-012",
+      "text": "Tirar sarro de pessoas com deficiência"
+    },
+    {
+      "id": "bilionarios-malvados-w-013",
+      "text": "Fazer imigrantes lutarem contra ursos num Coliseu MAGA"
+    },
+    {
+      "id": "bilionarios-malvados-w-014",
+      "text": "Ganhar doze bilhões de dólares com um plug anal de criptomoeda chamado CuCoin"
+    },
+    {
+      "id": "bilionarios-malvados-w-015",
+      "text": "Maximizar o valor para o acionista"
+    },
+    {
+      "id": "bilionarios-malvados-w-016",
+      "text": "Minha filha, que me odeia"
+    },
+    {
+      "id": "bilionarios-malvados-w-017",
+      "text": "Minha quinta esposa, cujo nome me foge agora"
+    },
+    {
+      "id": "bilionarios-malvados-w-018",
+      "text": "Meu chef particular, que eu também pago pra comer minha esposa"
+    },
+    {
+      "id": "bilionarios-malvados-w-019",
+      "text": "Renunciar a todos os meus bens materiais para comprar bens materiais melhores de um jeito mais vantajoso nos impostos"
+    },
+    {
+      "id": "bilionarios-malvados-w-020",
+      "text": "Orgias satânicas de sangue"
+    },
+    {
+      "id": "bilionarios-malvados-w-021",
+      "text": "Assinar um termo de confidencialidade"
+    },
+    {
+      "id": "bilionarios-malvados-w-022",
+      "text": "Fundar uma seita sexual de criptomoedas nas Bahamas"
+    },
+    {
+      "id": "bilionarios-malvados-w-023",
+      "text": "Os bilionários sociopatas da tecnologia que controlam o destino da humanidade"
+    },
+    {
+      "id": "bilionarios-malvados-w-024",
+      "text": "Usar o autismo como desculpa para ser babaca"
+    }
+  ]
+}

@@ -1,10 +1,11 @@
 import type { CardId, Deck, WhiteCard } from '../cards';
+import { areKnownDecks, hasEnoughCards, libraryOf, selectDecks } from '../decks';
 import { createPile } from '../pile';
 import { findPlayer, updatePlayer, type Player, type PlayerId } from '../players';
 import { shuffle, type RandomSource } from '../random';
 import { fail, ok, type ActionResult } from '../result';
-import { HAND_SIZE } from '../settings';
-import { createGame, type ActionContext, type GameState } from '../state';
+import { HAND_SIZE, type GameSettings } from '../settings';
+import { activeLibrary, createGame, type ActionContext, type GameState } from '../state';
 import type { PhaseView, PlayerView } from '../views';
 
 /**
@@ -21,7 +22,7 @@ export function restoreGame(
   view: PlayerView,
   random: RandomSource,
 ): GameState {
-  const base = createGame(decks, view.settings);
+  const base = createGame(decks, withUsableDecks(decks, view.settings));
   const isInGame = view.phase.kind !== 'lobby' && view.phase.kind !== 'gameOver';
   const players = view.players.map((p): Player => ({
     id: p.id,
@@ -34,18 +35,20 @@ export function restoreGame(
   }));
   if (!isInGame) return { ...base, players };
 
+  // A mão pode ter cartas de qualquer pacote; os montes usam só os pacotes ativos.
   const ownHand = cardsFrom(
-    base.library.white,
+    libraryOf(decks).white,
     view.hand.map((card) => card.id),
   );
+  const library = activeLibrary(base);
   const inHand = new Set(ownHand.map((card) => card.id));
   return {
     ...base,
     players: updatePlayer(players, view.playerId, (p) => ({ ...p, hand: ownHand })),
     phase: { kind: 'waitingForPlayers' },
-    black: createPile(base.library.black, random),
+    black: createPile(library.black, random),
     white: createPile(
-      base.library.white.filter((card) => !inHand.has(card.id)),
+      library.white.filter((card) => !inHand.has(card.id)),
       random,
     ),
     ...roundInfoOf(view.phase),
@@ -85,6 +88,18 @@ export function restoreHand(
       hand: [...claimed, ...drawPile.slice(0, missing)],
     })),
   });
+}
+
+/**
+ * Garante que a seleção de pacotes recebida funciona com os pacotes deste navegador.
+ * Se não funcionar (pacote desconhecido ou cartas de menos), volta a usar todos.
+ */
+function withUsableDecks(decks: readonly Deck[], settings: GameSettings): GameSettings {
+  const { excludedDeckIds } = settings;
+  const isUsable =
+    areKnownDecks(decks, excludedDeckIds) &&
+    hasEnoughCards(libraryOf(selectDecks(decks, excludedDeckIds)));
+  return isUsable ? settings : { ...settings, excludedDeckIds: [] };
 }
 
 /** As cartas de `pool` com esses ids, sem repetir e na ordem pedida. */

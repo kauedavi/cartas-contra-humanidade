@@ -180,6 +180,7 @@ No jogo, os créditos ficam no botão **Créditos e licença** (tela inicial e p
 
 - _Cards Against Humanity_ — [cardsagainsthumanity.com](https://cardsagainsthumanity.com) (CC BY-NC-SA 2.0)
 - Tradução e adaptação BR — [pentalpha/Cards-Against-Humanity-BR](https://github.com/pentalpha/Cards-Against-Humanity-BR) (mesma licença)
+- Pacotes oficiais extras (Caixas Vermelha, Azul, Absurda e Super, Brilha no Escuro e pacotes menores) — tradução e adaptação feitas para este projeto, em `packages/cards/sources/pacotes-oficiais` (mesma licença)
 - O quarto, os bonecos, os pôsteres, a música e os sons são feitos em código (sem arquivos de terceiros).
   Recursos de terceiros, se entrarem, serão listados aqui e em `apps/web/src/features/credits/credits.ts`.
 - Bibliotecas: React, Three.js, React Three Fiber, PeerJS e Zod (MIT); o site é montado com Vite (MIT) e

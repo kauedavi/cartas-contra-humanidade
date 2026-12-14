@@ -1,5 +1,7 @@
 import {
   MAX_NAME_LENGTH,
+  MIN_BLACK_CARDS,
+  MIN_WHITE_CARDS,
   MAX_PLAYERS,
   MIN_PLAYERS,
   type CzarRotation,
@@ -58,6 +60,7 @@ export const GAME_ERROR_TEXT: Record<GameError, string> = {
   'name-taken': 'Nome já usado.',
   'not-enough-players': `São necessários pelo menos ${MIN_PLAYERS} jogadores conectados.`,
   'invalid-settings': 'Configuração inválida.',
+  'not-enough-cards': `Os pacotes escolhidos têm cartas de menos. São necessárias pelo menos ${MIN_BLACK_CARDS} preta e ${MIN_WHITE_CARDS} brancas.`,
   'not-a-participant': 'Você não participa desta rodada.',
   'czar-cannot-play': 'O Czar não joga cartas nesta rodada.',
   'already-submitted': 'Você já jogou nesta rodada.',

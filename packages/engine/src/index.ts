@@ -1,5 +1,6 @@
 export * from './actions';
 export * from './cards';
+export * from './decks';
 export { applyAction } from './game';
 export * from './pile';
 export * from './players';
