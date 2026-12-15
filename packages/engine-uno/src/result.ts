@@ -1,0 +1,36 @@
+import { fail as refuse, ok as succeed, type Result } from '@cah/game-kit';
+import type { UnoGameState } from './state';
+
+/** Motivos esperados para uma ação ser recusada (não são bugs; a interface pode explicá-los). */
+export const UNO_ERRORS = [
+  'wrong-phase',
+  'player-not-found',
+  'player-exists',
+  'room-full',
+  'invalid-name',
+  'name-taken',
+  'not-enough-players',
+  'invalid-settings',
+  'not-your-turn',
+  'card-not-in-hand',
+  'card-not-playable',
+  'color-required',
+  'color-not-allowed',
+  'already-drew',
+  'must-draw-first',
+  'only-drawn-card',
+  'penalty-pending',
+  'cannot-call-yet',
+  'nothing-to-catch',
+  'no-deadline',
+  'deadline-not-reached',
+] as const;
+
+export type UnoError = (typeof UNO_ERRORS)[number];
+
+/** Resultado de uma ação no motor: o novo estado ou um `UnoError`. */
+export type UnoActionResult = Result<UnoGameState, UnoError>;
+
+/** `ok`/`fail` do `@cah/game-kit` com os tipos deste jogo (um erro fora da lista não compila). */
+export const ok = (state: UnoGameState): UnoActionResult => succeed(state);
+export const fail = (error: UnoError): UnoActionResult => refuse(error);

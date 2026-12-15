@@ -51,10 +51,10 @@ export default tseslint.config(
   },
   {
     // Os motores de cada jogo só usam as peças comuns do game-kit (e nunca um ao outro).
-    files: ['packages/engine/**'],
+    files: ['packages/engine/**', 'packages/engine-uno/**'],
     rules: forbid(
       ['@cah/*', '!@cah/game-kit', ...UI_AND_IO_LIBS],
-      'engine é o núcleo: só depende do @cah/game-kit, sem interface nem rede.',
+      'Os motores (engine, engine-uno) são o núcleo: só dependem do @cah/game-kit, sem interface nem rede.',
     ),
   },
   {

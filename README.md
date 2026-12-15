@@ -76,7 +76,8 @@ cartas-contra-humanidade/
 │
 ├── packages/
 │   ├── game-kit/             ⚙️ BACK-END: peças comuns dos motores (sorte com semente, montes, resultado)
-│   ├── engine/               ⚙️ BACK-END: regras do jogo (TypeScript puro)
+│   ├── engine/               ⚙️ BACK-END: regras do CAH (TypeScript puro)
+│   ├── engine-uno/           ⚙️ BACK-END: regras do SUN, o segundo jogo (TypeScript puro)
 │   ├── protocol/             ⚙️ BACK-END: formato das mensagens de rede (contrato)
 │   ├── net/                  ⚙️ BACK-END: transporte P2P (WebRTC/PeerJS)
 │   ├── host/                 ⚙️ BACK-END: o "servidor" que roda no navegador do anfitrião
@@ -117,13 +118,14 @@ O ESLint bloqueia importações proibidas.
               │
  camada 1   protocol · net · cards · customization    (contratos, rede, dados)
               │
- camada 0   engine → game-kit                         (núcleo: regras; o game-kit não depende de ninguém)
+ camada 0   engine · engine-uno → game-kit            (núcleo: regras; o game-kit não depende de ninguém)
 ```
 
 | Módulo               | Responsabilidade                                                                                | Pode usar             |
 | -------------------- | ----------------------------------------------------------------------------------------------- | --------------------- |
 | `@cah/game-kit`      | Peças comuns dos motores: aleatoriedade com semente, montes de cartas, `Result`.                | nada                  |
 | `@cah/engine`        | Regras: rodadas, Czar, pontos, embaralhar, montar frases. Funções puras e testáveis.            | game-kit              |
+| `@cah/engine-uno`    | Regras do SUN: vez, sentido, cartas especiais, acúmulo, "SUN!", pontos. Puras e testáveis.      | game-kit              |
 | `@cah/protocol`      | Tipos e validação (zod) de cada mensagem da rede. Versionado.                                   | engine, customization |
 | `@cah/net`           | Conexão P2P: criar e entrar em sala, enviar e receber. Exposto por uma interface `Transport`.   | nada                  |
 | `@cah/host`          | Liga rede + protocolo + motor. Guarda o estado oficial e envia a cada um só o que ele pode ver. | camadas 0 e 1         |

@@ -1,0 +1,19 @@
+{
+  "name": "@cah/engine-uno",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Regras do SUN (jogo de descarte) em TypeScript puro (sem DOM, sem rede, sem React).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cah/game-kit": "*"
+  }
+}

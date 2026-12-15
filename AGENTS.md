@@ -24,11 +24,11 @@ Não desative regras do lint, não use `@ts-ignore` e não pule testes para "pas
 camada 3   apps/web                                (interface)
 camada 2   packages/host · packages/client         (anfitrião e jogador)
 camada 1   protocol · net · cards · customization  (contratos, rede, dados)
-camada 0   packages/engine → packages/game-kit     (núcleo)
+camada 0   packages/engine · engine-uno → game-kit  (núcleo)
 ```
 
 - Uma camada só importa camadas **abaixo**. Nunca importe "para cima" nem crie ciclos.
-  Na camada 0, os motores de regras (`engine`) só importam o `game-kit` (peças comuns), e o `game-kit` não importa ninguém.
+  Na camada 0, os motores de regras (`engine` do CAH e `engine-uno` do SUN) só importam o `game-kit` (peças comuns), nunca um ao outro, e o `game-kit` não importa ninguém.
   Exceção na camada 1: `protocol` usa o schema da skin de `customization` (sem ciclo: `customization` não importa ninguém).
 - Importe pacotes **apenas pela porta da frente**: `import { x } from '@cah/engine'`. Nunca use `@cah/engine/src/...`.
 - Tudo o que um pacote expõe passa pelo seu `src/index.ts`. Se algo não está lá, é interno.
@@ -38,7 +38,7 @@ camada 0   packages/engine → packages/game-kit     (núcleo)
 
 | Preciso...                                          | Lugar                                                                       |
 | --------------------------------------------------- | --------------------------------------------------------------------------- |
-| Mudar uma regra do jogo                             | `packages/engine`                                                           |
+| Mudar uma regra do jogo                             | `packages/engine` (CAH) ou `packages/engine-uno` (SUN)                      |
 | Peça comum aos motores (sorte, montes, `Result`)    | `packages/game-kit`                                                         |
 | Ligar um jogo ao anfitrião (estado, visão, prazos)  | `packages/host/src/games` (um `GameAdapter` por jogo)                       |
 | Criar ou alterar uma mensagem de rede               | `packages/protocol` (aumente `PROTOCOL_VERSION` se quebrar compatibilidade) |

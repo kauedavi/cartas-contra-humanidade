@@ -1,6 +1,6 @@
 # SUN — Plano de implementação do segundo jogo
 
-> Versão 4 · 14/12/2026 (etapa U1 concluída: base comum) · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
+> Versão 5 · 14/12/2026 (etapa U2 concluída: motor do SUN) · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
 > Jogo de descarte no estilo do Uno, com **nome, cartas e visual próprios**. As regras vêm da família
 > de jogos tradicionais de descarte (Mau-Mau, Crazy Eights). Leia antes: [requisitos.md](requisitos.md) e [AGENTS.md](../AGENTS.md).
 
@@ -54,6 +54,30 @@ Notas para as próximas etapas:
 - O `useViewMode` (2D/3D) continua em `features/match`, porque depende de `@/scene/lite` e `shared/` não importa
   `scene/`. Na U4/U5, decidir se ele desce para `scene/` ou se a detecção de WebGL vai para `shared/`.
 - Os temporizadores e o `HostTiming` já são genéricos; `roundResultMs` vale como "tempo do resultado da mão" no SUN.
+
+### 1.3 Etapa U2 concluída (14/12/2026) ✅
+
+O pacote `packages/engine-uno` (`@cah/engine-uno`) tem as regras base (RU-01 a RU-12), as conexões (RU-20 a RU-23)
+e as regras da casa Acumular (RUC-1) e Comprar até poder (RUC-2), ligadas por padrão. Sem rede e sem tela.
+Testes de cada regra e uma simulação de 40 partidas com eventos aleatórios (seção 5). Detalhes no
+[README do pacote](../packages/engine-uno/README.md).
+
+Decisões tomadas na implementação (a seção 4.3 mostra o plano original; o código é a referência):
+
+| Assunto                          | Decisão                                                                                                                                                                                                                                        |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nomes exportados                 | Prefixo `Uno`/`UNO_` em tudo (`UnoCard`, `UnoColor`, `UnoSettings`, `applyUnoAction`...), para não colidir com o CAH no `protocol` e no `host`.                                                                                                |
+| Carta comprada                   | `drawnCardId` só fica preenchido se a carta comprada **serve**. Se não serve (ou não havia o que comprar), a vez passa sozinha, sem o jogador precisar apertar "Passar".                                                                       |
+| Prazo estourado                  | Compra como numa compra normal: 1 carta, ou **até sair uma que serve** com Comprar até poder ligada. Guarda a carta e passa. Se já tinha comprado, só passa. Com acúmulo, compra o total. A cor do coringa vai na própria jogada, nunca falta. |
+| Pontuação                        | Modos `singleHand` (mão única) e `points`. No modo mão única os pontos também são contados, só para mostrar.                                                                                                                                   |
+| Fim da mão                       | A visão de `handOver`/`gameOver` mostra a todos as cartas que sobraram (para a contagem carta a carta da RUV-8).                                                                                                                               |
+| Pausa (RU-23)                    | `waitingForPlayers` guarda a vez interrompida (`paused`) e **continua a mesma mão** quando alguém da mão volta. Quem entra durante a pausa espera a próxima mão.                                                                               |
+| Desconectado no início da mão    | Fica de fora daquela mão (assiste, sem cartas) e entra na seguinte.                                                                                                                                                                            |
+| Queda na própria vez (RU-22)     | O prazo vira "agora + 10 s" (`DISCONNECTED_TURN_GRACE_MS`), mesmo com tempo por vez desligado. Ao estourar, a vez é pulada sem compra; só paga o acúmulo, se houver.                                                                           |
+| Saída definitiva                 | As cartas vão para baixo do descarte (nenhuma carta some). Se era a vez dele, ela passa ao próximo e o acúmulo é perdoado. Sobrando 1 jogador na mão, começa outra (ou pausa).                                                                 |
+| "SUN!" e "Pegou!"                | Comprar cartas desfaz o aviso. Qualquer ação do jogador da vez (jogar, comprar, passar, prazo) fecha a janela do "Pegou!". Ninguém pega a si mesmo.                                                                                            |
+| Regras da casa nas configurações | Só `stacking` e `drawUntilPlayable` existem por enquanto. Corte, 7 e 0 e Desafio do +4 entram em `houseRules` na U6, junto com o código delas.                                                                                                 |
+| Migração                         | `restoreHand` e `restoreUnoGame` ficam para a U6 (seção 4.4), como o plano já previa.                                                                                                                                                          |
 
 ### Glossário
 
@@ -375,7 +399,7 @@ o CAH: a refatoração vem antes, sozinha.
 | --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
 | U0  | **Decisões** ✅               | Nome final, nomes e cores das 4 cores, desenho das cartas (rascunho), confirmar regras e padrões da seção 2.                                                                   | Pequena |
 | U1  | **Base comum** ✅             | `game-kit` extraído, adaptador no `host`, `game` no protocolo (só com o CAH), peças comuns de `features/match` em `shared/`. **O CAH funciona igual**, mesmos testes passando. | Média   |
-| U2  | **Motor do Última Carta**     | `engine-uno` com regras base (RU-01 a RU-12) **e as regras da casa ligadas por padrão (RUC-1 e RUC-2)**, testes e simulação. Sem rede e sem tela.                              | Média   |
+| U2  | **Motor do SUN** ✅           | `engine-uno` com regras base (RU-01 a RU-12) **e as regras da casa ligadas por padrão (RUC-1 e RUC-2)**, testes e simulação. Sem rede e sem tela.                              | Média   |
 | U3  | **Rede**                      | Schemas do Uno, adaptador `unoGame`, temporizadores da vez, pular desconectados, entrada no meio. Testes com transporte em memória. `PROTOCOL_VERSION` 10.                     | Média   |
 | U4  | **Protótipo 2D** ⭐           | Escolha do jogo ao criar sala, regras no lobby, **partida completa em 2D**. Primeiro teste com os amigos.                                                                      | Média   |
 | U5  | **Mesa 3D**                   | Cartas 3D com o visual próprio, monte e descarte, indicador de vez e sentido, mesa de 2 lugares, cenas curtas, sons novos.                                                     | Grande  |
