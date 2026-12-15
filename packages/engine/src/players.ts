@@ -16,6 +16,8 @@ export interface Player {
   readonly status: PlayerStatus;
   /** `false` enquanto a conexão do jogador estiver caída (mão e pontos são preservados). */
   readonly connected: boolean;
+  /** Rodada da última troca de cartas ("Trocar cartas"); `null` = ainda não trocou. */
+  readonly lastHandSwapRound: number | null;
 }
 
 export const MAX_NAME_LENGTH = 20;
@@ -39,5 +41,5 @@ export function updatePlayer(
 }
 
 export function createPlayer(id: PlayerId, name: string, status: PlayerStatus): Player {
-  return { id, name, score: 0, hand: [], status, connected: true };
+  return { id, name, score: 0, hand: [], status, connected: true, lastHandSwapRound: null };
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CZAR_ROTATIONS, RULE_STYLES, type GameSettings } from '@cah/engine';
 import { CZAR_ROTATION_TEXT, RULE_STYLE_TEXT } from '@/shared/text/messages';
+import { HandSwapSetting } from './HandSwapSetting';
 import { LobbyPanel } from './LobbyPanel';
 import {
   POINTS_OPTIONS,
@@ -96,7 +97,9 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
             type="checkbox"
             checked={settings.houseRules.rebootTheUniverse}
             onChange={(event) =>
-              update({ houseRules: { rebootTheUniverse: event.target.checked } })
+              update({
+                houseRules: { ...settings.houseRules, rebootTheUniverse: event.target.checked },
+              })
             }
           />
           <span>
@@ -106,6 +109,11 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
             </small>
           </span>
         </label>
+
+        <HandSwapSetting
+          rule={settings.houseRules.handSwap}
+          onChange={(handSwap) => update({ houseRules: { ...settings.houseRules, handSwap } })}
+        />
       </fieldset>
     </LobbyPanel>
   );

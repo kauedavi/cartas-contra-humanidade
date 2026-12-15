@@ -1,0 +1,7 @@
+.bar {
+  composes: bar from './RebootControls.module.css';
+}
+
+.text {
+  composes: text from './RebootControls.module.css';
+}

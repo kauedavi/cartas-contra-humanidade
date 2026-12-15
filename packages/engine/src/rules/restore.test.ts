@@ -29,6 +29,18 @@ describe('migração de anfitrião: restaurar a partida', () => {
     expect(restored.players.filter((p) => p.connected).map((p) => p.id)).toEqual([newHost]);
   });
 
+  it('mantém a rodada da última troca de cartas, para ninguém pular o intervalo', () => {
+    const handSwap = { enabled: true, everyRounds: 2 } as const;
+    const settings = { houseRules: { rebootTheUniverse: false, handSwap } };
+    const start = startedGame(4, settings);
+    const cardIds = handOf(start, 'p3')
+      .slice(0, 2)
+      .map((c) => c.id);
+    const swapped = act(start, { type: 'swapHand', playerId: 'p3', cardIds });
+    const state = restoreGame([TEST_DECK], getPlayerView(swapped, newHost), random);
+    expect(state.players.find((p) => p.id === 'p3')?.lastHandSwapRound).toBe(1);
+  });
+
   it('preserva a mão do novo anfitrião e refaz o baralho sem ela', () => {
     expect(handOf(restored, newHost)).toEqual(handOf(game, newHost));
     expect(countCards(restored)).toEqual({

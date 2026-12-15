@@ -29,6 +29,7 @@ export function restoreGame(
     score: isInGame ? p.score : 0,
     hand: [],
     status: isInGame ? p.status : 'active',
+    lastHandSwapRound: isInGame ? p.lastHandSwapRound : null,
     // Só quem assumiu está conectado agora; os outros voltam um a um.
     connected: p.id === view.playerId,
   }));

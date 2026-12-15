@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   canReboot,
   czarIdOf,
+  handSwapLabel,
+  handSwapStatus,
   deadlineOf,
   nameOf,
   playButtonLabel,
@@ -13,13 +15,18 @@ import {
   type JudgingPhase,
 } from './matchView';
 
-const player = (id: string, score = 0, status: PublicPlayer['status'] = 'active') => ({
+const player = (
+  id: string,
+  score = 0,
+  status: PublicPlayer['status'] = 'active',
+): PublicPlayer => ({
   id,
   name: id.toUpperCase(),
   score,
   status,
   connected: true,
   handSize: 10,
+  lastHandSwapRound: null,
 });
 
 const blackCard = { id: 'b1', text: 'Eu gosto de ___.', pick: 1 } as const;
@@ -130,7 +137,10 @@ describe('toggleCard', () => {
 });
 
 describe('canReboot (Reiniciar o Universo)', () => {
-  const rebootOn = { ...DEFAULT_SETTINGS, houseRules: { rebootTheUniverse: true } };
+  const rebootOn = {
+    ...DEFAULT_SETTINGS,
+    houseRules: { ...DEFAULT_SETTINGS.houseRules, rebootTheUniverse: true },
+  };
   const scored = [player('ana', 1), player('bia', 1), player('caio', 0)];
   const withRule = (playerId: string, phase: PhaseView, settings = rebootOn): PlayerView => ({
     ...viewOf(playerId, phase, scored),
@@ -149,6 +159,39 @@ describe('canReboot (Reiniciar o Universo)', () => {
 
   it('volta a aparecer depois que você jogou', () => {
     expect(canReboot(withRule('bia', { ...playing, submittedIds: ['bia'] }))).toBe(true);
+  });
+});
+
+describe('handSwapStatus (Trocar cartas)', () => {
+  const swapOn = (everyRounds: 1 | 2 | 3 = 1) => ({
+    ...DEFAULT_SETTINGS,
+    houseRules: { ...DEFAULT_SETTINGS.houseRules, handSwap: { enabled: true, everyRounds } },
+  });
+  const swapper = (lastHandSwapRound: number | null) => ({ ...player('bia'), lastHandSwapRound });
+  const withSwaps = (me: PublicPlayer, settings = swapOn(), phase: PhaseView = playing) => ({
+    ...viewOf('bia', phase, [player('ana'), me, player('caio')]),
+    settings,
+  });
+
+  it('não aparece com a regra desligada nem fora de uma rodada', () => {
+    expect(handSwapStatus(withSwaps(swapper(null), DEFAULT_SETTINGS))).toBeNull();
+    expect(handSwapStatus(withSwaps(swapper(null), swapOn(), { kind: 'lobby' }))).toBeNull();
+  });
+
+  it('libera a troca de até 3 cartas', () => {
+    const status = handSwapStatus(withSwaps(swapper(null)));
+    expect(status).toEqual({ canSwap: true, nextRound: null });
+    expect(handSwapLabel(status!)).toBe('Trocar até 3 cartas');
+  });
+
+  it('espera o intervalo escolhido e avisa a rodada em que libera', () => {
+    const status = handSwapStatus(withSwaps(swapper(1), swapOn(2)));
+    expect(status).toEqual({ canSwap: false, nextRound: 3 });
+    expect(handSwapLabel(status!)).toBe('Trocar cartas (na rodada 3)');
+  });
+
+  it('com o intervalo cumprido, libera de novo', () => {
+    expect(handSwapStatus(withSwaps(swapper(0), swapOn(1)))?.canSwap).toBe(true);
   });
 });
 

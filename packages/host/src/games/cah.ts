@@ -79,5 +79,7 @@ function fromIntent(playerId: PlayerId, intent: PlayerIntent): GameAction {
       return { type: 'vote', playerId, answerIndex: intent.answerIndex };
     case 'rebootHand':
       return { type: 'rebootHand', playerId, cardIds: intent.cardIds };
+    case 'swapHand':
+      return { type: 'swapHand', playerId, cardIds: intent.cardIds };
   }
 }

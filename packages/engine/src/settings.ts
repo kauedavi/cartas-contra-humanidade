@@ -37,6 +37,22 @@ export type RuleStyle = (typeof RULE_STYLES)[number];
 export interface HouseRules {
   /** "Reiniciar o Universo" (RC-02): gastar 1 ponto para trocar cartas da mão. */
   readonly rebootTheUniverse: boolean;
+  /** "Trocar cartas": trocar até HAND_SWAP_MAX_CARDS cartas, com intervalo entre as trocas. */
+  readonly handSwap: HandSwapRule;
+}
+
+/** De quantas em quantas rodadas cada jogador pode trocar cartas (o anfitrião escolhe). */
+export const HAND_SWAP_INTERVALS = [1, 2, 3] as const;
+export type HandSwapInterval = (typeof HAND_SWAP_INTERVALS)[number];
+
+/** Quantas cartas, no máximo, um jogador pode trocar de uma vez. */
+export const HAND_SWAP_MAX_CARDS = 3;
+
+/** Configuração do "Trocar cartas". O intervalo fica guardado mesmo com a regra desligada. */
+export interface HandSwapRule {
+  readonly enabled: boolean;
+  /** Rodadas de espera entre duas trocas do mesmo jogador (1 = uma troca por rodada). */
+  readonly everyRounds: HandSwapInterval;
 }
 
 /** Limites aceitos para cada configuração (a interface usa os mesmos valores nos controles). */
@@ -57,7 +73,8 @@ export function isValidSettings(settings: GameSettings): boolean {
     isValidTimeLimit(settings.playTimeLimitSec) &&
     isValidTimeLimit(settings.judgeTimeLimitSec) &&
     CZAR_ROTATIONS.includes(settings.czarRotation) &&
-    RULE_STYLES.includes(settings.ruleStyle)
+    RULE_STYLES.includes(settings.ruleStyle) &&
+    HAND_SWAP_INTERVALS.includes(settings.houseRules.handSwap.everyRounds)
   );
 }
 
@@ -74,6 +91,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   ruleStyle: 'standard',
   houseRules: {
     rebootTheUniverse: false,
+    handSwap: { enabled: false, everyRounds: 1 },
   },
   excludedDeckIds: [],
 };

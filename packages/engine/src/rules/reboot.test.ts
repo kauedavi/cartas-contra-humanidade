@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { updatePlayer } from '../players';
+import { DEFAULT_SETTINGS } from '../settings';
 import type { GameState } from '../state';
 import {
   act,
@@ -11,7 +12,7 @@ import {
   startedGame,
 } from '../testing/fixtures';
 
-const withReboot = { houseRules: { rebootTheUniverse: true } } as const;
+const withReboot = { houseRules: { ...DEFAULT_SETTINGS.houseRules, rebootTheUniverse: true } };
 
 function withScore(state: GameState, playerId: string, score: number): GameState {
   return { ...state, players: updatePlayer(state.players, playerId, (p) => ({ ...p, score })) };

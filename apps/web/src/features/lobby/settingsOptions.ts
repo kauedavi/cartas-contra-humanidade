@@ -24,3 +24,8 @@ export function timeLimitFromValue(value: string): number | null {
 export function timeLimitLabel(limitSec: number | null): string {
   return limitSec === null ? 'Sem limite' : `${limitSec} segundos`;
 }
+
+/** Texto de cada intervalo do "Trocar cartas" (`1` = toda rodada). */
+export function handSwapIntervalLabel(everyRounds: number): string {
+  return everyRounds === 1 ? 'A cada rodada' : `A cada ${everyRounds} rodadas`;
+}

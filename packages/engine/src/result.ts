@@ -30,6 +30,7 @@ export const GAME_ERRORS = [
   'rule-disabled',
   'not-enough-points',
   'must-play-first',
+  'swap-on-cooldown',
 ] as const;
 
 export type GameError = (typeof GAME_ERRORS)[number];

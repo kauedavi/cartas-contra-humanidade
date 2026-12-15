@@ -67,7 +67,13 @@ export function startGame(state: GameState, ctx: ActionContext): ActionResult {
 export function resetToLobby(state: GameState): ActionResult {
   return ok({
     ...state,
-    players: state.players.map((p): Player => ({ ...p, score: 0, hand: [], status: 'active' })),
+    players: state.players.map((p): Player => ({
+      ...p,
+      score: 0,
+      hand: [],
+      status: 'active',
+      lastHandSwapRound: null,
+    })),
     phase: { kind: 'lobby' },
     black: emptyPile(),
     white: emptyPile(),

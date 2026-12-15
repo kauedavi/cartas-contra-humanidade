@@ -2,6 +2,7 @@ import {
   CZAR_ROTATIONS,
   GAME_ERRORS,
   HAND_SIZE,
+  HAND_SWAP_MAX_CARDS,
   MAX_PICK,
   MAX_PLAYERS,
   RULE_STYLES,
@@ -47,7 +48,13 @@ export const settingsSchema = z.object({
   judgeTimeLimitSec: timeLimitSchema,
   czarRotation: z.enum(CZAR_ROTATIONS),
   ruleStyle: z.enum(RULE_STYLES),
-  houseRules: z.object({ rebootTheUniverse: z.boolean() }),
+  houseRules: z.object({
+    rebootTheUniverse: z.boolean(),
+    handSwap: z.object({
+      enabled: z.boolean(),
+      everyRounds: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    }),
+  }),
   excludedDeckIds: z.array(idSchema).max(MAX_DECKS),
 }) satisfies z.ZodType<GameSettings>;
 
@@ -68,6 +75,11 @@ export const cahIntentSchema = z.discriminatedUnion('type', [
   cahIntent({ type: z.literal('vote'), answerIndex: answerChoiceSchema }),
   /** "Reiniciar o Universo": trocar estas cartas da mão por 1 ponto. */
   cahIntent({ type: z.literal('rebootHand'), cardIds: z.array(idSchema).min(1).max(HAND_SIZE) }),
+  /** "Trocar cartas": trocar algumas cartas da mão, de graça, a cada tantas rodadas. */
+  cahIntent({
+    type: z.literal('swapHand'),
+    cardIds: z.array(idSchema).min(1).max(HAND_SWAP_MAX_CARDS),
+  }),
 ]);
 export type CahIntent = z.infer<typeof cahIntentSchema>;
 
@@ -138,6 +150,7 @@ export const cahViewSchema: z.ZodType<CahView> = z.object({
         status: z.enum(['active', 'waiting']),
         connected: z.boolean(),
         handSize: z.number().int().nonnegative(),
+        lastHandSwapRound: z.number().int().nonnegative().nullable(),
       }),
     )
     .max(MAX_PLAYERS),

@@ -79,4 +79,5 @@ export const GAME_ERROR_TEXT: Record<GameError, string> = {
   'rule-disabled': 'Essa regra não está ligada nesta partida.',
   'not-enough-points': 'Você precisa de pelo menos 1 ponto para isso.',
   'must-play-first': 'Jogue suas cartas da rodada antes.',
+  'swap-on-cooldown': 'Ainda não dá para trocar cartas de novo: espere mais rodadas.',
 };

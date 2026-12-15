@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { GameAction } from './actions';
 import { applyAction } from './game';
 import { createSeededRandom, shuffle, type RandomSource } from '@cah/game-kit';
-import { HAND_SIZE, MAX_PLAYERS } from './settings';
+import { HAND_SIZE, HAND_SWAP_INTERVALS, MAX_PLAYERS } from './settings';
 import type { GameState } from './state';
 import { TEST_DECK, countCards, lobbyWith } from './testing/fixtures';
 
@@ -29,6 +29,10 @@ function nextAction(state: GameState, random: RandomSource, step: number): GameA
   if (chaos < 0.1 && someone) {
     const cardIds = someone.hand.slice(0, 1 + Math.floor(random() * 3)).map((c) => c.id);
     return { type: 'rebootHand', playerId: someone.id, cardIds };
+  }
+  if (chaos < 0.12 && someone) {
+    const cardIds = someone.hand.slice(0, 1 + Math.floor(random() * 4)).map((c) => c.id);
+    return { type: 'swapHand', playerId: someone.id, cardIds };
   }
 
   const { phase } = state;
@@ -98,11 +102,14 @@ describe('simulação de partidas', () => {
     'semente %i: regras se mantêm e a partida termina',
     (seed) => {
       const random = createSeededRandom(seed);
-      // Sementes pares jogam "Deus Está Morto"; todas com "Reiniciar o Universo" ligado.
+      // Sementes pares jogam "Deus Está Morto"; todas com "Reiniciar o Universo" e "Trocar cartas".
       let state = lobbyWith(3 + (seed % 8), {
         pointsToWin: 5,
         ruleStyle: seed % 2 === 0 ? 'godIsDead' : 'standard',
-        houseRules: { rebootTheUniverse: true },
+        houseRules: {
+          rebootTheUniverse: true,
+          handSwap: { enabled: true, everyRounds: HAND_SWAP_INTERVALS[seed % 3]! },
+        },
       });
       let finished = false;
 

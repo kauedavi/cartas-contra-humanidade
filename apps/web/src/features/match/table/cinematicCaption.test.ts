@@ -10,6 +10,7 @@ const player = (id: string): PublicPlayer => ({
   status: 'active',
   connected: true,
   handSize: 10,
+  lastHandSwapRound: null,
 });
 
 const blackCard = { id: 'b1', text: 'Eu gosto de ___.', pick: 1 } as const;

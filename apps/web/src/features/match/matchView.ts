@@ -1,5 +1,8 @@
 import {
+  HAND_SWAP_MAX_CARDS,
   REBOOT_COST,
+  handSwapRefusal,
+  nextHandSwapRound,
   type CardId,
   type PhaseView,
   type PlayerId,
@@ -111,6 +114,44 @@ export function canReboot(view: PlayerView): boolean {
     return !phase.participants.includes(view.playerId) || hasSubmitted(view);
   }
   return phase.kind === 'judging' || phase.kind === 'roundOver';
+}
+
+/** Situação do "Trocar cartas" para o jogador local. */
+export interface HandSwapStatus {
+  readonly canSwap: boolean;
+  /** Rodada em que a próxima troca libera, se estiver esperando o intervalo. */
+  readonly nextRound: number | null;
+}
+
+/**
+ * "Trocar cartas" para o jogador local, ou `null` quando o botão nem deve aparecer
+ * (regra desligada, fora de uma rodada ou só assistindo). Usa a mesma checagem do motor.
+ */
+export function handSwapStatus(view: PlayerView): HandSwapStatus | null {
+  const me = findMe(view);
+  const roundNumber = roundNumberOf(view.phase);
+  if (!me || roundNumber === null) return null;
+
+  const refusal = handSwapRefusal({
+    settings: view.settings,
+    phase: view.phase.kind,
+    roundNumber,
+    player: me,
+  });
+  if (refusal !== null && refusal !== 'swap-on-cooldown') return null;
+  return {
+    canSwap: refusal === null,
+    nextRound:
+      refusal === 'swap-on-cooldown'
+        ? nextHandSwapRound(me.lastHandSwapRound, view.settings.houseRules.handSwap)
+        : null,
+  };
+}
+
+/** Texto do botão "Trocar cartas": quantas dá para trocar ou quando a próxima troca libera. */
+export function handSwapLabel(status: HandSwapStatus): string {
+  if (status.nextRound !== null) return `Trocar cartas (na rodada ${status.nextRound})`;
+  return `Trocar até ${HAND_SWAP_MAX_CARDS} cartas`;
 }
 
 /** Texto do botão de jogar: avisa quantas cartas ainda faltam escolher. */

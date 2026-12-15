@@ -28,6 +28,7 @@ describe('mensagens do jogador', () => {
     { type: 'intent', intent: { game: 'cah', type: 'playCards', cardIds: ['w1', 'w2'] } },
     { type: 'intent', intent: { game: 'cah', type: 'vote', answerIndex: 1 } },
     { type: 'intent', intent: { game: 'cah', type: 'rebootHand', cardIds: ['w1', 'w7'] } },
+    { type: 'intent', intent: { game: 'cah', type: 'swapHand', cardIds: ['w1', 'w2', 'w3'] } },
     { type: 'intent', intent: { game: 'cah', type: 'revealNext' } },
     { type: 'intent', intent: { game: 'cah', type: 'chooseWinner', answerIndex: 2 } },
     { type: 'setSkin', skin: { ...DEFAULT_SKIN, hat: 'pirate' } },
@@ -49,6 +50,14 @@ describe('mensagens do jogador', () => {
         v: PROTOCOL_VERSION,
         type: 'intent',
         intent: { game: 'cah', type: 'playCards', cardIds: ['1', '2', '3', '4'] },
+      },
+    ],
+    [
+      'troca de mais de 3 cartas',
+      {
+        v: PROTOCOL_VERSION,
+        type: 'intent',
+        intent: { game: 'cah', type: 'swapHand', cardIds: ['w1', 'w2', 'w3', 'w4'] },
       },
     ],
     [
@@ -211,6 +220,28 @@ describe('mensagens do anfitrião', () => {
     expect(parseHostMessage(withDecks(['caixa-azul'])).ok).toBe(true);
     for (const invalid of [undefined, [''], [42], Array.from({ length: 65 }, (_, i) => `p${i}`)]) {
       expect(parseHostMessage(withDecks(invalid))).toEqual({ ok: false, reason: 'invalid' });
+    }
+  });
+
+  it('aceita o "Trocar cartas" com intervalo de 1 a 3 rodadas e recusa outros valores', () => {
+    const view = cahView(createGame([deck]), 'Ana');
+    const withHandSwap = (handSwap: unknown) => ({
+      v: PROTOCOL_VERSION,
+      type: 'state',
+      view: {
+        ...view,
+        settings: { ...view.settings, houseRules: { ...view.settings.houseRules, handSwap } },
+      },
+      hostNow: 0,
+    });
+    expect(parseHostMessage(withHandSwap({ enabled: true, everyRounds: 3 })).ok).toBe(true);
+    for (const invalid of [
+      undefined,
+      { enabled: true, everyRounds: 0 },
+      { enabled: true, everyRounds: 4 },
+      { enabled: 'sim', everyRounds: 1 },
+    ]) {
+      expect(parseHostMessage(withHandSwap(invalid))).toEqual({ ok: false, reason: 'invalid' });
     }
   });
 

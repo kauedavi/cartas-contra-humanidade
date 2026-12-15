@@ -27,6 +27,12 @@ export type GameAction =
       readonly playerId: PlayerId;
       readonly cardIds: readonly CardId[];
     }
+  /** "Trocar cartas": troca estas cartas da mão (até HAND_SWAP_MAX_CARDS) por outras. */
+  | {
+      readonly type: 'swapHand';
+      readonly playerId: PlayerId;
+      readonly cardIds: readonly CardId[];
+    }
   /**
    * Migração de anfitrião (RF-07): o jogador informa a mão que tinha com o anfitrião anterior.
    * Só o anfitrião envia, e uma vez por jogador; o motor só aceita cartas que estão no monte.

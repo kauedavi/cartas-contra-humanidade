@@ -16,7 +16,15 @@ describe('entrada de jogadores', () => {
   it('adiciona o jogador ativo no lobby, com nome sem espaços extras', () => {
     const state = act(empty, { type: 'addPlayer', playerId: 'a', name: '  Zé   da  Silva ' });
     expect(state.players).toEqual([
-      { id: 'a', name: 'Zé da Silva', score: 0, hand: [], status: 'active', connected: true },
+      {
+        id: 'a',
+        name: 'Zé da Silva',
+        score: 0,
+        hand: [],
+        status: 'active',
+        connected: true,
+        lastHandSwapRound: null,
+      },
     ]);
   });
 

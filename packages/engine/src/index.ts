@@ -14,6 +14,7 @@ export * from './cards';
 export * from './decks';
 export { applyAction } from './game';
 export * from './players';
+export { handSwapRefusal, nextHandSwapRound } from './rules/handSwap';
 export { REBOOT_COST } from './rules/reboot';
 export { restoreGame } from './rules/restore';
 export * from './result';

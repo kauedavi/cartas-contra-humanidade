@@ -11,6 +11,7 @@ import { CinematicCaption } from './components/CinematicCaption';
 import { FanHand } from './components/FanHand';
 import { Hand } from './components/Hand';
 import { HandPrompt } from './components/HandPrompt';
+import { HandSwapControls } from './components/HandSwapControls';
 import { RebootControls } from './components/RebootControls';
 import { RoundBadge } from './components/RoundBadge';
 import { RoundInfo } from './components/RoundInfo';
@@ -22,6 +23,7 @@ import type { CardAction } from './table/tableLayout';
 import { useCinematic } from './table/useCinematic';
 import { useAnswerChoice } from './useAnswerChoice';
 import { useCardSelection } from './useCardSelection';
+import { useHandSwap } from './useHandSwap';
 import { useLoweredHand } from './useLoweredHand';
 import { useMatchSounds } from './useMatchSounds';
 import { useReboot } from './useReboot';
@@ -86,8 +88,10 @@ export function MatchScreen({
     tracksPointer: is3D && !cinematic,
   });
   const reboot = useReboot(session, view);
-  // Trocando cartas ("Reiniciar o Universo"), a mão marca as cartas a trocar, e não a jogada.
-  const handPick = reboot.isActive ? reboot : isChoosingCards ? selection : null;
+  const handSwap = useHandSwap(session, view);
+  // Trocando cartas ("Reiniciar o Universo" ou "Trocar cartas"), a mão marca as cartas a trocar.
+  const exchange = reboot.isActive ? reboot : handSwap.isActive ? handSwap : null;
+  const handPick = exchange ?? (isChoosingCards ? selection : null);
   const hand = {
     cards: view.hand,
     selected: handPick?.selected ?? [],
@@ -100,9 +104,11 @@ export function MatchScreen({
   }
 
   /** Para marcar as cartas a trocar, a mão em leque precisa estar levantada. */
-  function startRebootIn3D() {
-    if (isHandLowered) hand3D.toggle();
-    reboot.start();
+  function raiseHandThen(start: () => void) {
+    return () => {
+      if (isHandLowered) hand3D.toggle();
+      start();
+    };
   }
 
   function handleCardAction(action: CardAction) {
@@ -179,14 +185,20 @@ export function MatchScreen({
       {/* O Czar não joga nesta rodada: esconder a mão deixa a tela focada na carta preta e nas respostas. */}
       {role !== 'czar' && !is3D && (
         <div className={styles.hand}>
-          {reboot.isAvailable && <RebootControls reboot={reboot} />}
+          {reboot.isAvailable && !handSwap.isActive && <RebootControls reboot={reboot} />}
+          {!reboot.isActive && <HandSwapControls swap={handSwap} />}
           <Hand {...hand} />
         </div>
       )}
       {/* No 3D, a mão em leque sai de cena durante o cinema e volta quando a câmera retorna ao lugar. */}
       {role !== 'czar' && is3D && !cinematic && (
         <div className={styles.fan}>
-          {reboot.isAvailable && <RebootControls reboot={{ ...reboot, start: startRebootIn3D }} />}
+          {reboot.isAvailable && !handSwap.isActive && (
+            <RebootControls reboot={{ ...reboot, start: raiseHandThen(reboot.start) }} />
+          )}
+          {!reboot.isActive && (
+            <HandSwapControls swap={{ ...handSwap, start: raiseHandThen(handSwap.start) }} />
+          )}
           {isChoosingCards && (
             <HandPrompt
               pick={pick}

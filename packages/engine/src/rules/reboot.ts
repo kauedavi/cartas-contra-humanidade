@@ -1,8 +1,8 @@
 import type { CardId } from '../cards';
-import { discardCards, drawCards } from '@cah/game-kit';
-import { findPlayer, updatePlayer, type PlayerId } from '../players';
-import { fail, ok, type ActionResult } from '../result';
+import { findPlayer, type PlayerId } from '../players';
+import { fail, type ActionResult } from '../result';
 import type { ActionContext, GameState, Round } from '../state';
+import { exchangeCards } from './hands';
 
 /** Pontos gastos para trocar cartas em "Reiniciar o Universo". */
 export const REBOOT_COST = 1;
@@ -29,24 +29,11 @@ export function rebootHand(
     return fail('must-play-first');
   }
   if (player.score < REBOOT_COST) return fail('not-enough-points');
-  if (cardIds.length === 0) return fail('wrong-card-count');
-  if (new Set(cardIds).size !== cardIds.length) return fail('duplicate-card');
 
-  const swapped = new Set(cardIds);
-  const discarded = player.hand.filter((card) => swapped.has(card.id));
-  if (discarded.length !== cardIds.length) return fail('card-not-in-hand');
-
-  // Descarta antes de comprar: se o monte acabar, as trocadas podem voltar embaralhadas.
-  const draw = drawCards(discardCards(state.white, discarded), discarded.length, ctx.random);
-  return ok({
-    ...state,
-    white: draw.pile,
-    players: updatePlayer(state.players, playerId, (p) => ({
-      ...p,
-      score: p.score - REBOOT_COST,
-      hand: [...p.hand.filter((card) => !swapped.has(card.id)), ...draw.cards],
-    })),
-  });
+  return exchangeCards(state, playerId, cardIds, ctx.random, (p) => ({
+    ...p,
+    score: p.score - REBOOT_COST,
+  }));
 }
 
 /** Ainda precisa jogar cartas nesta rodada? */

@@ -5,6 +5,7 @@ import { addPlayer, resetToLobby, startGame, updateSettings } from './rules/lobb
 import { playCards } from './rules/play';
 import { removePlayer, setConnected } from './rules/connection';
 import { rebootHand } from './rules/reboot';
+import { swapHand } from './rules/handSwap';
 import { restoreHand } from './rules/restore';
 import { beginRound } from './rules/round';
 import { timeout } from './rules/timeout';
@@ -42,6 +43,8 @@ export function applyAction(
       return vote(state, action.playerId, action.answerIndex, ctx);
     case 'rebootHand':
       return rebootHand(state, action.playerId, action.cardIds, ctx);
+    case 'swapHand':
+      return swapHand(state, action.playerId, action.cardIds, ctx);
     case 'restoreHand':
       return restoreHand(state, action.playerId, action.cardIds, ctx);
     case 'timeout':

@@ -16,6 +16,8 @@ export interface PublicPlayer {
   readonly status: PlayerStatus;
   readonly connected: boolean;
   readonly handSize: number;
+  /** Rodada da última troca de cartas (público: também serve para a migração de anfitrião). */
+  readonly lastHandSwapRound: number | null;
 }
 
 /** Resposta anônima (durante o julgamento). */
@@ -94,6 +96,7 @@ export function getPlayerView(state: GameState, playerId: PlayerId): PlayerView 
       status: p.status,
       connected: p.connected,
       handSize: p.hand.length,
+      lastHandSwapRound: p.lastHandSwapRound,
     })),
     settings: state.settings,
     phase: viewPhase(state.phase, playerId),
