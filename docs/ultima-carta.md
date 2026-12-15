@@ -1,6 +1,6 @@
-# Última Carta — Plano de implementação do segundo jogo
+# SUN — Plano de implementação do segundo jogo
 
-> Versão 1 · 13/12/2026 · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
+> Versão 3 · 14/12/2026 (decisões da etapa U0, com nome e visual revistos) · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
 > Jogo de descarte no estilo do Uno, com **nome, cartas e visual próprios**. As regras vêm da família
 > de jogos tradicionais de descarte (Mau-Mau, Crazy Eights). Leia antes: [requisitos.md](requisitos.md) e [AGENTS.md](../AGENTS.md).
 
@@ -8,7 +8,7 @@
 
 ## 1. Visão geral
 
-**Última Carta** é um jogo de 2 a 10 jogadores. Cada jogador começa com 7 cartas. Na sua vez, ele descarta uma carta
+**SUN** é um jogo de 2 a 10 jogadores. Cada jogador começa com 7 cartas. Na sua vez, ele descarta uma carta
 que combine **na cor, no número ou no símbolo** com a carta do topo da mesa, ou compra uma carta. Vence quem ficar
 sem cartas primeiro. Cartas especiais pulam a vez, invertem o sentido, fazem o próximo comprar e trocam a cor.
 
@@ -16,9 +16,24 @@ Tudo o que já existe e não depende do jogo continua igual: sala por código, P
 bonecos, skins, emotes, chat, sons, o quarto 3D e a qualidade gráfica. O que muda é o **motor de regras**, o
 **formato das jogadas** na rede e a **tela da partida**.
 
-> **Nome provisório.** "Última Carta" e o grito "ÚLTIMA!" podem ser trocados (alternativas: _Zerou!_, _Descarta!_,
-> _Mão Vazia_). Decida na etapa U0. O nome, as cores e o desenho das cartas devem ser **próprios**: não use o nome
-> "UNO", o logotipo ou a arte das cartas oficiais.
+> O nome, as cores e o desenho das cartas são **próprios**: não use o nome "UNO", o logotipo nem copie a
+> arte das cartas oficiais (são marca registrada e arte protegida da Mattel, e o site é público). As regras vêm de
+> jogos tradicionais e podem ser iguais.
+
+### 1.1 Decisões da etapa U0 (14/12/2026) ✅
+
+| Assunto            | Decisão                                                                                                                                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nome               | **SUN** (antes "Última Carta").                                                                                                                                                                          |
+| Grito              | **"SUN!"**. Quem pega o esquecido aperta **"Pegou!"**.                                                                                                                                                   |
+| Cores              | **Ciano, rosa, amarelo e roxo**, em tons neon, com um ícone cada (seção 2.1).                                                                                                                            |
+| Desenho das cartas | Estilo neon: moldura escura, fundo com brilho e raios, lente diagonal com quebra em raio, raios (⚡) espalhados, sol facetado atrás do número e números com fonte angular própria (desenhada em código). |
+| Regras da casa     | **Acumular** (RUC-1) e **Comprar até poder** (RUC-2) vêm **ligadas** por padrão; as outras, desligadas. Ver seção 2.4.                                                                                   |
+| Regras base        | Seção 2 confirmada, com os padrões da seção 2.3.                                                                                                                                                         |
+| Variantes fora     | "Só vence quem sobreviver até a próxima vez" e regras de reação/silêncio (bater na mesa) ficam **de fora** por enquanto.                                                                                 |
+
+**Rascunho das cartas:** abra [rascunho-cartas.html](rascunho-cartas.html) no navegador. O desenho é feito em código
+(canvas 500 × 700, proporção 5:7, a mesma das cartas do CAH) e será levado para `scene/unoCardTexture.ts` na etapa U5.
 
 ### Glossário
 
@@ -29,7 +44,8 @@ bonecos, skins, emotes, chat, sons, o quarto 3D e a qualidade gráfica. O que mu
 | **Cor atual**        | A cor que vale agora. Normalmente é a do topo; depois de um coringa, é a cor que o jogador escolheu. |
 | **Vez**              | Só um jogador joga por vez. A vez anda no **sentido** atual (horário ou anti-horário).               |
 | **Mão (rodada)**     | Do embaralhar até alguém ficar sem cartas. Uma partida pode ter uma ou várias mãos (ver pontuação).  |
-| **"ÚLTIMA!"**        | Aviso obrigatório de quem fica com uma carta só. Quem esquece e é pego compra 2.                     |
+| **"SUN!"**           | Aviso obrigatório de quem fica com uma carta só. Quem esquece e é pego compra 2.                     |
+| **Acúmulo**          | Total de cartas que o jogador da vez terá de comprar por +2/+4 acumulados (regra RUC-1).             |
 | **Anfitrião (host)** | Igual ao CAH: o navegador que guarda o estado oficial. Papel técnico, sem relação com a vez.         |
 
 ---
@@ -48,8 +64,19 @@ bonecos, skins, emotes, chat, sons, o quarto 3D e a qualidade gráfica. O que mu
 | **Coringa**    | (sem cor)          | 4     | Quem joga escolhe a cor atual. Pode ser jogado sobre qualquer carta. |
 | **Coringa +4** | (sem cor)          | 4     | Escolhe a cor; o próximo compra 4 e perde a vez.                     |
 
-Quatro cores. **Escolha cores e nomes próprios** na etapa U0 (ex.: tons do quarto gamer: neon rosa, ciano, lima e
-laranja). Cada cópia física tem um **id único** (ex.: `rosa-7-b`), porque o baralho tem cartas repetidas e o motor
+Quatro cores (decisão U0). O ícone aparece nos cantos da carta, para quem não distingue as cores:
+
+| Cor (código) | Nome na tela | Tom       | Ícone   |
+| ------------ | ------------ | --------- | ------- |
+| `cyan`       | Ciano        | `#22D3EE` | gota    |
+| `pink`       | Rosa         | `#FF2E88` | coração |
+| `yellow`     | Amarelo      | `#FFC300` | sol     |
+| `purple`     | Roxo         | `#9B5DE5` | estrela |
+
+O coringa tem a lente dividida em fatias das 4 cores; o coringa +4 tem fundo de céu estrelado e borda dourada. Os
+números 6 e 9 têm um traço embaixo, para não serem confundidos quando a carta está de ponta-cabeça.
+
+Cada cópia física tem um **id único** (ex.: `pink-7-b`), porque o baralho tem cartas repetidas e o motor
 precisa saber exatamente qual cópia está em cada mão (isso é essencial para a migração, seção 4.4).
 
 O baralho é **gerado em código** pelo motor (não há arquivo de dados nem licença de terceiros).
@@ -64,31 +91,34 @@ O baralho é **gerado em código** pelo motor (não há arquivo de dados nem lic
 | RU-04 | Na sua vez, o jogador **descarta uma carta válida**: mesma cor que a cor atual, mesmo número ou mesmo símbolo do topo, ou um coringa.                                                                                 |
 | RU-05 | Ao jogar um coringa, o jogador **escolhe a cor na mesma jogada** (a interface pergunta antes de enviar).                                                                                                              |
 | RU-06 | Se não quiser ou não puder jogar, **compra 1 carta**. Se a carta comprada for válida, pode jogá-la na hora; senão (ou se preferir), **passa a vez**.                                                                  |
-| RU-07 | Efeitos de Pular, Inverter, +2 e +4 conforme a tabela 2.1. Quem compra por +2/+4 perde a vez.                                                                                                                         |
-| RU-08 | **"ÚLTIMA!"**: ao ficar com 1 carta, o jogador precisa apertar "ÚLTIMA!". Se outro jogador apertar **"Pegou!"** antes do próximo jogador agir, o esquecido compra **2 cartas**.                                       |
+| RU-07 | Efeitos de Pular, Inverter, +2 e +4 conforme a tabela 2.1. Quem compra por +2/+4 perde a vez (com RUC-1 ligada, a compra pode ser acumulada).                                                                         |
+| RU-08 | **"SUN!"**: ao ficar com 1 carta, o jogador precisa apertar "SUN!". Se outro jogador apertar **"Pegou!"** antes do próximo jogador agir, o esquecido compra **2 cartas**.                                             |
 | RU-09 | **Tempo por vez** (configurável). Ao estourar: o sistema compra 1 carta pelo jogador e passa a vez. Se faltava escolher a cor de um coringa, a cor é sorteada.                                                        |
 | RU-10 | Monte vazio: o descarte, menos a carta do topo, é reembaralhado. Se mesmo assim não houver cartas, quem precisaria comprar não compra (a partida não trava).                                                          |
-| RU-11 | A mão acaba quando alguém descarta a última carta. Se a última carta for +2/+4, o próximo compra mesmo assim (conta para os pontos).                                                                                  |
+| RU-11 | A mão acaba quando alguém descarta a última carta. Se a última carta for +2/+4, o próximo compra mesmo assim, sem poder acumular (conta para os pontos).                                                              |
 | RU-12 | **Pontuação** (configurável): _Mão única_ (quem zera vence a partida) ou _Pontos_ (quem zera soma as cartas dos outros: número = valor, Pular/Inverter/+2 = 20, coringas = 50; vence quem chegar à meta, padrão 500). |
 
 ### 2.3 Configurações do anfitrião
 
-| Opção          | Padrão           | Valores                  |
-| -------------- | ---------------- | ------------------------ |
-| Pontuação      | Pontos           | Mão única / Pontos       |
-| Meta de pontos | 500              | 100 a 1000, de 50 em 50  |
-| Tempo por vez  | 30 s             | 10 a 120 s, ou desligado |
-| Regras da casa | Todas desligadas | Caixinhas da seção 2.4   |
+| Opção          | Padrão                               | Valores                  |
+| -------------- | ------------------------------------ | ------------------------ |
+| Pontuação      | Pontos                               | Mão única / Pontos       |
+| Meta de pontos | 500                                  | 100 a 1000, de 50 em 50  |
+| Tempo por vez  | 30 s                                 | 10 a 120 s, ou desligado |
+| Regras da casa | Acumular e Comprar até poder ligadas | Caixinhas da seção 2.4   |
 
-### 2.4 Regras da casa (segunda prioridade, etapa U6)
+### 2.4 Regras da casa
 
-| ID    | Regra                 | Comportamento                                                                                                                               |
-| ----- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| RUC-1 | **Acumular**          | Quem recebe +2 pode responder com outro +2 (e +4 com +4); a conta passa adiante até alguém não ter e comprar tudo.                          |
-| RUC-2 | **Comprar até poder** | Em vez de comprar 1, o jogador compra até achar uma carta válida.                                                                           |
-| RUC-3 | **Corte**             | Quem tiver uma carta **idêntica** (cor e número) à do topo pode jogá-la fora da vez; a vez passa a seguir dele.                             |
-| RUC-4 | **7 e 0**             | Jogar um 7 troca de mão com um jogador escolhido; jogar um 0 passa todas as mãos no sentido do jogo.                                        |
-| RUC-5 | **Desafio do +4**     | O +4 só é legal sem carta da cor atual. O alvo pode desafiar: se o +4 era ilegal, quem jogou compra 4; se era legal, o desafiante compra 6. |
+As duas primeiras são o jeito de jogar do grupo (decisão U0): vêm **ligadas** e entram já no motor da etapa U2.
+As outras ficam para a etapa U6, desligadas por padrão.
+
+| ID    | Regra                 | Padrão    | Comportamento                                                                                                                                                                                                                                                                                                                                     |
+| ----- | --------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RUC-1 | **Acumular**          | Ligada    | Quem recebe +2 ou +4 não compra na hora: na sua vez, pode responder com **+2 sobre +2**, **+4 sobre +2** ou **+4 sobre +4** (nunca +2 sobre +4). O acúmulo passa adiante. Quem não responder (ou não quiser) **compra o total** e perde a vez. Enquanto houver acúmulo, só valem essas respostas ou comprar. Ao estourar o tempo, compra o total. |
+| RUC-2 | **Comprar até poder** | Ligada    | Em vez de comprar 1, o jogador compra **até sair uma carta válida** (que pode jogar na hora ou guardar e passar). Monte e descarte esgotados: para de comprar. Não vale para o acúmulo: quem paga +2/+4 compra o total exato.                                                                                                                     |
+| RUC-3 | **Corte**             | Desligada | Quem tiver uma carta **idêntica** (cor e número) à do topo pode jogá-la fora da vez; a vez passa a seguir dele.                                                                                                                                                                                                                                   |
+| RUC-4 | **7 e 0**             | Desligada | Jogar um 7 troca de mão com um jogador escolhido; jogar um 0 passa todas as mãos no sentido do jogo.                                                                                                                                                                                                                                              |
+| RUC-5 | **Desafio do +4**     | Desligada | O +4 só é legal sem carta da cor atual. O alvo pode desafiar: se o +4 era ilegal, quem jogou compra 4; se era legal, o desafiante compra 6. Com acúmulo ligado, desafiar encerra o acúmulo.                                                                                                                                                       |
 
 ### 2.5 Conexão (adaptando RF-05 a RF-07)
 
@@ -103,7 +133,7 @@ O baralho é **gerado em código** pelo motor (não há arquivo de dados nem lic
 ### 2.6 O que cada jogador vê (privacidade)
 
 - A **própria mão** completa.
-- Dos outros: nome, pontos, **quantidade de cartas**, se está conectado e se já avisou "ÚLTIMA!".
+- Dos outros: nome, pontos, **quantidade de cartas**, se está conectado e se já avisou "SUN!".
 - A carta do topo, a cor atual, o sentido, de quem é a vez, o prazo e quantas cartas restam no monte.
 - **Nunca** a ordem do monte nem as mãos dos outros. A visão é montada pelo motor (`getPlayerView`), como no CAH.
 
@@ -111,20 +141,20 @@ O baralho é **gerado em código** pelo motor (não há arquivo de dados nem lic
 
 ## 3. Experiência na mesa (2D e 3D)
 
-| ID     | Requisito                                                                                                                                                                |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| RUV-1  | **Mão em leque** (reaproveita `fanLayout`). A mão pode passar de 20 cartas: o leque comprime e, no 2D, a barra rola na horizontal.                                       |
-| RUV-2  | Cartas válidas ficam destacadas; as inválidas ficam opacas e não podem ser enviadas (o anfitrião confere mesmo assim).                                                   |
-| RUV-3  | Coringa: ao clicar, abre a escolha das 4 cores antes de enviar. Teclado: setas + Enter; Esc cancela.                                                                     |
-| RUV-4  | Centro da mesa: monte de compra (clicável na sua vez) e descarte, com as últimas cartas levemente giradas para dar volume.                                               |
-| RUV-5  | Indicador de **vez** (anel ou luz no boneco da vez) e de **sentido** (setas girando em volta da mesa, invertem com animação).                                            |
-| RUV-6  | Cor atual visível sem depender só da cor: ícone ou padrão por cor (acessibilidade para daltônicos).                                                                      |
-| RUV-7  | Botão **"ÚLTIMA!"** grande quando você tem 2 cartas na sua vez ou 1 carta; botão **"Pegou!"** para os outros enquanto a janela estiver aberta. O boneco grita com balão. |
-| RUV-8  | Cenas: +4 e Inverter têm efeito curto (carta voando com brilho, setas girando). Fim da mão: contagem de pontos carta a carta.                                            |
-| RUV-9  | **2 jogadores**: a mesa precisa de um arranjo de 2 lugares (hoje `scene/seating.ts` vai de 3 a 10).                                                                      |
-| RUV-10 | Sons novos: comprar, pular, inverter, +2/+4, "ÚLTIMA!", "Pegou!" e vitória da mão. Música e volume reaproveitados.                                                       |
+| ID     | Requisito                                                                                                                                                             |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RUV-1  | **Mão em leque** (reaproveita `fanLayout`). A mão pode passar de 20 cartas: o leque comprime e, no 2D, a barra rola na horizontal.                                    |
+| RUV-2  | Cartas válidas ficam destacadas; as inválidas ficam opacas e não podem ser enviadas (o anfitrião confere mesmo assim).                                                |
+| RUV-3  | Coringa: ao clicar, abre a escolha das 4 cores antes de enviar. Teclado: setas + Enter; Esc cancela.                                                                  |
+| RUV-4  | Centro da mesa: monte de compra (clicável na sua vez) e descarte, com as últimas cartas levemente giradas para dar volume.                                            |
+| RUV-5  | Indicador de **vez** (anel ou luz no boneco da vez) e de **sentido** (setas girando em volta da mesa, invertem com animação).                                         |
+| RUV-6  | Cor atual visível sem depender só da cor: ícone ou padrão por cor (acessibilidade para daltônicos).                                                                   |
+| RUV-7  | Botão **"SUN!"** grande quando você tem 2 cartas na sua vez ou 1 carta; botão **"Pegou!"** para os outros enquanto a janela estiver aberta. O boneco grita com balão. |
+| RUV-8  | Cenas: +4 e Inverter têm efeito curto (carta voando com brilho, setas girando). Fim da mão: contagem de pontos carta a carta.                                         |
+| RUV-9  | **2 jogadores**: a mesa precisa de um arranjo de 2 lugares (hoje `scene/seating.ts` vai de 3 a 10).                                                                   |
+| RUV-10 | Sons novos: comprar, pular, inverter, +2/+4, "SUN!", "Pegou!" e vitória da mão. Música e volume reaproveitados.                                                       |
 
-Atalhos: **C** compra, **P** passa (depois de comprar), **U** grita "ÚLTIMA!". O **E** continua sendo a roda de emotes.
+Atalhos: **C** compra, **P** passa (depois de comprar), **S** grita "SUN!". O **E** continua sendo a roda de emotes.
 
 ---
 
@@ -163,7 +193,7 @@ precisam continuar passando **sem alteração** (é a prova de que a extração 
 Puro, como o do CAH: sem `Date.now`, sem `Math.random` escondido, estado imutável, uniões discriminadas.
 
 ```ts
-type CardColor = 'pink' | 'cyan' | 'lime' | 'orange'; // nomes definitivos na etapa U0
+type CardColor = 'cyan' | 'pink' | 'yellow' | 'purple'; // decisão U0
 
 type UnoCard =
   | {
@@ -193,6 +223,8 @@ type Phase =
       readonly deadline: number | null;
       /** Carta que o jogador acabou de comprar (só ela pode ser jogada agora), ou `null`. */
       readonly drawnCardId: CardId | null;
+      /** Cartas acumuladas por +2/+4 que o jogador da vez terá de comprar (RUC-1); 0 sem acúmulo. */
+      readonly drawPenalty: number;
       /** Quem ficou com 1 carta e ainda pode ser pego por não avisar. */
       readonly lastCardRisk: PlayerId | null;
     }
@@ -202,20 +234,23 @@ type Phase =
 
 Ações (`UnoAction`):
 
-| Ação                                                                                       | Quem envia | Observação                                                      |
-| ------------------------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------- |
-| `addPlayer`, `removePlayer`, `setConnected`, `updateSettings`, `startGame`, `resetToLobby` | anfitrião  | Mesmo papel do CAH.                                             |
-| `playCard { cardId, color? }`                                                              | jogador    | `color` obrigatório para coringas e proibido nas outras.        |
-| `drawCard`                                                                                 | jogador    | Uma vez por vez (sem RUC-2).                                    |
-| `passTurn`                                                                                 | jogador    | Só depois de comprar.                                           |
-| `callLastCard`                                                                             | jogador    | Com 2 cartas na própria vez, ou com 1 carta a qualquer momento. |
-| `catchLastCard { targetId }`                                                               | jogador    | Só enquanto `lastCardRisk === targetId`.                        |
-| `timeout`, `startNextHand`                                                                 | anfitrião  | Disparados pelos temporizadores.                                |
-| `restoreHand { cardIds }`                                                                  | anfitrião  | Migração (seção 4.4).                                           |
+| Ação                                                                                       | Quem envia | Observação                                                                           |
+| ------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------ |
+| `addPlayer`, `removePlayer`, `setConnected`, `updateSettings`, `startGame`, `resetToLobby` | anfitrião  | Mesmo papel do CAH.                                                                  |
+| `playCard { cardId, color? }`                                                              | jogador    | `color` obrigatório para coringas e proibido nas outras.                             |
+| `drawCard`                                                                                 | jogador    | Uma vez por vez. Com acúmulo, compra o total; com RUC-2, compra até sair uma válida. |
+| `passTurn`                                                                                 | jogador    | Só depois de comprar.                                                                |
+| `callLastCard`                                                                             | jogador    | Com 2 cartas na própria vez, ou com 1 carta a qualquer momento.                      |
+| `catchLastCard { targetId }`                                                               | jogador    | Só enquanto `lastCardRisk === targetId`.                                             |
+| `timeout`, `startNextHand`                                                                 | anfitrião  | Disparados pelos temporizadores.                                                     |
+| `restoreHand { cardIds }`                                                                  | anfitrião  | Migração (seção 4.4).                                                                |
+
+Configurações (`UnoSettings`): `scoring`, `targetScore`, `turnSeconds` e `houseRules` (`stacking`, `drawUntilPlayable`,
+`jumpIn`, `sevenZero`, `wildDrawFourChallenge`); `stacking` e `drawUntilPlayable` começam ligadas.
 
 Erros esperados (lista `UNO_ERRORS`, como `GAME_ERRORS`): `not-your-turn`, `card-not-in-hand`, `card-not-playable`,
 `color-required`, `color-not-allowed`, `already-drew`, `must-draw-first`, `only-drawn-card`, `nothing-to-catch`,
-`cannot-call-yet`, além dos de sala (`room-full`, `name-taken`, `not-enough-players`, `wrong-phase`...).
+`cannot-call-yet`, `penalty-pending` (com acúmulo, só vale responder com +2/+4 ou comprar), além dos de sala (`room-full`, `name-taken`, `not-enough-players`, `wrong-phase`...).
 
 Funções exportadas: `createUnoGame(settings)`, `applyUnoAction(state, action, ctx)`, `getUnoPlayerView(state, id)`,
 `restoreUnoGame(view, random)`, `isPlayable(card, top, color)` (a interface usa a mesma regra para destacar cartas),
@@ -296,7 +331,7 @@ Peças da pasta `features/match` que as duas telas vão usar (leque, `useCountdo
 ## 5. Testes
 
 - **engine-uno** (regra nova sempre com teste, `createSeededRandom`): validade de jogada, cada carta especial,
-  Inverter com 2 jogadores, compra e "jogar a comprada", janela do "ÚLTIMA!", prazo estourado, monte vazio,
+  Inverter com 2 jogadores, compra e "jogar a comprada", janela do "SUN!", acúmulo de +2/+4, comprar até poder, prazo estourado, monte vazio,
   pontuação, entrada no meio, queda na própria vez, migração com mão inventada (recusada).
 - **Simulação** (`uno.simulation.test.ts`, como a do CAH): milhares de partidas aleatórias conferindo invariantes:
   as **108 cartas sempre existem exatamente uma vez** (mãos + monte + descarte), há sempre um jogador da vez
@@ -318,13 +353,13 @@ o CAH: a refatoração vem antes, sozinha.
 
 | #   | Etapa                         | Entregável                                                                                                                                                                     | Tamanho |
 | --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| U0  | **Decisões**                  | Nome final, nomes e cores das 4 cores, desenho das cartas (rascunho), confirmar regras e padrões da seção 2.                                                                   | Pequena |
+| U0  | **Decisões** ✅               | Nome final, nomes e cores das 4 cores, desenho das cartas (rascunho), confirmar regras e padrões da seção 2.                                                                   | Pequena |
 | U1  | **Base comum** (refatoração)  | `game-kit` extraído, adaptador no `host`, `game` no protocolo (só com o CAH), peças comuns de `features/match` em `shared/`. **O CAH funciona igual**, mesmos testes passando. | Média   |
-| U2  | **Motor do Última Carta**     | `engine-uno` com regras base (RU-01 a RU-12), testes e simulação. Sem rede e sem tela.                                                                                         | Média   |
+| U2  | **Motor do Última Carta**     | `engine-uno` com regras base (RU-01 a RU-12) **e as regras da casa ligadas por padrão (RUC-1 e RUC-2)**, testes e simulação. Sem rede e sem tela.                              | Média   |
 | U3  | **Rede**                      | Schemas do Uno, adaptador `unoGame`, temporizadores da vez, pular desconectados, entrada no meio. Testes com transporte em memória. `PROTOCOL_VERSION` 8.                      | Média   |
 | U4  | **Protótipo 2D** ⭐           | Escolha do jogo ao criar sala, regras no lobby, **partida completa em 2D**. Primeiro teste com os amigos.                                                                      | Média   |
 | U5  | **Mesa 3D**                   | Cartas 3D com o visual próprio, monte e descarte, indicador de vez e sentido, mesa de 2 lugares, cenas curtas, sons novos.                                                     | Grande  |
-| U6  | **Regras da casa + migração** | RUC-1 a RUC-5 e "Assumir controle" (seção 4.4). Até aqui, uma queda do anfitrião numa partida de Última Carta volta ao lobby.                                                  | Média   |
+| U6  | **Regras da casa + migração** | RUC-3 a RUC-5 e "Assumir controle" (seção 4.4). Até aqui, uma queda do anfitrião numa partida de Última Carta volta ao lobby.                                                  | Média   |
 | U7  | **Polimento**                 | Créditos, README, textos, acessibilidade (cores com ícone), E2E com 10 jogadores e build de produção.                                                                          | Pequena |
 
 Comparação com o projeto original: U2 + U3 + U4 equivalem às etapas 1 a 3 do CAH, mas mais rápidas, porque rede,
@@ -338,7 +373,7 @@ sessão, reconexão e lobby já existem. Não há equivalente às etapas 5 a 7 (
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | A refatoração da U1 quebrar o CAH                            | Fazer a U1 sozinha, sem nada do Uno, e só seguir com todos os testes e fluxos E2E da etapa 9 passando. |
 | Jogo de vez única trava se alguém some                       | RU-21/RU-22 (pular desconectado) + prazo por vez ligado por padrão.                                    |
-| Corrida no "Pegou!" e no "ÚLTIMA!"                           | O anfitrião decide pela ordem de chegada; o motor fecha a janela na primeira ação válida.              |
+| Corrida no "Pegou!" e no "SUN!"                              | O anfitrião decide pela ordem de chegada; o motor fecha a janela na primeira ação válida.              |
 | Mãos muito grandes (20+ cartas)                              | Leque comprimido, rolagem no 2D, `hello.hand` até 108, schemas sem limite de 10.                       |
 | Mesa com 2 jogadores                                         | Arranjo próprio em `seating.ts` (frente a frente) e câmera ajustada.                                   |
 | Daltonismo                                                   | Cada cor com ícone/padrão próprio, não só a cor.                                                       |

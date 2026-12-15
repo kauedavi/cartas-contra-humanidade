@@ -1,0 +1,1671 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SUN — rascunho das cartas (etapa U0)</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0d0b1e;
+        --text: #eef4ff;
+        --muted: #9aa3c7;
+        --accent: #ffb627;
+      }
+      body {
+        margin: 0;
+        padding: 2rem;
+        background: radial-gradient(circle at 50% 0%, #241d52, var(--bg) 60%) fixed;
+        color: var(--text);
+        font-family: system-ui, sans-serif;
+      }
+      h1 {
+        margin: 0 0 0.25rem;
+      }
+      p {
+        color: var(--muted);
+        max-width: 60rem;
+      }
+      h2 {
+        margin: 2rem 0 0.75rem;
+        font-size: 1.1rem;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+      }
+      figcaption {
+        margin-top: 0.4rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .card-button {
+        display: block;
+        padding: 0;
+        border: 0;
+        border-radius: 0.9rem;
+        background: none;
+        cursor: zoom-in;
+      }
+      .card-button:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 4px;
+      }
+      .card-button canvas {
+        display: block;
+        width: 200px;
+        height: 280px;
+        filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.55));
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .card-button canvas {
+          transition: transform 0.15s ease-out;
+        }
+        .card-button:hover canvas,
+        .card-button:focus-visible canvas {
+          transform: translateY(-4px);
+        }
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-top: 1rem;
+      }
+      .legend canvas {
+        width: 48px;
+        height: 48px;
+        vertical-align: middle;
+        margin-right: 0.5rem;
+      }
+      .shout {
+        display: inline-block;
+        padding: 0.8rem 2.2rem;
+        border: 4px solid #140f2e;
+        border-radius: 999px;
+        background: linear-gradient(#ffe7a3, #ffb627 55%, #ff7b00);
+        color: #140f2e;
+        font:
+          italic 900 2.2rem 'Arial Black',
+          Arial,
+          sans-serif;
+        box-shadow:
+          0 6px 0 #140f2e,
+          0 0 24px rgb(255 182 39 / 0.6);
+      }
+      dialog {
+        max-width: 95dvw;
+        padding: 1rem 1rem 1.25rem;
+        border: 1px solid #3a3370;
+        border-radius: 1rem;
+        background: #15112f;
+        color: var(--text);
+        text-align: center;
+      }
+      dialog::backdrop {
+        background: rgb(5 3 15 / 0.85);
+      }
+      dialog h2 {
+        margin: 0 0 0.75rem;
+      }
+      #zoom-art canvas {
+        display: block;
+        width: auto;
+        height: min(78dvh, 1400px);
+        margin: 0 auto 1rem;
+      }
+      .close-button {
+        padding: 0.6rem 1.6rem;
+        border: 0;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #140f2e;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .close-button:focus-visible {
+        outline: 3px solid #ffffff;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>SUN — rascunho das cartas</h1>
+    <p>
+      Etapa U0. Visual próprio deste projeto (sem fins comerciais), em estilo neon: moldura escura,
+      fundo com brilho e raios de sol, lente diagonal com quebra em forma de raio, listras e raios
+      (⚡) espalhados, sol facetado atrás do número e números com fonte angular desenhada em código.
+      Cada cor tem um ícone nos cantos (para daltônicos). O desenho é feito em canvas 500 × 700
+      (proporção 5:7, igual às cartas do CAH) e vai virar o <code>scene/unoCardTexture.ts</code> na
+      etapa U5. Abra este arquivo direto no navegador.
+    </p>
+    <p>
+      Clique numa carta para ver em tamanho grande. Para abrir uma carta direto pelo endereço, use
+      <code>#carta=</code> e o código dela, por exemplo
+      <code>rascunho-cartas.html#carta=cyan-9</code> ou <code>#carta=verso</code>.
+    </p>
+    <div class="legend" id="legend"></div>
+    <div id="sheet"></div>
+    <h2>Botão do grito</h2>
+    <span class="shout">SUN!</span>
+
+    <dialog id="zoom" aria-labelledby="zoom-title">
+      <h2 id="zoom-title"></h2>
+      <div id="zoom-art"></div>
+      <button type="button" class="close-button" id="zoom-close">Fechar</button>
+    </dialog>
+
+    <script>
+      /* ---------- Constantes ---------- */
+
+      const W = 500;
+      const H = 700;
+      const INK = '#120d2b';
+      const FONT = '"Arial Black", "Arial Bold", Arial, sans-serif';
+      const FRAME_RADIUS = 40;
+      const PANEL = { x: 18, y: 18, w: W - 36, h: H - 36, radius: 28 };
+      /** Espessura do traço dos números e letras, em "em" (1 em = altura do número). */
+      const SW = 0.17;
+      const ZOOM_SCALE = 2;
+      /** Escala do canvas que está sendo pintado: o brilho (shadowBlur) não acompanha o zoom sozinho. */
+      let SCALE = 1;
+
+      /* ---------- Utilidades ---------- */
+
+      /** Números pseudoaleatórios com semente: a mesma carta sai sempre igual. */
+      function seeded(seed) {
+        let s = seed >>> 0;
+        return () => {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function hashOf(text) {
+        let h = 2166136261;
+        for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+        return h >>> 0;
+      }
+
+      function rgbOf(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      /** Cor #rrggbb com transparência. */
+      function alpha(hex, a) {
+        const [r, g, b] = rgbOf(hex);
+        return `rgb(${r} ${g} ${b} / ${a})`;
+      }
+
+      /** Mistura duas cores #rrggbb (t = 0 devolve a primeira) e devolve #rrggbb. */
+      function mix(hexA, hexB, t) {
+        const a = rgbOf(hexA);
+        const b = rgbOf(hexB);
+        const parts = a.map((v, i) =>
+          Math.round(v + (b[i] - v) * t)
+            .toString(16)
+            .padStart(2, '0'),
+        );
+        return `#${parts.join('')}`;
+      }
+
+      function glow(ctx, color, blur) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = blur * SCALE;
+      }
+
+      function noGlow(ctx) {
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+      }
+
+      function polyPath(points, closed = true) {
+        const p = new Path2D();
+        points.forEach(([x, y], i) => (i === 0 ? p.moveTo(x, y) : p.lineTo(x, y)));
+        if (closed) p.closePath();
+        return p;
+      }
+
+      function regular(count, radius, rotation = 0) {
+        return Array.from({ length: count }, (_, i) => {
+          const a = rotation + (i / count) * Math.PI * 2;
+          return [Math.cos(a) * radius, Math.sin(a) * radius];
+        });
+      }
+
+      /** Degradê vertical (em unidades da forma: de y0 a y1). */
+      function vgrad(ctx, stops, y0 = -0.5, y1 = 0.5) {
+        const g = ctx.createLinearGradient(0, y0, 0, y1);
+        for (const [offset, color] of stops) g.addColorStop(offset, color);
+        return g;
+      }
+
+      function cubicAt(p0, p1, p2, p3, t) {
+        const u = 1 - t;
+        const a = u * u * u;
+        const b = 3 * u * u * t;
+        const c = 3 * u * t * t;
+        const d = t * t * t;
+        return [
+          a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0],
+          a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1],
+        ];
+      }
+
+      function sampleCubic(p0, p1, p2, p3, steps) {
+        return Array.from({ length: steps + 1 }, (_, i) => cubicAt(p0, p1, p2, p3, i / steps));
+      }
+
+      /** Troca um trecho da linha (pontos `from` a `to`) por um zigue-zague de raio, virado para `towards`. */
+      function withKink(points, from, to, amplitude, towards) {
+        const a = points[from];
+        const d = points[to];
+        const len = Math.hypot(d[0] - a[0], d[1] - a[1]);
+        const dir = [(d[0] - a[0]) / len, (d[1] - a[1]) / len];
+        let normal = [-dir[1], dir[0]];
+        if ((towards[0] - a[0]) * normal[0] + (towards[1] - a[1]) * normal[1] < 0) {
+          normal = [-normal[0], -normal[1]];
+        }
+        const at = (along, side) => [
+          a[0] + dir[0] * len * along + normal[0] * amplitude * side,
+          a[1] + dir[1] * len * along + normal[1] * amplitude * side,
+        ];
+        return [...points.slice(0, from + 1), at(0.62, 1), at(0.38, -0.45), ...points.slice(to)];
+      }
+
+      /** Linha paralela, deslocada `distance` na direção de `towards`. */
+      function offsetLine(points, distance, towards) {
+        return points.map((p, i) => {
+          const prev = points[Math.max(0, i - 1)];
+          const next = points[Math.min(points.length - 1, i + 1)];
+          const len = Math.hypot(next[0] - prev[0], next[1] - prev[1]) || 1;
+          let nx = -(next[1] - prev[1]) / len;
+          let ny = (next[0] - prev[0]) / len;
+          if ((towards[0] - p[0]) * nx + (towards[1] - p[1]) * ny < 0) {
+            nx = -nx;
+            ny = -ny;
+          }
+          return [p[0] + nx * distance, p[1] + ny * distance];
+        });
+      }
+
+      /** Desenha o canto de cima e repete girado 180° no canto de baixo. */
+      function corners(ctx, drawCorner) {
+        drawCorner();
+        ctx.save();
+        ctx.translate(W, H);
+        ctx.rotate(Math.PI);
+        drawCorner();
+        ctx.restore();
+      }
+
+      /* ---------- Ícones das cores (para daltônicos) ---------- */
+
+      function heart() {
+        const p = new Path2D();
+        p.moveTo(0, 0.44);
+        p.bezierCurveTo(-0.2, 0.28, -0.5, 0.08, -0.5, -0.15);
+        p.bezierCurveTo(-0.5, -0.42, -0.12, -0.5, 0, -0.22);
+        p.bezierCurveTo(0.12, -0.5, 0.5, -0.42, 0.5, -0.15);
+        p.bezierCurveTo(0.5, 0.08, 0.2, 0.28, 0, 0.44);
+        return [{ path: p, kind: 'fill' }];
+      }
+
+      function sun() {
+        const core = new Path2D();
+        core.arc(0, 0, 0.23, 0, Math.PI * 2);
+        const rays = new Path2D();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const side = 0.13;
+          rays.moveTo(Math.cos(a) * 0.5, Math.sin(a) * 0.5);
+          rays.lineTo(Math.cos(a + side) * 0.31, Math.sin(a + side) * 0.31);
+          rays.lineTo(Math.cos(a - side) * 0.31, Math.sin(a - side) * 0.31);
+          rays.closePath();
+        }
+        return [
+          { path: rays, kind: 'fill' },
+          { path: core, kind: 'fill' },
+        ];
+      }
+
+      function drop() {
+        const p = new Path2D();
+        const cy = 0.12;
+        const r = 0.36;
+        p.moveTo(0, -0.5);
+        p.bezierCurveTo(0.08, -0.3, r, -0.08, r, cy);
+        p.arc(0, cy, r, 0, Math.PI);
+        p.bezierCurveTo(-r, -0.08, -0.08, -0.3, 0, -0.5);
+        return [{ path: p, kind: 'fill' }];
+      }
+
+      function star() {
+        const points = [];
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+          const r = i % 2 === 0 ? 0.52 : 0.22;
+          points.push([Math.cos(a) * r, Math.sin(a) * r + 0.04]);
+        }
+        return [{ path: polyPath(points), kind: 'fill' }];
+      }
+
+      /** Desenha ícones com contorno escuro: primeiro os contornos, depois o preenchimento. */
+      function drawShapes(ctx, shapes, x, y, size, fill, outline = 0.06) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size, size);
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = outline * 2;
+        for (const s of shapes) ctx.stroke(s.path);
+        ctx.fillStyle = fill;
+        for (const s of shapes) ctx.fill(s.path);
+        ctx.restore();
+      }
+
+      /* ---------- Cores ---------- */
+
+      const COLORS = {
+        cyan: {
+          name: 'Ciano',
+          hex: '#22D3EE',
+          light: '#C2F8FF',
+          dark: '#0A6A8A',
+          deep: '#06304D',
+          icon: drop,
+          iconName: 'gota',
+        },
+        pink: {
+          name: 'Rosa',
+          hex: '#FF2E88',
+          light: '#FFC6DF',
+          dark: '#A0124F',
+          deep: '#4D0628',
+          icon: heart,
+          iconName: 'coração',
+        },
+        yellow: {
+          name: 'Amarelo',
+          hex: '#FFC300',
+          light: '#FFF4B0',
+          dark: '#B86A00',
+          deep: '#5E3300',
+          icon: sun,
+          iconName: 'sol',
+        },
+        purple: {
+          name: 'Roxo',
+          hex: '#9B5DE5',
+          light: '#E6D2FF',
+          dark: '#4E1C93',
+          deep: '#230B4A',
+          icon: star,
+          iconName: 'estrela',
+        },
+      };
+      const COLOR_ORDER = ['cyan', 'pink', 'yellow', 'purple'];
+      const GOLD = { hex: '#FFB627', light: '#FFF0B8', dark: '#B05A00', deep: '#4A2300' };
+      const SUN_PAL = { hex: '#FF8A00', light: '#FFE08A', dark: '#C24A00', deep: '#4A1A00' };
+      const WHITE = { hex: '#FFFFFF', light: '#FFFFFF', dark: '#9A96C8', deep: '#0B0826' };
+
+      /* ---------- Fonte angular (números e letras desenhados por traço) ---------- */
+
+      const GL = -0.235;
+      const GR = 0.235;
+      const GT = -0.415;
+      const GB = 0.415;
+      const GC = 0.13;
+      const open = (...pts) => ({ pts });
+      const loop = (...pts) => ({ pts, closed: true });
+
+      /** Cada caractere é um "esqueleto": linhas que depois são pintadas em camadas. */
+      const GLYPHS = {
+        0: [loop([GL, GT + GC], [GL + GC, GT], [GR, GT], [GR, GB - GC], [GR - GC, GB], [GL, GB])],
+        1: [open([-0.15, GT + 0.13], [0.04, GT], [0.04, GB])],
+        2: [open([GL, GT + 0.13], [GL + GC, GT], [GR, GT], [GR, -0.06], [GL, GB], [GR, GB])],
+        3: [
+          open([GL, GT], [GR, GT], [GR, GB - GC], [GR - GC, GB], [GL, GB]),
+          open([-0.07, 0], [GR, 0]),
+        ],
+        4: [open([0.06, GT], [GL, 0.12], [GR, 0.12]), open([0.1, -0.12], [0.1, GB])],
+        5: [
+          open(
+            [GR, GT],
+            [GL, GT],
+            [GL, -0.03],
+            [GR - GC, -0.03],
+            [GR, -0.03 + GC],
+            [GR, GB - GC],
+            [GR - GC, GB],
+            [GL, GB],
+          ),
+        ],
+        6: [
+          open(
+            [GR, GT],
+            [GL + GC, GT],
+            [GL, GT + GC],
+            [GL, GB],
+            [GR - GC, GB],
+            [GR, GB - GC],
+            [GR, 0],
+            [GL, 0],
+          ),
+        ],
+        7: [open([GL, GT], [GR, GT], [GR, -0.1], [-0.06, GB])],
+        8: [
+          loop(
+            [GL + 0.02, GT + 0.1],
+            [GL + 0.12, GT],
+            [GR - 0.02, GT],
+            [GR - 0.02, -0.02],
+            [GL + 0.02, -0.02],
+          ),
+          loop([GL, -0.02], [GR, -0.02], [GR, GB - GC], [GR - GC, GB], [GL, GB]),
+        ],
+        9: [
+          open(
+            [GL, GB],
+            [GR - GC, GB],
+            [GR, GB - GC],
+            [GR, GT],
+            [GL + GC, GT],
+            [GL, GT + GC],
+            [GL, 0],
+            [GR, 0],
+          ),
+        ],
+        '+': [open([-0.17, 0], [0.17, 0]), open([0, -0.17], [0, 0.17])],
+        S: [
+          open(
+            [GR, GT + 0.12],
+            [GR - 0.12, GT],
+            [GL + GC, GT],
+            [GL, GT + GC],
+            [GL, -0.03],
+            [GR - GC, -0.03],
+            [GR, -0.03 + GC],
+            [GR, GB - GC],
+            [GR - GC, GB],
+            [GL + 0.12, GB],
+            [GL, GB - 0.12],
+          ),
+        ],
+        U: [open([GL, GT], [GL, GB - GC], [GL + GC, GB], [GR - GC, GB], [GR, GB - GC], [GR, GT])],
+        N: [open([GL, GB], [GL, GT], [GR, GB], [GR, GT])],
+      };
+
+      /** Junta os caracteres lado a lado, centralizados em (0, 0). */
+      function textShape(text, tracking = 0.07) {
+        const strokes = [];
+        let cursor = 0;
+        for (const ch of text) {
+          const glyph = GLYPHS[ch];
+          const xs = glyph.flatMap((s) => s.pts.map(([x]) => x));
+          const minX = Math.min(...xs);
+          const maxX = Math.max(...xs);
+          const shift = cursor - minX + SW / 2;
+          for (const s of glyph) strokes.push({ ...s, pts: s.pts.map(([x, y]) => [x + shift, y]) });
+          cursor += maxX - minX + SW + tracking;
+        }
+        const half = (cursor - tracking) / 2;
+        return {
+          strokes: strokes.map((s) => ({ ...s, pts: s.pts.map(([x, y]) => [x - half, y]) })),
+          fills: [],
+        };
+      }
+
+      /** 6 e 9 ganham um traço embaixo, para não confundir quando a carta está de ponta-cabeça. */
+      function numberShape(value) {
+        const shape = textShape(String(value));
+        if (value !== 6 && value !== 9) return shape;
+        const underline = {
+          pts: [
+            [-0.16, 0.62],
+            [0.16, 0.62],
+          ],
+          w: 0.07,
+        };
+        return { ...shape, strokes: [...shape.strokes, underline] };
+      }
+
+      function mergeShapes(...shapes) {
+        return {
+          strokes: shapes.flatMap((s) => s.strokes),
+          fills: shapes.flatMap((s) => s.fills),
+        };
+      }
+
+      function rotateShape(shape, angle) {
+        const c = Math.cos(angle);
+        const s = Math.sin(angle);
+        const turn = ([x, y]) => [x * c - y * s, x * s + y * c];
+        return {
+          strokes: shape.strokes.map((st) => ({ ...st, pts: st.pts.map(turn) })),
+          fills: shape.fills.map((f) => f.map(turn)),
+        };
+      }
+
+      const BOLT = [
+        [0.1, -0.5],
+        [-0.3, 0.08],
+        [-0.03, 0.08],
+        [-0.15, 0.5],
+        [0.3, -0.12],
+        [0.03, -0.12],
+        [0.18, -0.5],
+      ];
+      const boltShape = { strokes: [], fills: [BOLT] };
+
+      /** Sinal de "proibido" (círculo cortado) do Pular. */
+      function ringSlashShape() {
+        const d = 0.3 * Math.SQRT1_2;
+        return {
+          strokes: [
+            { pts: regular(28, 0.3), closed: true, w: 0.1 },
+            {
+              pts: [
+                [-d, d],
+                [d, -d],
+              ],
+              w: 0.1,
+              cap: 'butt',
+            },
+          ],
+          fills: [],
+        };
+      }
+
+      function arcPoints(radius, start, end, steps) {
+        return Array.from({ length: steps + 1 }, (_, i) => {
+          const a = start + ((end - start) * i) / steps;
+          return [Math.cos(a) * radius, Math.sin(a) * radius];
+        });
+      }
+
+      /** Seta curva com um zigue-zague de raio no meio da haste. */
+      function arrowShape(start, end, radius, width) {
+        const shaft = withKink(arcPoints(radius, start, end, 28), 12, 17, 0.075, [0, 0]);
+        const tip = [Math.cos(end) * radius, Math.sin(end) * radius];
+        const along = [-Math.sin(end), Math.cos(end)];
+        const out = [Math.cos(end), Math.sin(end)];
+        const point = (s, o) => [
+          tip[0] + along[0] * s + out[0] * o,
+          tip[1] + along[1] * s + out[1] * o,
+        ];
+        return {
+          strokes: [{ pts: shaft, w: width }],
+          fills: [[point(0.2, 0), point(-0.03, 0.17), point(-0.03, -0.17)]],
+        };
+      }
+
+      /** Inverter: duas setas em círculo, uma em cada metade. */
+      function reverseShape() {
+        const arrow = arrowShape(Math.PI, Math.PI * 1.62, 0.3, 0.12);
+        return mergeShapes(arrow, rotateShape(arrow, Math.PI));
+      }
+
+      /** Escudo com topo em ponta suave e base pontuda (centro em 0,0; altura 1). */
+      function shieldPoints() {
+        const top = [
+          [-0.4, -0.37],
+          [-0.13, -0.42],
+          [0, -0.5],
+          [0.13, -0.42],
+          [0.4, -0.37],
+        ];
+        const side = [];
+        for (let i = 1; i <= 14; i++) {
+          const t = i / 14;
+          const u = 1 - t;
+          side.push([
+            u * u * 0.4 + 2 * u * t * 0.42,
+            u * u * -0.37 + 2 * u * t * 0.22 + t * t * 0.5,
+          ]);
+        }
+        const left = side
+          .slice(0, -1)
+          .reverse()
+          .map(([x, y]) => [-x, y]);
+        return [...top, ...side, ...left];
+      }
+      const SHIELD = shieldPoints();
+
+      /**
+       * Pinta uma forma em camadas: cada camada repinta o mesmo esqueleto mais grosso ou mais fino,
+       * com outra cor. Assim saem o brilho, o contorno, o volume (3D), o corpo e o reflexo.
+       * Camada: { grow, color | style(ctx), glow, blur, dx, dy, strokesOnly }, tudo em "em".
+       */
+      function paintShape(ctx, shape, x, y, size, layers, { skew = 0, rotation = 0 } = {}) {
+        const strokes = shape.strokes.map((s) => ({
+          path: polyPath(s.pts, s.closed ?? false),
+          width: s.w ?? SW,
+          cap: s.cap ?? 'square',
+        }));
+        const fills = shape.fills.map((pts) => polyPath(pts));
+        for (const layer of layers) {
+          ctx.save();
+          ctx.translate(x + (layer.dx ?? 0) * size, y + (layer.dy ?? 0) * size);
+          ctx.rotate(rotation);
+          ctx.transform(1, 0, skew, 1, 0, 0);
+          ctx.scale(size, size);
+          ctx.lineJoin = 'miter';
+          ctx.miterLimit = 2.2;
+          if (layer.glow) glow(ctx, layer.glow, layer.blur ?? 18);
+          const paint = layer.style ? layer.style(ctx) : layer.color;
+          ctx.strokeStyle = paint;
+          ctx.fillStyle = paint;
+          const grow = layer.grow ?? 0;
+          for (const s of strokes) {
+            const width = s.width + grow;
+            if (width <= 0) continue;
+            ctx.lineCap = s.cap;
+            ctx.lineWidth = width;
+            ctx.stroke(s.path);
+          }
+          if (grow >= 0 && !layer.strokesOnly) {
+            for (const f of fills) {
+              ctx.fill(f);
+              if (grow > 0) {
+                ctx.lineWidth = grow;
+                ctx.stroke(f);
+              }
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      function bigNumberLayers(pal) {
+        return [
+          { grow: 0.15, color: INK, glow: pal.light, blur: 30 },
+          { grow: 0.15, color: INK, dx: 0.03, dy: 0.045 },
+          { grow: 0.065, color: pal.dark },
+          {
+            grow: 0,
+            style: (c) =>
+              vgrad(c, [
+                [0, '#ffffff'],
+                [0.42, pal.light],
+                [0.58, mix(pal.light, pal.hex, 0.55)],
+                [1, pal.hex],
+              ]),
+          },
+          { grow: -0.12, color: 'rgb(255 255 255 / 0.55)', dx: -0.01, dy: -0.014 },
+        ];
+      }
+
+      function indexLayers(pal, outline = 0.17) {
+        return [
+          { grow: outline, color: INK, glow: pal.hex, blur: 12 },
+          { grow: outline, color: INK, dx: 0.02, dy: 0.035 },
+          {
+            grow: 0,
+            style: (c) =>
+              vgrad(c, [
+                [0, '#ffffff'],
+                [0.5, pal.light],
+                [1, mix(pal.light, pal.hex, 0.45)],
+              ]),
+          },
+          {
+            grow: -0.125,
+            color: 'rgb(255 255 255 / 0.5)',
+            dx: -0.008,
+            dy: -0.01,
+            strokesOnly: true,
+          },
+        ];
+      }
+
+      function boltLayers(pal, outline = 0.1) {
+        return [
+          { grow: outline, color: INK, glow: pal.light, blur: 16 },
+          {
+            grow: 0,
+            style: (c) =>
+              vgrad(c, [
+                [0, '#ffffff'],
+                [1, pal.light],
+              ]),
+          },
+        ];
+      }
+
+      /* ---------- Lente diagonal ---------- */
+
+      /** Borda de cima/esquerda da lente: sai do topo e desce em curva até o canto de baixo à esquerda. */
+      const LENS_CURVE = [
+        [W * 0.45, -14],
+        [89, 192],
+        [9, 419],
+        [-14, H * 0.95],
+      ];
+      const CENTER = [W / 2, H / 2];
+      const reflect = ([x, y]) => [W - x, H - y];
+      const LENS_SMOOTH = sampleCubic(...LENS_CURVE, 60);
+      const LENS_TOP = withKink(LENS_SMOOTH, 14, 21, 30, CENTER);
+      const LENS_EDGES = [
+        { line: LENS_TOP, smooth: LENS_SMOOTH },
+        { line: LENS_TOP.map(reflect), smooth: LENS_SMOOTH.map(reflect) },
+      ];
+      /** Regiões fora da lente: canto de cima à esquerda e canto de baixo à direita (onde ficam os índices). */
+      const OUTER_REGIONS = [
+        { path: polyPath([[-40, -40], ...LENS_TOP]), corner: [0, 0] },
+        { path: polyPath([[W + 40, H + 40], ...LENS_TOP.map(reflect)]), corner: [W, H] },
+      ];
+
+      /* ---------- Peças da carta ---------- */
+
+      function paintFrame(ctx) {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#2b2560');
+        g.addColorStop(0.5, '#161236');
+        g.addColorStop(1, '#0a0820');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, W, H, FRAME_RADIUS);
+        ctx.fill();
+        ctx.strokeStyle = 'rgb(255 255 255 / 0.14)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(1.5, 1.5, W - 3, H - 3, FRAME_RADIUS - 1.5);
+        ctx.stroke();
+      }
+
+      function panelPath(inset = 0) {
+        const p = new Path2D();
+        p.roundRect(
+          PANEL.x + inset,
+          PANEL.y + inset,
+          PANEL.w - inset * 2,
+          PANEL.h - inset * 2,
+          Math.max(6, PANEL.radius - inset),
+        );
+        return p;
+      }
+
+      function withPanel(ctx, paint) {
+        ctx.save();
+        ctx.clip(panelPath());
+        paint();
+        ctx.restore();
+      }
+
+      function paintPanelBorder(ctx, pal) {
+        ctx.save();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 6;
+        ctx.stroke(panelPath(-2));
+        glow(ctx, pal.hex, 16);
+        ctx.strokeStyle = pal.light;
+        ctx.lineWidth = 5;
+        ctx.stroke(panelPath(1.5));
+        noGlow(ctx);
+        ctx.strokeStyle = 'rgb(255 255 255 / 0.75)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke(panelPath(1.5));
+        ctx.strokeStyle = alpha(INK, 0.45);
+        ctx.lineWidth = 3;
+        ctx.stroke(panelPath(7));
+        ctx.restore();
+      }
+
+      /** Raios de sol saindo de (cx, cy), alternando grossos e finos e sumindo para fora. */
+      function paintRays(ctx, cx, cy, count, color, strength, reach = 560) {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach);
+        g.addColorStop(0, alpha(color, strength));
+        g.addColorStop(0.6, alpha(color, strength * 0.35));
+        g.addColorStop(1, alpha(color, 0));
+        ctx.save();
+        ctx.fillStyle = g;
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2;
+          const half = (Math.PI / count) * (i % 2 === 0 ? 0.5 : 0.18);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a - half) * reach * 2, cy + Math.sin(a - half) * reach * 2);
+          ctx.lineTo(cx + Math.cos(a + half) * reach * 2, cy + Math.sin(a + half) * reach * 2);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function paintGlowBackground(ctx, pal) {
+        const [cx, cy] = CENTER;
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 480);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.1, pal.light);
+        g.addColorStop(0.38, pal.hex);
+        g.addColorStop(0.78, pal.dark);
+        g.addColorStop(1, pal.deep);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        paintRays(ctx, cx, cy, 48, '#ffffff', 0.28);
+      }
+
+      /** Listras finas na diagonal, com pequenas quebras, paralelas à lente. */
+      function paintStreaks(ctx, color, seed) {
+        const rnd = seeded(seed);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineJoin = 'miter';
+        for (let k = -8; k < 14; k++) {
+          const x0 = k * 44 + rnd() * 18;
+          const pts = [[x0, H + 30]];
+          for (let s = 1; s <= 5; s++) {
+            const t = s / 5;
+            pts.push([x0 + t * 440 + (rnd() - 0.5) * 22, H + 30 - t * (H + 60)]);
+          }
+          ctx.globalAlpha = 0.06 + rnd() * 0.18;
+          ctx.lineWidth = 1.2 + rnd() * 2.8;
+          ctx.stroke(polyPath(pts, false));
+        }
+        ctx.restore();
+      }
+
+      function paintOuterRegions(ctx, tint, streakColor, seed, strength = 1) {
+        for (const { path, corner } of OUTER_REGIONS) {
+          ctx.save();
+          ctx.clip(path);
+          const g = ctx.createRadialGradient(corner[0], corner[1], 0, corner[0], corner[1], 430);
+          g.addColorStop(0, alpha(tint, 0.78 * strength));
+          g.addColorStop(1, alpha(tint, 0.42 * strength));
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+          paintStreaks(ctx, streakColor, seed);
+          ctx.restore();
+        }
+      }
+
+      /** Bordas da lente: faixa escura, linha paralela fina e tubo de neon com a quebra em raio. */
+      function paintLensEdges(ctx, pal) {
+        for (const { line, smooth } of LENS_EDGES) {
+          const edge = polyPath(line, false);
+          const inner = polyPath(offsetLine(smooth, 22, CENTER), false);
+          ctx.save();
+          ctx.lineJoin = 'miter';
+          ctx.miterLimit = 4;
+          ctx.strokeStyle = alpha(INK, 0.5);
+          ctx.lineWidth = 30;
+          ctx.stroke(edge);
+          ctx.strokeStyle = alpha(pal.light, 0.6);
+          ctx.lineWidth = 3;
+          ctx.stroke(inner);
+          glow(ctx, pal.light, 26);
+          ctx.strokeStyle = pal.light;
+          ctx.lineWidth = 13;
+          ctx.stroke(edge);
+          noGlow(ctx);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4.5;
+          ctx.stroke(edge);
+          ctx.restore();
+        }
+      }
+
+      function paintVignette(ctx) {
+        const g = ctx.createRadialGradient(W / 2, H / 2, 180, W / 2, H / 2, 470);
+        g.addColorStop(0, 'rgb(4 2 18 / 0)');
+        g.addColorStop(1, 'rgb(4 2 18 / 0.42)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      /** Reflexo suave de "carta plastificada" vindo do canto de cima. */
+      function paintGloss(ctx) {
+        const g = ctx.createLinearGradient(0, 0, W * 0.55, H * 0.55);
+        g.addColorStop(0, 'rgb(255 255 255 / 0.14)');
+        g.addColorStop(0.5, 'rgb(255 255 255 / 0.03)');
+        g.addColorStop(1, 'rgb(255 255 255 / 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function centerGlow(ctx, cx, cy, radius, color, strength = 0.75) {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        g.addColorStop(0, alpha(color, strength));
+        g.addColorStop(1, alpha(color, 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      /** Brilhinho de 4 pontas. */
+      function paintSparkle(ctx, x, y, r, color) {
+        const thin = r * 0.2;
+        const p = polyPath([
+          [x, y - r],
+          [x + thin, y - thin],
+          [x + r, y],
+          [x + thin, y + thin],
+          [x, y + r],
+          [x - thin, y + thin],
+          [x - r, y],
+          [x - thin, y - thin],
+        ]);
+        ctx.save();
+        glow(ctx, color, r * 1.6);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill(p);
+        ctx.restore();
+      }
+
+      function paintBolt(ctx, x, y, size, rotation, pal, opacity = 1) {
+        ctx.save();
+        ctx.globalAlpha = opacity;
+        paintShape(ctx, boltShape, x, y, size, boltLayers(pal), { rotation });
+        ctx.restore();
+      }
+
+      /** Raios e brilhos da metade de cima; `corners` repete girado na metade de baixo. */
+      const DECOR_BOLTS = [
+        [400, 68, 56, 0.42, 0.95],
+        [458, 156, 36, 0.58, 0.85],
+        [336, 40, 26, 0.28, 0.65],
+        [296, 92, 18, 0.5, 0.5],
+        [32, 306, 26, 0.12, 0.75],
+      ];
+      const DECOR_SPARKLES = [
+        [312, 128, 9],
+        [438, 262, 7],
+        [372, 200, 6],
+        [446, 40, 6],
+      ];
+
+      function paintDecor(ctx, pal) {
+        for (const [x, y, size, rotation, opacity] of DECOR_BOLTS) {
+          paintBolt(ctx, x, y, size, rotation, pal, opacity);
+        }
+        for (const [x, y, r] of DECOR_SPARKLES) paintSparkle(ctx, x, y, r, pal.light);
+      }
+
+      /** Céu estrelado com nebulosas (coringa +4 e verso). */
+      function paintSpace(ctx, seed) {
+        const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, 480);
+        g.addColorStop(0, '#3d3196');
+        g.addColorStop(0.45, '#1d1654');
+        g.addColorStop(1, '#08061c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        const rnd = seeded(seed);
+        for (const color of ['#9B5DE5', '#FF2E88', '#22D3EE', '#9B5DE5', '#FFB627']) {
+          const x = rnd() * W;
+          const y = rnd() * H;
+          const r = 120 + rnd() * 160;
+          const n = ctx.createRadialGradient(x, y, 0, x, y, r);
+          n.addColorStop(0, alpha(color, 0.26));
+          n.addColorStop(1, alpha(color, 0));
+          ctx.fillStyle = n;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < 180; i++) {
+          ctx.globalAlpha = 0.2 + rnd() * 0.7;
+          ctx.beginPath();
+          ctx.arc(rnd() * W, rnd() * H, 0.5 + rnd() * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        for (let i = 0; i < 8; i++)
+          paintSparkle(ctx, rnd() * W, rnd() * H, 4 + rnd() * 6, '#cfd8ff');
+      }
+
+      /** Medalhão redondo no centro do sol, com raios por dentro e aro de neon. */
+      function paintMedallion(ctx, cx, cy, radius, pal) {
+        ctx.save();
+        const disc = ctx.createRadialGradient(
+          cx - radius * 0.35,
+          cy - radius * 0.35,
+          radius * 0.1,
+          cx,
+          cy,
+          radius,
+        );
+        disc.addColorStop(0, mix(pal.hex, pal.light, 0.35));
+        disc.addColorStop(1, pal.dark);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = disc;
+        ctx.fill();
+        ctx.clip();
+        paintRays(ctx, cx, cy, 28, '#ffffff', 0.2, radius * 1.2);
+        ctx.restore();
+        const ring = (r, width, color) => {
+          ctx.lineWidth = width;
+          ctx.strokeStyle = color;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        };
+        ctx.save();
+        ring(radius + 2, 12, INK);
+        glow(ctx, pal.light, 18);
+        ring(radius, 6, pal.light);
+        noGlow(ctx);
+        ring(radius - 11, 2, alpha(pal.light, 0.55));
+        ctx.restore();
+      }
+
+      /** Sol pontudo facetado: cada ponta tem um lado claro e um lado em sombra. */
+      function sunburst(ctx, cx, cy, r, pal, spikes = 16) {
+        const halo = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.4);
+        halo.addColorStop(0, alpha(pal.light, 0.95));
+        halo.addColorStop(0.5, alpha(pal.light, 0.32));
+        halo.addColorStop(1, alpha(pal.light, 0));
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        const step = (Math.PI * 2) / spikes;
+        const at = (a, radius) => [cx + Math.cos(a) * radius, cy + Math.sin(a) * radius];
+        const tips = [];
+        const valleys = [];
+        const bases = [];
+        for (let i = 0; i < spikes; i++) {
+          const a = i * step - Math.PI / 2;
+          tips.push(at(a, i % 2 === 0 ? r : r * 0.76));
+          valleys.push(at(a + step / 2, r * 0.56));
+          bases.push(at(a, r * 0.3));
+        }
+        const outline = polyPath(tips.flatMap((tip, i) => [tip, valleys[i]]));
+        ctx.save();
+        glow(ctx, pal.light, 34);
+        ctx.fillStyle = pal.hex;
+        ctx.fill(outline);
+        noGlow(ctx);
+        const lit = mix(pal.hex, pal.light, 0.75);
+        const shade = mix(pal.hex, pal.dark, 0.2);
+        for (let i = 0; i < spikes; i++) {
+          const left = valleys[(i + spikes - 1) % spikes];
+          ctx.fillStyle = lit;
+          ctx.fill(polyPath([bases[i], left, tips[i]]));
+          ctx.fillStyle = shade;
+          ctx.fill(polyPath([bases[i], tips[i], valleys[i]]));
+        }
+        ctx.lineJoin = 'miter';
+        ctx.strokeStyle = pal.deep;
+        ctx.lineWidth = 4;
+        ctx.stroke(outline);
+        ctx.strokeStyle = alpha(pal.deep, 0.35);
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < spikes; i++) {
+          ctx.beginPath();
+          ctx.moveTo(...at(i * step - Math.PI / 2, r * 0.46));
+          ctx.lineTo(...tips[i]);
+          ctx.stroke();
+        }
+        ctx.restore();
+        paintMedallion(ctx, cx, cy, r * 0.48, pal);
+      }
+
+      /** Cartinha com um raio no meio (usada no +2 e no +4). */
+      function miniCard(ctx, x, y, w, h, rotation, pal) {
+        const r = w * 0.14;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.save();
+        ctx.shadowColor = 'rgb(0 0 0 / 0.55)';
+        ctx.shadowBlur = 22 * SCALE;
+        ctx.shadowOffsetY = 10 * SCALE;
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.roundRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, r + 6);
+        ctx.fill();
+        ctx.restore();
+
+        const body = new Path2D();
+        body.roundRect(-w / 2, -h / 2, w, h, r);
+        const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+        g.addColorStop(0, pal.light);
+        g.addColorStop(0.3, pal.hex);
+        g.addColorStop(1, pal.dark);
+        ctx.fillStyle = g;
+        ctx.fill(body);
+        ctx.save();
+        ctx.clip(body);
+        paintRays(ctx, 0, 0, 20, '#ffffff', 0.18, h);
+        ctx.fillStyle = 'rgb(255 255 255 / 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(-w / 2, -h / 2);
+        ctx.lineTo(w * 0.15, -h / 2);
+        ctx.lineTo(-w / 2, h * 0.12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        glow(ctx, pal.light, 10);
+        ctx.strokeStyle = pal.light;
+        ctx.lineWidth = 5;
+        ctx.stroke(body);
+        ctx.restore();
+        const inner = new Path2D();
+        inner.roundRect(-w / 2 + 12, -h / 2 + 12, w - 24, h - 24, r * 0.6);
+        ctx.strokeStyle = alpha(pal.light, 0.55);
+        ctx.lineWidth = 2.5;
+        ctx.stroke(inner);
+        paintShape(ctx, boltShape, 0, 0, h * 0.56, boltLayers(pal, 0.09));
+        ctx.restore();
+      }
+
+      function paintColorPie(ctx, cx, cy, r) {
+        ctx.save();
+        glow(ctx, '#ffffff', 14);
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 7, 0, Math.PI * 2);
+        ctx.fill();
+        noGlow(ctx);
+        COLOR_ORDER.forEach((key, i) => {
+          const a0 = -Math.PI / 2 + (i * Math.PI) / 2;
+          const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 0, cx, cy, r);
+          g.addColorStop(0, COLORS[key].light);
+          g.addColorStop(1, COLORS[key].hex);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, a0, a0 + Math.PI / 2);
+          ctx.closePath();
+          ctx.fill();
+        });
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgb(255 255 255 / 0.3)';
+        ctx.beginPath();
+        ctx.ellipse(cx - r * 0.3, cy - r * 0.38, r * 0.45, r * 0.22, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* ---------- Centro das cartas de cor ---------- */
+
+      function paintDrawTwo(ctx, cx, cy, pal) {
+        centerGlow(ctx, cx, cy, 230, pal.light, 0.8);
+        miniCard(ctx, cx - 48, cy + 36, 150, 212, -0.22, pal);
+        miniCard(ctx, cx + 48, cy - 32, 150, 212, 0.16, pal);
+      }
+
+      /** Pular: raios cruzados atrás de um escudo com o sinal de "proibido". */
+      function paintSkip(ctx, cx, cy, pal) {
+        centerGlow(ctx, cx, cy, 230, pal.light, 0.8);
+        // Quatro raios saindo de trás do escudo, com a ponta virada para cada diagonal.
+        const burst = [
+          [-118, -128, (3 * Math.PI) / 4],
+          [118, -128, (-3 * Math.PI) / 4],
+          [-112, 138, Math.PI / 4],
+          [112, 138, -Math.PI / 4],
+        ];
+        for (const [dx, dy, rotation] of burst) {
+          paintShape(ctx, boltShape, cx + dx, cy + dy, 170, boltLayers(pal, 0.07), { rotation });
+        }
+
+        const sy = cy + 6;
+        paintShape(ctx, { strokes: [], fills: [SHIELD] }, cx, sy, 300, [
+          { grow: 0.05, color: INK, glow: pal.light, blur: 26 },
+          { grow: 0.05, color: INK, dx: 0.012, dy: 0.02 },
+          { grow: 0.022, color: pal.light },
+          {
+            grow: 0,
+            style: (c) =>
+              vgrad(c, [
+                [0, pal.hex],
+                [0.55, pal.dark],
+                [1, pal.deep],
+              ]),
+          },
+        ]);
+        ctx.save();
+        ctx.translate(cx, sy);
+        ctx.scale(300, 300);
+        const outline = polyPath(SHIELD);
+        ctx.save();
+        ctx.clip(outline);
+        ctx.fillStyle = 'rgb(255 255 255 / 0.14)';
+        ctx.fillRect(-0.5, -0.6, 0.5, 1.2);
+        ctx.restore();
+        ctx.scale(0.84, 0.84);
+        ctx.lineJoin = 'miter';
+        ctx.strokeStyle = alpha(pal.light, 0.75);
+        ctx.lineWidth = 0.014;
+        ctx.stroke(outline);
+        ctx.restore();
+
+        paintShape(ctx, { strokes: [], fills: [regular(8, 0.5, Math.PI / 8)] }, cx, sy - 8, 150, [
+          { grow: 0.08, color: INK },
+          { grow: 0.035, color: pal.light, glow: pal.light, blur: 12 },
+          {
+            grow: 0,
+            style: (c) =>
+              vgrad(c, [
+                [0, pal.dark],
+                [1, pal.deep],
+              ]),
+          },
+        ]);
+        paintShape(ctx, ringSlashShape(), cx, sy - 8, 160, [
+          { grow: 0.09, color: INK },
+          {
+            grow: 0,
+            style: (c) =>
+              vgrad(
+                c,
+                [
+                  [0, '#ffffff'],
+                  [1, pal.light],
+                ],
+                -0.35,
+                0.35,
+              ),
+          },
+        ]);
+      }
+
+      function paintReverse(ctx, cx, cy, pal) {
+        centerGlow(ctx, cx, cy, 220, pal.light, 0.8);
+        paintShape(ctx, reverseShape(), cx, cy, 330, [
+          { grow: 0.075, color: INK, glow: pal.light, blur: 28 },
+          { grow: 0.075, color: INK, dx: 0.012, dy: 0.02 },
+          { grow: 0.028, color: pal.dark },
+          {
+            grow: 0,
+            style: (c) =>
+              vgrad(
+                c,
+                [
+                  [0, '#ffffff'],
+                  [0.45, pal.light],
+                  [1, pal.hex],
+                ],
+                -0.42,
+                0.42,
+              ),
+          },
+          {
+            grow: -0.085,
+            color: 'rgb(255 255 255 / 0.6)',
+            dx: -0.006,
+            dy: -0.008,
+            strokesOnly: true,
+          },
+        ]);
+      }
+
+      function paintCenter(ctx, pal, face) {
+        const [cx, cy] = CENTER;
+        if (face.kind === 'number') {
+          sunburst(ctx, cx, cy, 190, pal);
+          paintShape(ctx, numberShape(face.value), cx, cy, 220, bigNumberLayers(pal), {
+            skew: -0.14,
+          });
+        } else if (face.kind === 'drawTwo') {
+          paintDrawTwo(ctx, cx, cy, pal);
+        } else if (face.kind === 'skip') {
+          paintSkip(ctx, cx, cy, pal);
+        } else {
+          paintReverse(ctx, cx, cy, pal);
+        }
+      }
+
+      function paintColorIndex(ctx, pal, face) {
+        const italic = { skew: -0.14 };
+        if (face.kind === 'number') {
+          paintShape(ctx, numberShape(face.value), 64, 84, 76, indexLayers(pal), italic);
+        } else if (face.kind === 'drawTwo') {
+          paintShape(ctx, textShape('+2'), 80, 84, 62, indexLayers(pal), italic);
+        } else if (face.kind === 'skip') {
+          paintShape(ctx, ringSlashShape(), 62, 82, 84, indexLayers(pal, 0.12));
+        } else {
+          paintShape(ctx, reverseShape(), 62, 82, 92, indexLayers(pal, 0.1));
+        }
+        drawShapes(ctx, pal.icon(), 60, 168, 34, pal.light, 0.09);
+        paintBolt(ctx, 54, 224, 32, -0.2, pal);
+      }
+
+      /* ---------- Cartas ---------- */
+
+      function paintColorCard(ctx, key, face) {
+        const pal = COLORS[key];
+        paintFrame(ctx);
+        withPanel(ctx, () => {
+          paintGlowBackground(ctx, pal);
+          paintOuterRegions(ctx, pal.deep, pal.light, hashOf(key));
+          paintLensEdges(ctx, pal);
+          paintVignette(ctx);
+          corners(ctx, () => paintDecor(ctx, pal));
+          paintCenter(ctx, pal, face);
+          corners(ctx, () => paintColorIndex(ctx, pal, face));
+          paintGloss(ctx);
+        });
+        paintPanelBorder(ctx, pal);
+      }
+
+      function paintWildBackground(ctx) {
+        const [cx, cy] = CENTER;
+        const slices = 8;
+        for (let i = 0; i < slices; i++) {
+          const pal = COLORS[COLOR_ORDER[i % 4]];
+          const a0 = -Math.PI / 2 + (i / slices) * Math.PI * 2;
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 480);
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.12, pal.light);
+          g.addColorStop(0.45, pal.hex);
+          g.addColorStop(1, pal.dark);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, 900, a0, a0 + (Math.PI * 2) / slices);
+          ctx.closePath();
+          ctx.fill();
+        }
+        paintRays(ctx, cx, cy, 64, '#ffffff', 0.22);
+        ctx.save();
+        glow(ctx, '#ffffff', 10);
+        ctx.strokeStyle = 'rgb(255 255 255 / 0.7)';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < slices; i++) {
+          const a = -Math.PI / 2 + (i / slices) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a) * 900, cy + Math.sin(a) * 900);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function paintWildBolts(ctx) {
+        const [cx, cy] = CENTER;
+        for (let i = 0; i < 8; i++) {
+          const a = -Math.PI / 2 + ((i + 0.5) / 8) * Math.PI * 2;
+          const isFar = i % 2 === 1;
+          const r = isFar ? 250 : 150;
+          paintBolt(
+            ctx,
+            cx + Math.cos(a) * r,
+            cy + Math.sin(a) * r,
+            isFar ? 50 : 70,
+            a + Math.PI / 2,
+            WHITE,
+          );
+        }
+        centerGlow(ctx, cx, cy, 90, '#ffffff', 0.8);
+      }
+
+      function paintWildCard(ctx) {
+        paintFrame(ctx);
+        withPanel(ctx, () => {
+          paintWildBackground(ctx);
+          paintOuterRegions(ctx, '#0b0826', '#ffffff', 77, 0.4);
+          paintLensEdges(ctx, WHITE);
+          paintWildBolts(ctx);
+          paintVignette(ctx);
+          corners(ctx, () => {
+            paintColorPie(ctx, 64, 84, 30);
+            paintBolt(ctx, 54, 160, 32, -0.2, WHITE);
+          });
+          paintGloss(ctx);
+        });
+        paintPanelBorder(ctx, WHITE);
+      }
+
+      function paintWildDrawFourCard(ctx) {
+        paintFrame(ctx);
+        withPanel(ctx, () => {
+          paintSpace(ctx, 21);
+          paintOuterRegions(ctx, '#04020f', GOLD.light, 23, 0.7);
+          paintLensEdges(ctx, GOLD);
+          paintVignette(ctx);
+          corners(ctx, () => paintDecor(ctx, GOLD));
+          centerGlow(ctx, W / 2, H / 2, 240, GOLD.light, 0.55);
+          paintRays(ctx, W / 2, H / 2, 32, GOLD.light, 0.25, 300);
+          const fan = [-0.5, -0.17, 0.17, 0.5];
+          COLOR_ORDER.forEach((key, i) => {
+            const a = fan[i];
+            const x = W / 2 + Math.sin(a) * 125;
+            const y = H / 2 + 110 - Math.cos(a) * 125;
+            miniCard(ctx, x, y, 124, 174, a, COLORS[key]);
+          });
+          corners(ctx, () => {
+            paintShape(ctx, textShape('+4'), 80, 84, 62, indexLayers(GOLD), { skew: -0.14 });
+            paintBolt(ctx, 54, 160, 32, -0.2, GOLD);
+          });
+          paintGloss(ctx);
+        });
+        paintPanelBorder(ctx, GOLD);
+      }
+
+      function sunTextLayers() {
+        return [
+          { grow: 0.2, color: INK, glow: '#FF8A00', blur: 34 },
+          { grow: 0.2, color: INK, dx: 0.035, dy: 0.06 },
+          { grow: 0.2, color: INK, dx: 0.018, dy: 0.03 },
+          { grow: 0.08, color: '#B33A00' },
+          {
+            grow: 0,
+            style: (c) =>
+              vgrad(c, [
+                [0, '#FFF7C9'],
+                [0.42, '#FFD84A'],
+                [0.58, '#FFA51F'],
+                [1, '#FF6200'],
+              ]),
+          },
+          { grow: -0.115, color: 'rgb(255 255 255 / 0.6)', dx: -0.01, dy: -0.014 },
+        ];
+      }
+
+      function paintBackLabel(ctx) {
+        ctx.save();
+        ctx.font = `900 24px ${FONT}`;
+        ctx.letterSpacing = '5px';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = INK;
+        ctx.strokeText('JOGO DE CARTAS', W / 2, H - 78);
+        glow(ctx, GOLD.hex, 10);
+        ctx.fillStyle = GOLD.light;
+        ctx.fillText('JOGO DE CARTAS', W / 2, H - 78);
+        ctx.restore();
+      }
+
+      /** Linha dourada interna com losangos nos cantos (só no verso). */
+      function paintBackOrnaments(ctx) {
+        const inset = PANEL.x + 16;
+        ctx.save();
+        ctx.strokeStyle = alpha(GOLD.light, 0.7);
+        ctx.lineWidth = 2;
+        ctx.stroke(panelPath(16));
+        glow(ctx, GOLD.hex, 10);
+        ctx.fillStyle = GOLD.light;
+        for (const [x, y] of [
+          [inset, inset],
+          [W - inset, inset],
+          [inset, H - inset],
+          [W - inset, H - inset],
+        ]) {
+          ctx.fill(
+            polyPath([
+              [x, y - 10],
+              [x + 10, y],
+              [x, y + 10],
+              [x - 10, y],
+            ]),
+          );
+        }
+        ctx.restore();
+      }
+
+      function paintBackCard(ctx) {
+        paintFrame(ctx);
+        withPanel(ctx, () => {
+          paintSpace(ctx, 42);
+          const cx = W / 2;
+          const cy = H / 2 - 26;
+          paintRays(ctx, cx, cy, 40, GOLD.light, 0.32);
+          sunburst(ctx, cx, cy, 198, SUN_PAL, 20);
+          paintShape(
+            ctx,
+            boltShape,
+            cx + 6,
+            cy + 6,
+            390,
+            [
+              { grow: 0.045, color: INK, glow: GOLD.light, blur: 34 },
+              {
+                grow: 0,
+                style: (c) =>
+                  vgrad(c, [
+                    [0, '#ffffff'],
+                    [0.5, GOLD.light],
+                    [1, GOLD.hex],
+                  ]),
+              },
+            ],
+            { rotation: 0.2 },
+          );
+          paintShape(ctx, textShape('SUN', 0.1), cx, cy + 6, 150, sunTextLayers(), { skew: -0.12 });
+          paintVignette(ctx);
+          paintBackLabel(ctx);
+          paintGloss(ctx);
+        });
+        paintPanelBorder(ctx, GOLD);
+        paintBackOrnaments(ctx);
+      }
+
+      /* ---------- Página ---------- */
+
+      const FACES = [
+        ...Array.from({ length: 10 }, (_, value) => ({ kind: 'number', value })),
+        { kind: 'skip' },
+        { kind: 'reverse' },
+        { kind: 'drawTwo' },
+      ];
+      const FACE_NAMES = { skip: 'Pular', reverse: 'Inverter', drawTwo: '+2' };
+      const faceId = (face) => (face.kind === 'number' ? String(face.value) : face.kind);
+      const faceLabel = (face) =>
+        face.kind === 'number' ? String(face.value) : FACE_NAMES[face.kind];
+
+      const GROUPS = [
+        ...COLOR_ORDER.map((key) => ({
+          title: COLORS[key].name,
+          cards: FACES.map((face) => ({
+            id: `${key}-${faceId(face)}`,
+            label: faceLabel(face),
+            caption: `${COLORS[key].name} ${faceLabel(face)}`,
+            paint: (ctx) => paintColorCard(ctx, key, face),
+          })),
+        })),
+        {
+          title: 'Coringas e verso',
+          cards: [
+            { id: 'coringa', label: 'Coringa', caption: 'Coringa', paint: paintWildCard },
+            {
+              id: 'coringa-4',
+              label: 'Coringa +4',
+              caption: 'Coringa +4',
+              paint: paintWildDrawFourCard,
+            },
+            { id: 'verso', label: 'Verso', caption: 'Verso', paint: paintBackCard },
+          ],
+        },
+      ];
+
+      function makeCanvas(width, height) {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        return canvas;
+      }
+
+      function renderCard(card, scale) {
+        const canvas = makeCanvas(W * scale, H * scale);
+        const ctx = canvas.getContext('2d');
+        SCALE = scale;
+        ctx.scale(scale, scale);
+        card.paint(ctx);
+        SCALE = 1;
+        return canvas;
+      }
+
+      const legend = document.getElementById('legend');
+      for (const key of COLOR_ORDER) {
+        const c = COLORS[key];
+        const item = document.createElement('span');
+        const canvas = makeCanvas(96, 96);
+        drawShapes(canvas.getContext('2d'), c.icon(), 48, 48, 80, c.hex, 0.06);
+        item.append(canvas, `${c.name} ${c.hex} · ${c.iconName}`);
+        legend.append(item);
+      }
+
+      const zoom = document.getElementById('zoom');
+      const zoomTitle = document.getElementById('zoom-title');
+      const zoomArt = document.getElementById('zoom-art');
+
+      function setHash(hash) {
+        try {
+          history.replaceState(null, '', hash || location.pathname);
+        } catch {
+          // Alguns navegadores bloqueiam mudar o endereço em arquivos locais; o zoom funciona igual.
+        }
+      }
+
+      function openZoom(card) {
+        const canvas = renderCard(card, ZOOM_SCALE);
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', `Carta ${card.caption}`);
+        zoomTitle.textContent = card.caption;
+        zoomArt.replaceChildren(canvas);
+        setHash(`#carta=${card.id}`);
+        if (!zoom.open) zoom.showModal();
+      }
+
+      document.getElementById('zoom-close').addEventListener('click', () => zoom.close());
+      zoom.addEventListener('close', () => setHash(''));
+
+      const sheet = document.getElementById('sheet');
+      for (const group of GROUPS) {
+        const title = document.createElement('h2');
+        title.textContent = group.title;
+        const row = document.createElement('div');
+        row.className = 'row';
+        for (const card of group.cards) {
+          const fig = document.createElement('figure');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'card-button';
+          button.setAttribute('aria-label', `Ampliar a carta ${card.caption}`);
+          button.append(renderCard(card, 1));
+          button.addEventListener('click', () => openZoom(card));
+          const caption = document.createElement('figcaption');
+          caption.textContent = card.label;
+          fig.append(button, caption);
+          row.append(fig);
+        }
+        sheet.append(title, row);
+      }
+
+      const wanted = /^#carta=(.+)$/.exec(location.hash);
+      const target = wanted && GROUPS.flatMap((g) => g.cards).find((c) => c.id === wanted[1]);
+      if (target) openZoom(target);
+    </script>
+  </body>
+</html>
