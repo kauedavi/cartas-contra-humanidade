@@ -1,0 +1,16 @@
+.info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  font-weight: 600;
+}
+
+.mine {
+  color: var(--color-neon-yellow);
+  text-shadow: var(--glow-yellow);
+}
+
+.goal {
+  color: var(--color-text-muted);
+}

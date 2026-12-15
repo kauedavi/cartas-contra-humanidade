@@ -1,7 +1,8 @@
 import type { EmoteId, Skin } from '@cah/customization';
 import type { GameSettings, PlayerId } from '@cah/engine';
+import type { UnoSettings } from '@cah/engine-uno';
 import type { JoinRejection } from './messages';
-import type { GameView, IntentError, PlayerIntent } from './schemas/games';
+import type { GameKind, GameView, IntentError, PlayerIntent } from './schemas/games';
 import type { Presence } from './schemas/presence';
 import type { ChatMessage, EmoteAim } from './schemas/social';
 
@@ -100,11 +101,17 @@ export interface GameSession {
   leave(): void;
 }
 
-/** Comandos que só o anfitrião pode dar. */
+/**
+ * Comandos que só o anfitrião pode dar. `updateSettings` diz o jogo das regras: o anfitrião
+ * recusa (`wrong-game`) regras de um jogo que a sala não está rodando.
+ */
 export type HostCommand =
   | { readonly type: 'startGame' }
-  | { readonly type: 'updateSettings'; readonly settings: GameSettings }
+  | { readonly type: 'updateSettings'; readonly game: 'cah'; readonly settings: GameSettings }
+  | { readonly type: 'updateSettings'; readonly game: 'uno'; readonly settings: UnoSettings }
   | { readonly type: 'resetToLobby' }
+  /** Troca o jogo da sala (só no lobby; os jogadores continuam). */
+  | { readonly type: 'selectGame'; readonly game: GameKind }
   | { readonly type: 'kick'; readonly playerId: PlayerId };
 
 export interface HostSession extends GameSession {

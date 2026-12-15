@@ -81,9 +81,8 @@ export function findMe(view: PlayerView): PublicPlayer | undefined {
 }
 
 /** Nome de um jogador; quem saiu da sala aparece como "Alguém que saiu". */
-export function nameOf(players: readonly PublicPlayer[], id: PlayerId): string {
-  return players.find((player) => player.id === id)?.name ?? 'Alguém que saiu';
-}
+/** O nome de um jogador pelo id (a regra é a mesma nos dois jogos). */
+export { nameOf } from '@/shared/match';
 
 /** Placar em ordem de pontos; no empate, mantém a ordem dos lugares da mesa. */
 export function rankPlayers(players: readonly PublicPlayer[]): readonly PublicPlayer[] {

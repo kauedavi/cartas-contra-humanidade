@@ -69,12 +69,12 @@ describe('mensagens do jogador', () => {
       },
     ],
     [
-      'mão grande demais na migração',
+      'mão maior que o baralho do SUN na migração',
       {
         v: PROTOCOL_VERSION,
         type: 'hello',
         identity,
-        hand: Array.from({ length: 11 }, (_, i) => `w${i}`),
+        hand: Array.from({ length: 109 }, (_, i) => `w${i}`),
       },
     ],
     [

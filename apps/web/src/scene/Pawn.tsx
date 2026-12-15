@@ -2,6 +2,7 @@ import type { ExpressionId, Skin } from '@cah/customization';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { ConeGeometry, CylinderGeometry, MathUtils, type Group } from 'three';
+import type { CardBack } from './cardTexture';
 import { Avatar, HEAD_RADIUS, hatTop, headTopY, type AvatarEmote, type AvatarLive } from './avatar';
 import { ChatBubble } from './ChatBubble';
 import { NameLabel } from './NameLabel';
@@ -33,6 +34,8 @@ export interface PawnProps {
   isDimmed: boolean;
   /** Quantas cartas ele tem na mão. */
   cardCount: number;
+  /** Verso das cartas na mão do boneco (padrão: o branco do CAH). */
+  cardBack?: CardBack;
   /** O que o jogador está fazendo agora (olhar, cartas), lido a cada quadro. */
   readLive: () => AvatarLive | null;
   /** Semente das ações à toa (cada lugar da mesa faz coisas diferentes). */
@@ -60,6 +63,7 @@ export function Pawn({
   isCelebrating,
   isDimmed,
   cardCount,
+  cardBack,
   readLive,
   seed,
   emote = null,
@@ -96,6 +100,7 @@ export function Pawn({
         place="table"
         isCelebrating={isCelebrating}
         cardCount={cardCount}
+        cardBack={cardBack}
         readLive={readLive}
         seed={seed}
         isDimmed={isDimmed}

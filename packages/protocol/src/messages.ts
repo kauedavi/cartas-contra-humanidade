@@ -1,5 +1,5 @@
 import { skinSchema } from '@cah/customization';
-import { HAND_SIZE } from '@cah/engine';
+import { UNO_DECK_SIZE } from '@cah/engine-uno';
 import { z } from 'zod';
 import { idSchema, playerNameSchema } from './schemas/common';
 import {
@@ -21,12 +21,15 @@ import {
  * Versão do protocolo. Aumente sempre que uma mensagem mudar de forma incompatível:
  * jogadores com versões diferentes do site recebem o aviso "version-mismatch".
  */
-export const PROTOCOL_VERSION = 10;
+export const PROTOCOL_VERSION = 11;
 
 // ─── Jogador → Anfitrião ────────────────────────────────────────────────────
 
-/** Ids de cartas da mão (no máximo uma mão inteira). */
-const handCardIds = z.array(idSchema).max(HAND_SIZE);
+/**
+ * Ids de cartas da mão. No SUN uma mão pode crescer muito, mas nunca passa do baralho;
+ * o limite certo de cada jogo é conferido pelo motor.
+ */
+const handCardIds = z.array(idSchema).max(UNO_DECK_SIZE);
 
 /** Credenciais guardadas no navegador do jogador, usadas para reconectar. */
 export const identitySchema = z.object({

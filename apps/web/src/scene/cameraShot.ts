@@ -1,4 +1,4 @@
-import type { Vec3 } from './seating';
+import { EYE_HEIGHT, SEAT_GAP, TABLE_HEIGHT, pointOnCircle, type Vec3 } from './seating';
 
 /**
  * Para onde a câmera deve ir. A câmera viaja suavemente até o enquadramento pedido.
@@ -105,5 +105,24 @@ export function aimFromPointer(
   return {
     yaw: -(x * MOUSE_LOOK_LIMIT.yaw + Math.atan(x * halfWidth)),
     pitch: FIRST_PERSON_BASE_PITCH + y * MOUSE_LOOK_LIMIT.pitch + Math.atan(y * halfHeight),
+  };
+}
+
+/** Quanto a câmera em primeira pessoa fica atrás do centro do lugar (como se estivesse encostada). */
+const FIRST_PERSON_PULLBACK = 0.2;
+/** Altura, acima do tampo, do ponto para onde a primeira pessoa olha. */
+const FIRST_PERSON_LOOK_ABOVE_TABLE = 0.3;
+
+/**
+ * Sentado no próprio lugar (ângulo 0), um pouco recuado, olhando para um ponto acima do centro
+ * da mesa: assim cabem na tela o centro da mesa e os outros jogadores. O mouse vira a cabeça.
+ */
+export function firstPersonShot(radius: number): CameraShot {
+  return {
+    kind: 'fixed',
+    id: 'primeira-pessoa',
+    position: pointOnCircle(0, radius + SEAT_GAP + FIRST_PERSON_PULLBACK, EYE_HEIGHT),
+    target: [0, TABLE_HEIGHT + FIRST_PERSON_LOOK_ABOVE_TABLE, 0],
+    mouseLook: true,
   };
 }

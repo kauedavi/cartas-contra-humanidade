@@ -15,6 +15,7 @@
   "dependencies": {
     "@cah/customization": "*",
     "@cah/engine": "*",
+    "@cah/engine-uno": "*",
     "zod": "^4.6.7"
   }
 }

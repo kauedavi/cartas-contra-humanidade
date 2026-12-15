@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { DoubleSide, MathUtils, type Group } from 'three';
-import { cardBackTexture } from '../cardTexture';
+import { cardBackTexture, type CardBack } from '../cardTexture';
 import { HELD_CARD_GEOMETRY } from './bodyGeometry';
 import { HELD_CARDS_POINT, TABLE_CARDS_POINT } from './dimensions';
 import type { AvatarRig } from './rig/avatarRig';
@@ -22,6 +22,8 @@ const CARD_GAP = 0.0025;
 interface HeldCardsProps {
   rig: AvatarRig;
   count: number;
+  /** Verso das cartas (CAH ou SUN). */
+  back: CardBack;
   /** Carta que o jogador está olhando (sobe no leque), lida a cada quadro. */
   readHover: () => number | null;
 }
@@ -30,7 +32,7 @@ interface HeldCardsProps {
  * As cartas do jogador vistas de fora (só o verso): um leque nas mãos quando ele está
  * olhando a mão, ou um montinho na mesa quando ele as larga. A transição é contínua.
  */
-export function HeldCards({ rig, count, readHover }: HeldCardsProps) {
+export function HeldCards({ rig, count, back, readHover }: HeldCardsProps) {
   const pile = useRef<Group>(null);
   const cards = useRef<(Group | null)[]>([]);
   const lifts = useRef<(Group | null)[]>([]);
@@ -78,11 +80,7 @@ export function HeldCards({ rig, count, readHover }: HeldCardsProps) {
             }}
           >
             <mesh geometry={HELD_CARD_GEOMETRY}>
-              <meshStandardMaterial
-                map={cardBackTexture('white')}
-                roughness={0.8}
-                side={DoubleSide}
-              />
+              <meshStandardMaterial map={cardBackTexture(back)} roughness={0.8} side={DoubleSide} />
             </mesh>
           </group>
         </group>

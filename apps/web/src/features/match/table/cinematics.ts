@@ -1,5 +1,11 @@
 import type { PhaseView, PlayerId } from '@cah/engine';
-import { EYE_HEIGHT, SEAT_GAP, TABLE_HEIGHT, pointOnCircle, type CameraShot } from '@/scene/lite';
+import {
+  SEAT_GAP,
+  TABLE_HEIGHT,
+  firstPersonShot,
+  pointOnCircle,
+  type CameraShot,
+} from '@/scene/lite';
 
 /**
  * Momentos cinematográficos (RV-02): a câmera sai do lugar do jogador para mostrar
@@ -21,11 +27,6 @@ export interface Cinematic {
   /** Jogador em foco (vencedor), quando houver. */
   readonly focusPlayerId: PlayerId | null;
 }
-
-/** Quanto a câmera em primeira pessoa fica atrás do centro do lugar (como se estivesse encostada). */
-const FIRST_PERSON_PULLBACK = 0.2;
-/** Altura, acima do tampo, do ponto para onde a primeira pessoa olha. */
-const FIRST_PERSON_LOOK_ABOVE_TABLE = 0.3;
 
 export const CINEMATIC_DURATION_MS = {
   opening: 7000,
@@ -138,18 +139,4 @@ export function shotFor(
       break;
   }
   return firstPersonShot(radius);
-}
-
-/**
- * Sentado no próprio lugar (ângulo 0), um pouco recuado, olhando para um ponto acima do centro
- * da mesa: assim cabem na tela a carta preta e os outros jogadores.
- */
-function firstPersonShot(radius: number): CameraShot {
-  return {
-    kind: 'fixed',
-    id: 'primeira-pessoa',
-    position: pointOnCircle(0, radius + SEAT_GAP + FIRST_PERSON_PULLBACK, EYE_HEIGHT),
-    target: [0, TABLE_HEIGHT + FIRST_PERSON_LOOK_ABOVE_TABLE, 0],
-    mouseLook: true,
-  };
 }

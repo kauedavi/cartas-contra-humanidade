@@ -1,0 +1,112 @@
+/*
+ * Leque do SUN (mesma geometria do leque do CAH): cada carta (.slot) gira em torno de um ponto
+ * bem abaixo dela, e o conjunto vira um arco meio escondido na borda da tela.
+ */
+.hand {
+  --fan-card-width: 7.5rem;
+  --fan-card-height: calc(var(--fan-card-width) * 1.4);
+  --fan-card-sink: 4.5rem;
+  --fan-playable-lift: 1.25rem;
+  --fan-pivot: 4;
+  --fan-flatten: 0.5;
+
+  position: relative;
+  height: calc(var(--fan-card-height) - var(--fan-card-sink) + var(--fan-playable-lift));
+  /* O espaço entre as cartas continua clicável na mesa 3D. */
+  pointer-events: none;
+  animation: rise 400ms ease-out;
+}
+
+.fan {
+  list-style: none;
+  position: relative;
+  height: 100%;
+}
+
+.slot {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-1 * var(--fan-card-sink));
+  width: var(--fan-card-width);
+  margin-left: calc(var(--fan-card-width) / -2);
+  transform: translateY(
+      calc(
+        -1 * var(--fan-flatten) * var(--fan-pivot) * var(--fan-card-height) *
+          (1 - cos(var(--fan-angle)))
+      )
+    )
+    rotate(var(--fan-angle));
+  transform-origin: 50% 400%;
+}
+
+.slot:hover,
+.slot:focus-within {
+  z-index: 1;
+}
+
+.card,
+.playable {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+  transition:
+    transform var(--transition-fast),
+    filter var(--transition-fast);
+}
+
+/* Cartas que não servem agora: apagadas (o anfitrião confere de novo, RUV-2). */
+.card {
+  filter: brightness(0.55) saturate(0.6);
+  cursor: not-allowed;
+}
+
+.playable {
+  transform: translateY(calc(-1 * var(--fan-playable-lift)));
+}
+
+.card:hover,
+.card:focus-visible,
+.playable:hover,
+.playable:focus-visible {
+  /* Sobe exatamente o quanto estava escondida: a base encosta na borda da tela. */
+  transform: translateY(calc(-1 * var(--fan-card-sink))) rotate(calc(-1 * var(--fan-angle)))
+    scale(1.15);
+}
+
+/* Área de toque invisível abaixo da carta: quando ela sobe, o mouse continua "em cima" dela. */
+.card::after,
+.playable::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--fan-card-sink);
+}
+
+.card:focus-visible,
+.playable:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand {
+    animation: none;
+  }
+
+  .card,
+  .playable {
+    transition: none;
+  }
+}

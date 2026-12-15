@@ -1,0 +1,281 @@
+import { DEFAULT_SETTINGS } from '@cah/engine';
+import {
+  DEFAULT_UNO_SETTINGS,
+  LAST_CARD_PENALTY,
+  UNO_HAND_SIZE,
+  isPlayable,
+  isWild,
+  type UnoSettings,
+} from '@cah/engine-uno';
+import { createSeededRandom } from '@cah/game-kit';
+import { PROTOCOL_VERSION, type GameSession, type UnoView } from '@cah/protocol';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createGameHost } from '../game-host';
+import { ROOM, identityFor, setupRoomWith, viewOf } from '../testing/setup';
+import { unoGame } from './uno';
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+const TURN_MS = 30_000;
+const GRACE_MS = 10_000;
+const RESULT_MS = 7_000;
+const MARGIN_MS = 100;
+/** Bem mais jogadas do que uma mão precisa: se passar disso, o teste falha em vez de travar. */
+const MAX_PLAYS = 2_000;
+
+function unoView(session: GameSession): UnoView {
+  const view = viewOf(session);
+  if (view.game !== 'uno') throw new Error('A sala deveria rodar o SUN');
+  return view;
+}
+
+function turnOf(session: GameSession) {
+  const { phase } = unoView(session);
+  if (phase.kind !== 'turn') throw new Error(`Fase inesperada: ${phase.kind}`);
+  return phase;
+}
+
+const handSizeOf = (session: GameSession, playerId: string) =>
+  unoView(session).players.find((p) => p.id === playerId)?.handSize;
+
+/**
+ * Jogada simples do jogador da vez: a primeira carta que serve (coringa vira ciano), sem gritar
+ * "SUN!"; sem carta que sirva, compra (ou passa, se já comprou).
+ */
+function playSimpleTurn(session: GameSession): void {
+  const view = unoView(session);
+  const turn = turnOf(session);
+  const options = turn.drawnCardId
+    ? view.hand.filter((card) => card.id === turn.drawnCardId)
+    : view.hand;
+  const card = options.find((c) => isPlayable(c, turn.topCard, turn.color, turn.drawPenalty));
+  if (card) {
+    session.send({
+      game: 'uno',
+      type: 'playCard',
+      cardId: card.id,
+      color: isWild(card) ? 'cyan' : undefined,
+    });
+  } else {
+    session.send({ game: 'uno', type: turn.drawnCardId ? 'passTurn' : 'drawCard' });
+  }
+}
+
+/** Sala do SUN com o anfitrião e os jogadores `names`, já em partida (sorte fixa). */
+function unoRoom(names = ['Ana', 'Bia'], settings: Partial<UnoSettings> = {}) {
+  const room = setupRoomWith(unoGame({ settings: { ...DEFAULT_UNO_SETTINGS, ...settings } }), {
+    random: createSeededRandom(7),
+  });
+  const players = names.map((name) => room.join(identityFor(name)));
+  room.host.command({ type: 'startGame' });
+  const sessions = [room.host, ...players.map((p) => p.session)];
+  const sessionOf = (playerId: string) => {
+    const session = sessions.find((s) => s.getSnapshot().playerId === playerId);
+    if (!session) throw new Error(`Sessão de ${playerId} não encontrada`);
+    return session;
+  };
+  const current = () => sessionOf(turnOf(room.host).currentId);
+  /** Joga até `done` ser verdade (conferido antes de cada jogada). */
+  const playUntil = (done: () => boolean) => {
+    for (let plays = 0; !done(); plays++) {
+      if (plays > MAX_PLAYS) throw new Error('A condição esperada nunca aconteceu');
+      playSimpleTurn(current());
+    }
+  };
+  return { ...room, players, sessions, sessionOf, current, playUntil };
+}
+
+describe('SUN pela rede', () => {
+  it('diz no welcome e na visão que a sala roda o SUN', () => {
+    const { network } = setupRoomWith(unoGame());
+    const raw = network.connect(ROOM);
+    const received: unknown[] = [];
+    raw.onMessage((data) => received.push(data));
+    raw.send({ v: PROTOCOL_VERSION, type: 'hello', identity: identityFor('Ana') });
+    expect(received[0]).toMatchObject({ type: 'welcome', game: 'uno' });
+    expect(received).toContainEqual(
+      expect.objectContaining({ type: 'state', view: expect.objectContaining({ game: 'uno' }) }),
+    );
+  });
+
+  it('cada jogador recebe 7 cartas e só vê a própria mão', () => {
+    const { sessions } = unoRoom();
+    const [host, ana, bia] = sessions.map(unoView);
+    for (const view of [host!, ana!, bia!]) expect(view.hand).toHaveLength(UNO_HAND_SIZE);
+
+    const seenByAna = JSON.stringify(ana);
+    for (const card of [...host!.hand, ...bia!.hand]) {
+      expect(seenByAna).not.toContain(`"${card.id}"`);
+    }
+    expect(ana!.players.map((p) => p.handSize)).toEqual([7, 7, 7]);
+  });
+
+  it('a vez anda com as jogadas enviadas pela rede', () => {
+    const { host, current, playUntil } = unoRoom();
+    const first = turnOf(host).currentId;
+    playUntil(() => turnOf(host).currentId !== first);
+    expect(current().getSnapshot().playerId).not.toBe(first);
+  });
+
+  it('jogada fora da vez volta como erro só para quem a fez', () => {
+    const { host, sessions } = unoRoom();
+    const { currentId } = turnOf(host);
+    const [waiting, other] = sessions.filter((s) => s.getSnapshot().playerId !== currentId);
+    waiting!.send({ game: 'uno', type: 'drawCard' });
+    expect(waiting!.getSnapshot().lastError).toBe('not-your-turn');
+    expect(other!.getSnapshot().lastError).toBeNull();
+    expect(turnOf(host).currentId).toBe(currentId);
+  });
+
+  it('o prazo da vez estoura sozinho: o jogador compra e a vez passa', () => {
+    const { host } = unoRoom();
+    const { currentId } = turnOf(host);
+    vi.advanceTimersByTime(TURN_MS + MARGIN_MS);
+    expect(turnOf(host).currentId).not.toBe(currentId);
+    expect(handSizeOf(host, currentId)).toBeGreaterThan(UNO_HAND_SIZE);
+  });
+
+  it('sem tempo por vez, a vez espera o jogador', () => {
+    const { host } = unoRoom(['Ana', 'Bia'], { turnSeconds: null });
+    const { currentId } = turnOf(host);
+    vi.advanceTimersByTime(10 * 60_000);
+    expect(turnOf(host).currentId).toBe(currentId);
+  });
+
+  it('a próxima mão começa sozinha depois do resultado', () => {
+    const { host, playUntil } = unoRoom(['Ana', 'Bia'], { targetScore: 1000 });
+    playUntil(() => unoView(host).phase.kind !== 'turn');
+    expect(unoView(host).phase.kind).toBe('handOver');
+
+    vi.advanceTimersByTime(RESULT_MS + MARGIN_MS);
+    expect(unoView(host)).toMatchObject({ handNumber: 2, phase: { kind: 'turn' } });
+  });
+});
+
+describe('"SUN!" e "Pegou!" pela rede', () => {
+  it('quando dois apertam "Pegou!", só o primeiro vale', () => {
+    const { host, sessions, sessionOf, playUntil } = unoRoom();
+    playUntil(() => turnOf(host).lastCardRisk !== null);
+    const targetId = turnOf(host).lastCardRisk!;
+    const [first, second] = sessions.filter((s) => s.getSnapshot().playerId !== targetId);
+
+    first!.send({ game: 'uno', type: 'catchLastCard', targetId });
+    second!.send({ game: 'uno', type: 'catchLastCard', targetId });
+
+    expect(handSizeOf(host, targetId)).toBe(1 + LAST_CARD_PENALTY);
+    expect(first!.getSnapshot().lastError).toBeNull();
+    expect(second!.getSnapshot().lastError).toBe('nothing-to-catch');
+    expect(unoView(sessionOf(targetId)).hand).toHaveLength(1 + LAST_CARD_PENALTY);
+  });
+});
+
+describe('conexão no SUN', () => {
+  it('a vez pula quem está desconectado (RU-21)', () => {
+    const { host, players, playUntil } = unoRoom(['Ana', 'Bia', 'Caio'], { turnSeconds: null });
+    const dropped = players.find(
+      (p) => p.session.getSnapshot().playerId !== turnOf(host).currentId,
+    )!;
+    const droppedId = dropped.session.getSnapshot().playerId;
+    dropped.transport.simulateDrop();
+
+    const visited = new Set<string>();
+    let plays = 0;
+    playUntil(() => {
+      visited.add(turnOf(host).currentId);
+      return ++plays > 30 || unoView(host).phase.kind !== 'turn';
+    });
+    expect(visited.size).toBeGreaterThan(1);
+    expect(visited).not.toContain(droppedId);
+  });
+
+  it('quem cai na própria vez tem 10 s para voltar; depois a vez é pulada sem comprar (RU-22)', () => {
+    const { host, players, playUntil } = unoRoom(['Ana', 'Bia'], { turnSeconds: null });
+    const ana = players[0]!;
+    playUntil(() => turnOf(host).currentId === 'id-Ana');
+    const cards = handSizeOf(host, 'id-Ana');
+
+    ana.transport.simulateDrop();
+    vi.advanceTimersByTime(GRACE_MS - 1_000);
+    expect(turnOf(host).currentId).toBe('id-Ana');
+
+    vi.advanceTimersByTime(1_000 + MARGIN_MS);
+    expect(turnOf(host).currentId).not.toBe('id-Ana');
+    expect(handSizeOf(host, 'id-Ana')).toBe(cards);
+  });
+
+  it('com menos de 2 conectados a mão pausa e continua quando alguém volta (RU-23)', () => {
+    const { host, players } = unoRoom(['Ana']);
+    const ana = players[0]!;
+    const hand = unoView(ana.session).hand;
+
+    ana.transport.simulateDrop();
+    expect(unoView(host).phase.kind).toBe('waitingForPlayers');
+
+    ana.transport.simulateReconnect();
+    expect(unoView(host).phase.kind).toBe('turn');
+    expect(unoView(ana.session).hand).toEqual(hand);
+  });
+
+  it('quem entra no meio da mão assiste e espera a próxima (RU-20)', () => {
+    const { host, join } = unoRoom();
+    const caio = join(identityFor('Caio'));
+    const view = unoView(caio.session);
+    expect(view.phase.kind).toBe('turn');
+    expect(view.hand).toEqual([]);
+    expect(unoView(host).players.find((p) => p.name === 'Caio')).toMatchObject({
+      status: 'waiting',
+      handSize: 0,
+    });
+  });
+});
+
+describe('regras e comandos do SUN', () => {
+  it('o anfitrião muda as regras no lobby e todos veem', () => {
+    const { host, join } = setupRoomWith(unoGame());
+    const ana = join(identityFor('Ana'));
+    const settings = { ...DEFAULT_UNO_SETTINGS, turnSeconds: 60 };
+    host.command({ type: 'updateSettings', game: 'uno', settings });
+    expect(unoView(ana.session).settings).toEqual(settings);
+  });
+
+  it('recusa jogadas e regras de outro jogo', () => {
+    const { host, join } = setupRoomWith(unoGame());
+    const ana = join(identityFor('Ana'));
+    ana.session.send({ game: 'cah', type: 'revealNext' });
+    expect(ana.session.getSnapshot().lastError).toBe('wrong-game');
+
+    const before = unoView(host).settings;
+    host.command({ type: 'updateSettings', game: 'cah', settings: DEFAULT_SETTINGS });
+    expect(host.getSnapshot().lastError).toBe('wrong-game');
+    expect(unoView(host).settings).toEqual(before);
+  });
+
+  it('sem como recuperar as mãos, a migração volta a sala ao lobby com os mesmos jogadores', () => {
+    const { network, players } = unoRoom(['Ana', 'Bia'], { turnSeconds: 45 });
+    const [ana, bia] = players;
+    const snapshot = ana!.session.getSnapshot();
+    const restore = { view: viewOf(ana!.session), skins: snapshot.skins, chat: [] };
+    network.crashHost(ROOM);
+    ana!.session.leave();
+
+    const newHost = createGameHost({
+      transport: network.createHost(ROOM),
+      game: unoGame(),
+      host: { playerId: 'id-Ana', name: 'Ana' },
+      restore,
+    });
+    bia!.transport.simulateReconnect();
+
+    const view = unoView(bia!.session);
+    expect(view.phase.kind).toBe('lobby');
+    expect(view.settings.turnSeconds).toBe(45);
+    expect(view.players.map((p) => [p.name, p.connected])).toEqual([
+      ['Anfitrião', false],
+      ['Ana', true],
+      ['Bia', true],
+    ]);
+    expect(bia!.session.getSnapshot().hostId).toBe('id-Ana');
+    newHost.leave();
+  });
+});

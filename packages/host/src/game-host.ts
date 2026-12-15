@@ -6,6 +6,7 @@ import {
   createRateLimiter,
   encodeMessage,
   parseClientMessage,
+  WRONG_GAME,
   type ChatMessage,
   type HostCommand,
   type HostMessage,
@@ -180,13 +181,16 @@ export function createGameHost<State, Action>(
     for (const listener of [...listeners]) listener();
   }
 
-  /** Executa uma ação do próprio anfitrião e registra o erro, se houver. */
-  function runLocal(action: Action): void {
+  /**
+   * Executa uma ação do próprio anfitrião e registra o erro, se houver.
+   * `null` = jogada ou comando de outro jogo (recusado como `wrong-game`).
+   */
+  function runLocal(action: Action | null): void {
     if (closed) return;
     lastError = null;
-    const result = dispatch(action);
-    if (!result.ok) lastError = result.error;
-    if (!result.ok || snapshot.lastError !== null) refreshSnapshot();
+    const result = action === null ? null : dispatch(action);
+    if (!result?.ok) lastError = result?.error ?? WRONG_GAME;
+    if (lastError !== null || snapshot.lastError !== null) refreshSnapshot();
   }
 
   // ─── Envio ───────────────────────────────────────────────────────────────
@@ -248,12 +252,15 @@ export function createGameHost<State, Action>(
     clearTimeout(removalTimers.get(playerId));
     removalTimers.delete(playerId);
     // A mão volta antes de marcar a conexão, que pode começar uma rodada (e dar cartas).
-    if (returning.delete(playerId)) dispatch(game.actions.restoreHand(playerId, hand));
+    if (returning.delete(playerId)) {
+      const restoreHand = game.actions.restoreHand(playerId, hand);
+      if (restoreHand) dispatch(restoreHand);
+    }
 
     const previous = registry.attach(playerId, peer);
     if (previous) reject(previous, 'replaced');
 
-    send(peer, { type: 'welcome', playerId, hostId, game: game.kind });
+    send(peer, { type: 'welcome', playerId, hostId, game: game.kindOf(state) });
     skins.sendAllTo(peer);
     presence.sendAllTo(peer, playerId);
     social.sendHistoryTo(peer);
@@ -331,7 +338,9 @@ export function createGameHost<State, Action>(
       return;
     }
 
-    const result = dispatch(game.fromIntent(playerId, message.intent));
+    const action = game.fromIntent(playerId, message.intent);
+    if (!action) return send(peer, { type: 'intentRejected', error: WRONG_GAME });
+    const result = dispatch(action);
     if (!result.ok) send(peer, { type: 'intentRejected', error: result.error });
   });
 

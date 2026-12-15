@@ -1,9 +1,13 @@
 export * from './messages';
 export * from './session';
 export { settingsSchema, type CahIntent, type CahView } from './schemas/cah';
+export { unoSettingsSchema, type UnoIntent, type UnoView } from './schemas/uno';
 export {
   GAME_KINDS,
+  WRONG_GAME,
   gameViewSchema,
+  isCahError,
+  isUnoError,
   type GameKind,
   type GameView,
   type IntentError,

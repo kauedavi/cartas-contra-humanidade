@@ -1,0 +1,39 @@
+/* Cor atual (com ícone), sentido e acúmulo: o mesmo bloco no 2D e por cima da mesa 3D. */
+.status {
+  display: grid;
+  gap: var(--space-2);
+  font-size: 1.05rem;
+}
+
+.color {
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--chip-color);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0.6rem color-mix(in srgb, var(--chip-color) 55%, transparent);
+}
+
+.cyan {
+  --chip-color: var(--color-sun-cyan);
+}
+
+.pink {
+  --chip-color: var(--color-sun-pink);
+}
+
+.yellow {
+  --chip-color: var(--color-sun-yellow);
+}
+
+.purple {
+  --chip-color: var(--color-sun-purple);
+}
+
+.clockwise,
+.counter {
+  color: var(--color-text-muted);
+}
+
+.penalty {
+  color: var(--color-warning);
+  font-size: 1.2rem;
+}

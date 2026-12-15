@@ -1,15 +1,9 @@
-import type { ReactNode } from 'react';
 import { CZAR_ROTATIONS, RULE_STYLES, type GameSettings } from '@cah/engine';
 import { CZAR_ROTATION_TEXT, RULE_STYLE_TEXT } from '@/shared/text/messages';
 import { HandSwapSetting } from './HandSwapSetting';
 import { LobbyPanel } from './LobbyPanel';
-import {
-  POINTS_OPTIONS,
-  TIME_LIMIT_OPTIONS,
-  timeLimitFromValue,
-  timeLimitLabel,
-  timeLimitToValue,
-} from './settingsOptions';
+import { Field, RuleToggle, TimeLimitSelect } from './SettingsFields';
+import { POINTS_OPTIONS, TIME_LIMIT_OPTIONS } from './settingsOptions';
 import styles from './SettingsPanel.module.css';
 
 interface SettingsPanelProps {
@@ -43,6 +37,7 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
 
         <Field label="Tempo para jogar cartas">
           <TimeLimitSelect
+            options={TIME_LIMIT_OPTIONS}
             value={settings.playTimeLimitSec}
             onChange={(playTimeLimitSec) => update({ playTimeLimitSec })}
           />
@@ -50,6 +45,7 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
 
         <Field label={hasCzar ? 'Tempo para o Czar decidir' : 'Tempo para votar'}>
           <TimeLimitSelect
+            options={TIME_LIMIT_OPTIONS}
             value={settings.judgeTimeLimitSec}
             onChange={(judgeTimeLimitSec) => update({ judgeTimeLimitSec })}
           />
@@ -92,23 +88,14 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
         </Field>
         <p className={styles.hint}>{RULE_STYLE_TEXT[settings.ruleStyle].hint}</p>
 
-        <label className={styles.toggle}>
-          <input
-            type="checkbox"
-            checked={settings.houseRules.rebootTheUniverse}
-            onChange={(event) =>
-              update({
-                houseRules: { ...settings.houseRules, rebootTheUniverse: event.target.checked },
-              })
-            }
-          />
-          <span>
-            <strong>Reiniciar o Universo</strong>
-            <small className={styles.hint}>
-              Fora da sua jogada, gaste 1 ponto para trocar quantas cartas quiser.
-            </small>
-          </span>
-        </label>
+        <RuleToggle
+          label="Reiniciar o Universo"
+          hint="Fora da sua jogada, gaste 1 ponto para trocar quantas cartas quiser."
+          checked={settings.houseRules.rebootTheUniverse}
+          onChange={(rebootTheUniverse) =>
+            update({ houseRules: { ...settings.houseRules, rebootTheUniverse } })
+          }
+        />
 
         <HandSwapSetting
           rule={settings.houseRules.handSwap}
@@ -116,35 +103,5 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
         />
       </fieldset>
     </LobbyPanel>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className={styles.field}>
-      <span>{label}</span>
-      {children}
-    </label>
-  );
-}
-
-interface TimeLimitSelectProps {
-  value: number | null;
-  onChange: (limitSec: number | null) => void;
-}
-
-function TimeLimitSelect({ value, onChange }: TimeLimitSelectProps) {
-  return (
-    <select
-      className={styles.select}
-      value={timeLimitToValue(value)}
-      onChange={(event) => onChange(timeLimitFromValue(event.target.value))}
-    >
-      {TIME_LIMIT_OPTIONS.map((limit) => (
-        <option key={timeLimitToValue(limit)} value={timeLimitToValue(limit)}>
-          {timeLimitLabel(limit)}
-        </option>
-      ))}
-    </select>
   );
 }

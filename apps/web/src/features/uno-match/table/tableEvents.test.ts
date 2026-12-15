@@ -1,0 +1,142 @@
+import { DEFAULT_UNO_SETTINGS, type UnoCard } from '@cah/engine-uno';
+import type { UnoView } from '@cah/protocol';
+import { describe, expect, it } from 'vitest';
+import {
+  CAUGHT_SHOUT,
+  SUN_SHOUT,
+  drawFlightsBetween,
+  nextDiscard,
+  shoutsBetween,
+} from './tableEvents';
+import { VISIBLE_DISCARDS } from './unoTableLayout';
+
+const card = (id: string, value = 7): UnoCard => ({ id, kind: 'number', color: 'pink', value });
+
+const player = (id: string, handSize: number, calledLastCard = false) => ({
+  id,
+  name: id,
+  score: 0,
+  status: 'active' as const,
+  connected: true,
+  handSize,
+  calledLastCard,
+});
+
+interface ViewOptions {
+  top?: UnoCard;
+  currentId?: string;
+  handNumber?: number;
+  sizes?: Readonly<Record<string, number>>;
+  called?: readonly string[];
+  lastCardRisk?: string | null;
+}
+
+/** Visão da Ana numa mesa com Ana, Bia e Caio. */
+function view({
+  top = card('pink-7-a'),
+  currentId = 'ana',
+  handNumber = 1,
+  sizes = {},
+  called = [],
+  lastCardRisk = null,
+}: ViewOptions = {}): UnoView {
+  return {
+    game: 'uno',
+    playerId: 'ana',
+    hand: [],
+    players: ['ana', 'bia', 'caio'].map((id) => player(id, sizes[id] ?? 5, called.includes(id))),
+    settings: DEFAULT_UNO_SETTINGS,
+    handNumber,
+    drawPileSize: 60,
+    phase: {
+      kind: 'turn',
+      currentId,
+      direction: 1,
+      color: 'pink',
+      topCard: top,
+      deadline: null,
+      drawPenalty: 0,
+      lastCardRisk,
+      drawnCardId: null,
+    },
+  };
+}
+
+describe('descarte na mesa', () => {
+  it('a primeira carta da mão foi virada do monte (ninguém a jogou)', () => {
+    expect(nextDiscard([], null, view())).toEqual([{ card: card('pink-7-a'), playedBy: null }]);
+  });
+
+  it('carta nova no topo foi jogada por quem estava na vez', () => {
+    const before = view({ currentId: 'bia' });
+    const after = view({ top: card('pink-3-a', 3), currentId: 'caio' });
+    const history = nextDiscard(nextDiscard([], null, before), before, after);
+    expect(history.map((entry) => entry.playedBy)).toEqual([null, 'bia']);
+  });
+
+  it('o mesmo topo não repete a carta', () => {
+    const before = view();
+    const history = nextDiscard([], null, before);
+    expect(nextDiscard(history, before, view({ currentId: 'bia' }))).toBe(history);
+  });
+
+  it('guarda só as últimas cartas visíveis', () => {
+    let previous = view();
+    let history = nextDiscard([], null, previous);
+    for (let index = 0; index < VISIBLE_DISCARDS + 3; index += 1) {
+      const next = view({ top: card(`pink-x-${index}`) });
+      history = nextDiscard(history, previous, next);
+      previous = next;
+    }
+    expect(history).toHaveLength(VISIBLE_DISCARDS);
+    expect(history.at(-1)?.card.id).toBe(`pink-x-${VISIBLE_DISCARDS + 2}`);
+  });
+
+  it('numa mão nova, o descarte recomeça', () => {
+    const before = view();
+    const history = nextDiscard(nextDiscard([], null, before), before, view({ top: card('b') }));
+    const next = view({ top: card('c'), handNumber: 2 });
+    expect(nextDiscard(history, view({ top: card('b') }), next)).toEqual([
+      { card: card('c'), playedBy: null },
+    ]);
+  });
+});
+
+describe('compras voando', () => {
+  it('quem teve a mão aumentada comprou cartas', () => {
+    const flights = drawFlightsBetween(view(), view({ sizes: { bia: 9 } }));
+    expect(flights).toEqual([{ playerId: 'bia', count: 4 }]);
+  });
+
+  it('numa mão nova, todos recebem a mão inicial', () => {
+    const flights = drawFlightsBetween(
+      view({ sizes: { ana: 0, bia: 3, caio: 2 } }),
+      view({ handNumber: 2, sizes: { ana: 7, bia: 7, caio: 7 } }),
+    );
+    expect(flights.map((flight) => flight.count)).toEqual([7, 7, 7]);
+  });
+
+  it('sem visão anterior, nada voa', () => {
+    expect(drawFlightsBetween(null, view())).toEqual([]);
+  });
+});
+
+describe('gritos', () => {
+  it('quem avisou "SUN!" grita', () => {
+    const shouts = shoutsBetween(
+      view({ sizes: { bia: 1 } }),
+      view({ sizes: { bia: 1 }, called: ['bia'] }),
+    );
+    expect(shouts).toEqual([{ playerId: 'bia', text: SUN_SHOUT }]);
+  });
+
+  it('quem foi pego sem avisar reclama da compra', () => {
+    const before = view({ sizes: { bia: 1 }, lastCardRisk: 'bia' });
+    const after = view({ sizes: { bia: 3 } });
+    expect(shoutsBetween(before, after)).toEqual([{ playerId: 'bia', text: CAUGHT_SHOUT }]);
+  });
+
+  it('comprar normalmente não é ser pego', () => {
+    expect(shoutsBetween(view({ sizes: { bia: 1 } }), view({ sizes: { bia: 3 } }))).toEqual([]);
+  });
+});

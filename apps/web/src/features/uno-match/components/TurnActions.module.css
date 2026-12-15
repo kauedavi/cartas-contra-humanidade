@@ -1,0 +1,53 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+}
+
+/* Os gritos são grandes e chamativos: a graça é apertar antes dos outros. */
+.sun,
+.catch {
+  padding: var(--space-3) var(--space-6);
+  border: 3px solid;
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  transition: transform var(--transition-fast);
+}
+
+.sun {
+  border-color: var(--color-neon-yellow);
+  background: var(--color-neon-yellow);
+  color: var(--color-neon-yellow-contrast);
+  box-shadow: var(--glow-yellow);
+}
+
+.catch {
+  border-color: var(--color-neon-pink);
+  background: color-mix(in srgb, var(--color-neon-pink) 25%, var(--color-bg));
+  color: var(--color-text);
+  box-shadow: var(--glow-pink);
+}
+
+.sun:hover,
+.catch:hover {
+  transform: scale(1.05);
+}
+
+.sun:focus-visible,
+.catch:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun,
+  .catch {
+    transition: none;
+  }
+}

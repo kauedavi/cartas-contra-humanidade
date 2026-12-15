@@ -1,0 +1,81 @@
+import { UNO_SCORING_MODES, type UnoSettings } from '@cah/engine-uno';
+import { LobbyPanel } from './LobbyPanel';
+import { Field, RuleToggle, TimeLimitSelect } from './SettingsFields';
+import { UNO_SCORING_TEXT, UNO_TARGET_OPTIONS, UNO_TURN_OPTIONS } from './unoSettingsOptions';
+import styles from './SettingsPanel.module.css';
+
+interface UnoSettingsPanelProps {
+  settings: UnoSettings;
+  /** Só o anfitrião recebe `onChange`; os demais veem as regras sem poder mudar. */
+  onChange?: (settings: UnoSettings) => void;
+}
+
+/** Regras do SUN, escolhidas pelo anfitrião no lobby (seção 2.3 e 2.4 do plano). */
+export function UnoSettingsPanel({ settings, onChange }: UnoSettingsPanelProps) {
+  const update = (changes: Partial<UnoSettings>) => onChange?.({ ...settings, ...changes });
+  const { houseRules } = settings;
+
+  return (
+    <LobbyPanel title="Regras da partida">
+      <fieldset className={styles.fields} disabled={!onChange}>
+        {!onChange && <p className={styles.hint}>Só o anfitrião pode mudar as regras.</p>}
+        <Field label="Pontuação">
+          <select
+            className={styles.select}
+            value={settings.scoring}
+            onChange={(event) => {
+              const scoring = UNO_SCORING_MODES.find((mode) => mode === event.target.value);
+              if (scoring) update({ scoring });
+            }}
+          >
+            {UNO_SCORING_MODES.map((mode) => (
+              <option key={mode} value={mode}>
+                {UNO_SCORING_TEXT[mode].label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <p className={styles.hint}>{UNO_SCORING_TEXT[settings.scoring].hint}</p>
+
+        {settings.scoring === 'points' && (
+          <Field label="Meta de pontos">
+            <select
+              className={styles.select}
+              value={settings.targetScore}
+              onChange={(event) => update({ targetScore: Number(event.target.value) })}
+            >
+              {UNO_TARGET_OPTIONS.map((points) => (
+                <option key={points} value={points}>
+                  {points} pontos
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+
+        <Field label="Tempo por vez">
+          <TimeLimitSelect
+            options={UNO_TURN_OPTIONS}
+            value={settings.turnSeconds}
+            onChange={(turnSeconds) => update({ turnSeconds })}
+          />
+        </Field>
+
+        <RuleToggle
+          label="Acumular +2 e +4"
+          hint="Quem recebe +2 ou +4 pode responder com outro e passar o total adiante."
+          checked={houseRules.stacking}
+          onChange={(stacking) => update({ houseRules: { ...houseRules, stacking } })}
+        />
+        <RuleToggle
+          label="Comprar até poder"
+          hint="Sem carta para jogar, compra até sair uma que sirva."
+          checked={houseRules.drawUntilPlayable}
+          onChange={(drawUntilPlayable) =>
+            update({ houseRules: { ...houseRules, drawUntilPlayable } })
+          }
+        />
+      </fieldset>
+    </LobbyPanel>
+  );
+}

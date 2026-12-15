@@ -3,6 +3,7 @@ import type { Skin } from '@cah/customization';
 import type { Deck, GameAction, GameState } from '@cah/engine';
 import { createMemoryNetwork, type MemoryClientTransport } from '@cah/net';
 import type { GameSession, GameView, PlayerIdentity } from '@cah/protocol';
+import type { GameAdapter } from '../game-adapter';
 import { createGameHost, type GameHostOptions } from '../game-host';
 import { cahGame } from '../games/cah';
 
@@ -32,18 +33,25 @@ export interface TestPlayer {
   readonly onIdentityChange: string[];
 }
 
-/** Monta uma sala em memória com o anfitrião "Anfitrião". */
-export function setupRoom({
-  hostSkin,
-  ...overrides
-}: Partial<Omit<GameHostOptions<GameState, GameAction>, 'transport' | 'game' | 'host'>> & {
-  hostSkin?: Skin;
-} = {}) {
+export type RoomOptions<State, Action> = Partial<
+  Omit<GameHostOptions<State, Action>, 'transport' | 'game' | 'host'>
+> & { hostSkin?: Skin };
+
+/** Monta uma sala do CAH em memória com o anfitrião "Anfitrião". */
+export function setupRoom(options: RoomOptions<GameState, GameAction> = {}) {
+  return setupRoomWith(testGame(), options);
+}
+
+/** Monta uma sala em memória do jogo `game`, com o anfitrião "Anfitrião". */
+export function setupRoomWith<State, Action>(
+  game: GameAdapter<State, Action>,
+  { hostSkin, ...overrides }: RoomOptions<State, Action> = {},
+) {
   const network = createMemoryNetwork();
   const transport = network.createHost(ROOM);
   const host = createGameHost({
     transport,
-    game: testGame(),
+    game,
     host: { playerId: 'host', name: 'Anfitrião', skin: hostSkin },
     ...overrides,
   });

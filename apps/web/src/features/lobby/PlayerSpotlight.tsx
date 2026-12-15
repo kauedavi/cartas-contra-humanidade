@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import type { Skin } from '@cah/customization';
-import type { PublicPlayer } from '@cah/engine';
+import type { PlayerId } from '@cah/engine';
 import { isWebGLAvailable } from '@/scene/lite';
 import { expressionWith, handEmoteOf, type SocialActivity } from '@/shared/social';
 import { usePrefersReducedMotion } from '@/shared/ui';
@@ -13,8 +13,15 @@ const AvatarShowcase = lazy(() =>
 
 const HAS_WEBGL = isWebGLAvailable();
 
+/** O que o lobby mostra de cada jogador (vale para os dois jogos). */
+export interface LobbyPlayer {
+  readonly id: PlayerId;
+  readonly name: string;
+  readonly connected: boolean;
+}
+
 interface PlayerSpotlightProps {
-  player: PublicPlayer;
+  player: LobbyPlayer;
   skin: Skin;
   isHost: boolean;
   /** Emotes e balões de chat em andamento (o boneco em destaque também reage). */

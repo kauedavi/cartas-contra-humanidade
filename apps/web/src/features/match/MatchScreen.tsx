@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import type { Skin } from '@cah/customization';
 import type { GameError, PlayerId, PlayerView, WhiteCard } from '@cah/engine';
 import { isHostSession, type GameSession } from '@cah/protocol';
-import { ErrorToast, Scoreboard, TopBar, usePresence } from '@/shared/match';
+import { ErrorToast, Scoreboard, TopBar, usePresence, useViewMode } from '@/shared/match';
 import { useSessionControl } from '@/shared/session';
 import { useSocialActivity } from '@/shared/social';
 import { GAME_ERROR_TEXT } from '@/shared/text/messages';
@@ -27,7 +27,6 @@ import { useHandSwap } from './useHandSwap';
 import { useLoweredHand } from './useLoweredHand';
 import { useMatchSounds } from './useMatchSounds';
 import { useReboot } from './useReboot';
-import { useViewMode } from './useViewMode';
 import styles from './MatchScreen.module.css';
 
 // O 3D (Three.js) é pesado: só é baixado quando a partida começa, não na tela inicial.

@@ -18,6 +18,8 @@ export const SEAT_GAP = 0.4;
 /** Altura dos olhos do jogador (onde fica a câmera em primeira pessoa). */
 export const EYE_HEIGHT = 1.5;
 
+/** Com 2 jogadores, frente a frente numa mesa menor (RUV-9). */
+const TWO_SEAT_RADIUS = 1.0;
 const MIN_TABLE_RADIUS = 1.2;
 const MAX_TABLE_RADIUS = 1.9;
 const MIN_SEATS = 3;
@@ -25,6 +27,7 @@ const MAX_SEATS = 10;
 
 /** Raio do tampo: a mesa cresce com o número de lugares para ninguém ficar apertado. */
 export function tableRadiusFor(seatCount: number): number {
+  if (seatCount === 2) return TWO_SEAT_RADIUS;
   const clamped = Math.min(Math.max(seatCount, MIN_SEATS), MAX_SEATS);
   const progress = (clamped - MIN_SEATS) / (MAX_SEATS - MIN_SEATS);
   return MIN_TABLE_RADIUS + progress * (MAX_TABLE_RADIUS - MIN_TABLE_RADIUS);

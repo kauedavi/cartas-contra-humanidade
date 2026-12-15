@@ -7,3 +7,4 @@ export {
 } from './graphicsQuality';
 export { setGraphicsQuality } from './graphicsStore';
 export { useGraphicsQuality } from './useGraphicsQuality';
+export { isWebGLAvailable } from './webgl';

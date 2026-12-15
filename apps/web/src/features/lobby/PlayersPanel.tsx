@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import type { Skin } from '@cah/customization';
-import { MAX_PLAYERS, MIN_PLAYERS, type PlayerId, type PublicPlayer } from '@cah/engine';
+import type { PlayerId } from '@cah/engine';
 import { playerSkin } from '@/shared/skin';
 import type { SocialActivity } from '@/shared/social';
 import { LobbyPanel } from './LobbyPanel';
-import { PlayerSpotlight } from './PlayerSpotlight';
+import type { PlayerLimits } from './playerLimits';
+import { PlayerSpotlight, type LobbyPlayer } from './PlayerSpotlight';
 import styles from './PlayersPanel.module.css';
 
 interface PlayersPanelProps {
-  players: readonly PublicPlayer[];
+  players: readonly LobbyPlayer[];
+  /** Mínimo e máximo de jogadores do jogo da sala. */
+  limits: PlayerLimits;
   skins: Readonly<Record<PlayerId, Skin>>;
   /** Quem está vendo a tela. */
   playerId: PlayerId;
@@ -17,7 +20,7 @@ interface PlayersPanelProps {
   connectedCount: number;
   onEditSkin: () => void;
   /** Só o anfitrião recebe: mostra o ✕ para remover os outros. */
-  onKick?: (player: PublicPlayer) => void;
+  onKick?: (player: LobbyPlayer) => void;
 }
 
 /**
@@ -26,6 +29,7 @@ interface PlayersPanelProps {
  */
 export function PlayersPanel({
   players,
+  limits,
   skins,
   playerId,
   hostId,
@@ -40,10 +44,10 @@ export function PlayersPanel({
     players.find((p) => p.id === selectedId) ??
     players.find((p) => p.id === playerId) ??
     players[0];
-  const emptySlots = Math.max(0, MIN_PLAYERS - players.length);
+  const emptySlots = Math.max(0, limits.min - players.length);
 
   return (
-    <LobbyPanel title={`Jogadores (${players.length}/${MAX_PLAYERS})`}>
+    <LobbyPanel title={`Jogadores (${players.length}/${limits.max})`}>
       {spotlight && (
         <PlayerSpotlight
           player={spotlight}
@@ -94,9 +98,9 @@ export function PlayersPanel({
         ))}
       </ul>
 
-      {connectedCount < MIN_PLAYERS && (
+      {connectedCount < limits.min && (
         <p className={styles.warning} role="status">
-          <span aria-hidden="true">⚠️</span> São necessários {MIN_PLAYERS} jogadores para começar
+          <span aria-hidden="true">⚠️</span> São necessários {limits.min} jogadores para começar
         </p>
       )}
     </LobbyPanel>

@@ -1,15 +1,18 @@
 import type { Skin } from '@cah/customization';
-import { MIN_PLAYERS, type PlayerId, type PublicPlayer } from '@cah/engine';
-import { isHostSession, type GameSession, type GameView } from '@cah/protocol';
+import type { PlayerId } from '@cah/engine';
+import { isHostSession, type GameSession, type GameView, type HostSession } from '@cah/protocol';
 import { useSessionControl } from '@/shared/session';
 import { useSocialActivity } from '@/shared/social';
 import { DeckPicker } from './DeckPicker';
 import { GamePicker } from './GamePicker';
 import { LobbyPanel } from './LobbyPanel';
+import { PLAYER_LIMITS } from './playerLimits';
+import type { LobbyPlayer } from './PlayerSpotlight';
 import { PlayersPanel } from './PlayersPanel';
 import { RoomBanner } from './RoomBanner';
 import { SettingsPanel } from './SettingsPanel';
 import { StartButton } from './StartButton';
+import { UnoSettingsPanel } from './UnoSettingsPanel';
 import styles from './LobbyScreen.module.css';
 
 /** Sem o anfitrião a sala para: ele confirma antes de sair se houver mais gente. */
@@ -42,12 +45,12 @@ export function LobbyScreen({
   const { end } = useSessionControl();
   const host = isHostSession(session) ? session : null;
   const activity = useSocialActivity(session);
-  const settings = view.settings;
+  const limits = PLAYER_LIMITS[view.game];
 
   const connectedCount = view.players.filter((p) => p.connected).length;
   const hasOthersConnected = connectedCount > 1;
 
-  function kick(player: PublicPlayer) {
+  function kick(player: LobbyPlayer) {
     if (window.confirm(`Remover ${player.name} da sala?`)) {
       host?.command({ type: 'kick', playerId: player.id });
     }
@@ -67,29 +70,36 @@ export function LobbyScreen({
           <strong>
             {connectedCount} {connectedCount === 1 ? 'jogador conectado' : 'jogadores conectados'}
           </strong>{' '}
-          (mín. {MIN_PLAYERS})
+          (mín. {limits.min})
         </p>
       </header>
 
       <div className={styles.columns}>
         <LobbyPanel title="Escolher jogo" subtitle="Modo de jogo" icon="🕹️" tone="accent">
-          <GamePicker activeGame={view.game} />
-          <DeckPicker
-            excludedDeckIds={settings.excludedDeckIds}
-            onChange={
-              host
-                ? (excludedDeckIds) =>
-                    host.command({
-                      type: 'updateSettings',
-                      settings: { ...settings, excludedDeckIds },
-                    })
-                : undefined
-            }
+          <GamePicker
+            activeGame={view.game}
+            onSelect={host ? (game) => host.command({ type: 'selectGame', game }) : undefined}
           />
+          {view.game === 'cah' && (
+            <DeckPicker
+              excludedDeckIds={view.settings.excludedDeckIds}
+              onChange={
+                host
+                  ? (excludedDeckIds) =>
+                      host.command({
+                        type: 'updateSettings',
+                        game: 'cah',
+                        settings: { ...view.settings, excludedDeckIds },
+                      })
+                  : undefined
+              }
+            />
+          )}
         </LobbyPanel>
 
         <PlayersPanel
           players={view.players}
+          limits={limits}
           skins={skins}
           playerId={view.playerId}
           hostId={hostId}
@@ -100,14 +110,10 @@ export function LobbyScreen({
         />
 
         <div className={styles.side}>
-          <SettingsPanel
-            settings={settings}
-            onChange={
-              host ? (next) => host.command({ type: 'updateSettings', settings: next }) : undefined
-            }
-          />
+          <GameSettings view={view} host={host} />
           <StartButton
             connectedCount={connectedCount}
+            minPlayers={limits.min}
             onStart={host ? () => host.command({ type: 'startGame' }) : undefined}
           />
         </div>
@@ -119,5 +125,31 @@ export function LobbyScreen({
         </button>
       </footer>
     </main>
+  );
+}
+
+/** Painel de regras do jogo da sala; só o anfitrião pode mudar. */
+function GameSettings({ view, host }: { view: GameView; host: HostSession | null }) {
+  if (view.game === 'uno') {
+    return (
+      <UnoSettingsPanel
+        settings={view.settings}
+        onChange={
+          host
+            ? (settings) => host.command({ type: 'updateSettings', game: 'uno', settings })
+            : undefined
+        }
+      />
+    );
+  }
+  return (
+    <SettingsPanel
+      settings={view.settings}
+      onChange={
+        host
+          ? (settings) => host.command({ type: 'updateSettings', game: 'cah', settings })
+          : undefined
+      }
+    />
   );
 }

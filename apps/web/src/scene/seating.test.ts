@@ -6,6 +6,11 @@ describe('tableRadiusFor', () => {
     expect(tableRadiusFor(10)).toBeGreaterThan(tableRadiusFor(3));
   });
 
+  it('com 2 lugares, a mesa é menor (frente a frente)', () => {
+    expect(tableRadiusFor(2)).toBeLessThan(tableRadiusFor(3));
+    expect(seatAngle(1, 2)).toBeCloseTo(Math.PI);
+  });
+
   it('não passa dos limites com números fora da faixa', () => {
     expect(tableRadiusFor(1)).toBe(tableRadiusFor(3));
     expect(tableRadiusFor(40)).toBe(tableRadiusFor(10));

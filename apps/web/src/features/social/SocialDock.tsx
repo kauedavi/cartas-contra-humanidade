@@ -20,7 +20,7 @@ import styles from './SocialDock.module.css';
 interface SocialDockProps {
   session: GameSession;
   playerId: PlayerId;
-  players: readonly PublicPlayer[];
+  players: readonly Pick<PublicPlayer, 'id' | 'name'>[];
   skins: Readonly<Record<PlayerId, Skin>>;
   /** Falso enquanto outra janela (ex.: editor de skin) está aberta: os atalhos param. */
   isActive: boolean;

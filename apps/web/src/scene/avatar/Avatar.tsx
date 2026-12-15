@@ -2,6 +2,7 @@ import { HAND_EMOTE_MS, type ExpressionId, type HandEmoteId, type Skin } from '@
 import { useFrame } from '@react-three/fiber';
 import { useRef, useState } from 'react';
 import type { Group } from 'three';
+import type { CardBack } from '../cardTexture';
 import { BeanBody } from './BeanBody';
 import { Head } from './Head';
 import { Hands } from './Hands';
@@ -30,6 +31,8 @@ export interface AvatarProps {
   isCelebrating?: boolean;
   /** Cartas na mão do jogador (aparecem só o verso, na mão ou na mesa). */
   cardCount?: number;
+  /** Verso das cartas na mão (padrão: o branco do CAH). */
+  cardBack?: CardBack;
   /**
    * O que o jogador está fazendo (olhar, mãos, carta em foco), lido a cada quadro,
    * sem re-renderizar. Sem isso, o boneco olha para a frente e larga as cartas na mesa.
@@ -58,6 +61,7 @@ export function Avatar({
   place = 'standing',
   isCelebrating = false,
   cardCount = 0,
+  cardBack = 'white',
   readLive,
   seed = 0,
   isFidgeting = true,
@@ -104,7 +108,12 @@ export function Avatar({
       <Head skin={skin} expression={expression} opacity={opacity} rig={rig} />
       <Hands rig={rig} color={skin.handColor} opacity={opacity} />
       {hasCards && (
-        <HeldCards rig={rig} count={cardCount} readHover={() => readLive?.()?.hover ?? null} />
+        <HeldCards
+          rig={rig}
+          count={cardCount}
+          back={cardBack}
+          readHover={() => readLive?.()?.hover ?? null}
+        />
       )}
     </group>
   );

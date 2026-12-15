@@ -1,0 +1,5 @@
+/* A cena ocupa a tela inteira, atrás da interface 2D. */
+.scene {
+  position: absolute;
+  inset: 0;
+}

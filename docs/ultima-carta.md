@@ -1,6 +1,6 @@
 # SUN — Plano de implementação do segundo jogo
 
-> Versão 5 · 14/12/2026 (etapa U2 concluída: motor do SUN) · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
+> Versão 8 · 15/12/2026 (etapa U5 concluída: mesa 3D do SUN) · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
 > Jogo de descarte no estilo do Uno, com **nome, cartas e visual próprios**. As regras vêm da família
 > de jogos tradicionais de descarte (Mau-Mau, Crazy Eights). Leia antes: [requisitos.md](requisitos.md) e [AGENTS.md](../AGENTS.md).
 
@@ -78,6 +78,69 @@ Decisões tomadas na implementação (a seção 4.3 mostra o plano original; o c
 | "SUN!" e "Pegou!"                | Comprar cartas desfaz o aviso. Qualquer ação do jogador da vez (jogar, comprar, passar, prazo) fecha a janela do "Pegou!". Ninguém pega a si mesmo.                                                                                            |
 | Regras da casa nas configurações | Só `stacking` e `drawUntilPlayable` existem por enquanto. Corte, 7 e 0 e Desafio do +4 entram em `houseRules` na U6, junto com o código delas.                                                                                                 |
 | Migração                         | `restoreHand` e `restoreUnoGame` ficam para a U6 (seção 4.4), como o plano já previa.                                                                                                                                                          |
+
+### 1.4 Etapa U3 concluída (15/12/2026) ✅
+
+O SUN já funciona **pela rede**, sem tela: o anfitrião genérico roda uma sala do SUN com o adaptador `unoGame`, e os
+testes jogam partidas inteiras com o transporte em memória. A interface ainda só cria salas do CAH (a escolha do jogo
+vem na U4); se uma visão do SUN chegar à tela, ela mostra um aviso e o botão de voltar.
+
+| Parte                       | O que mudou                                                                                                                                                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `protocol/schemas/uno.ts`   | Schemas das cartas, regras, jogadas (`playCard`, `drawCard`, `passTurn`, `callLastCard`, `catchLastCard`) e visão do SUN, com `satisfies` contra os tipos do motor.                                                            |
+| `protocol/schemas/games.ts` | `GAME_KINDS = ['cah', 'uno']`; `GameView`, `PlayerIntent` e `IntentError` viram uniões por jogo. Erro novo `wrong-game` e os guardas `isCahError`/`isUnoError`.                                                                |
+| `protocol` (mensagens)      | `hello.hand` aceita até **108** ids (o motor de cada jogo corta no limite dele). `updateSettings` diz o jogo (`game: 'cah' \| 'uno'`). **`PROTOCOL_VERSION` 11** (a 10 já tinha sido usada pela regra "Trocar cartas" do CAH). |
+| `host/games/uno.ts`         | Adaptador `unoGame({ settings })`: visões marcadas com `game: 'uno'`, prazo da vez (`timeout`) e próxima mão depois do resultado (`startNextHand`, com `roundResultMs`).                                                       |
+| `host` (genérico)           | `fromIntent`/`fromCommand` devolvem `null` para jogada ou regra de outro jogo: o anfitrião recusa com `wrong-game`. `restoreHand` pode ser `null` (jogo que ainda não recupera mãos).                                          |
+| `apps/web`                  | Telas do CAH recebem só `CahView`; `updateSettings` manda `game: 'cah'`; "Assumir controle" escolhe o adaptador pelo jogo da visão.                                                                                            |
+
+Decisões tomadas na implementação:
+
+| Assunto                        | Decisão                                                                                                                                                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pular desconectados (RU-21/22) | Fica no motor (a ordem da vez já ignora quem caiu; quem cai na própria vez ganha prazo de 10 s). O adaptador só agenda o `timeout` pelo `deadline` da vez, mesmo com tempo por vez desligado.              |
+| Migração antes da U6           | O novo anfitrião volta a sala do SUN ao **lobby** com os mesmos jogadores e regras (pontos zerados). Quem não voltar a tempo perde o lugar, como no lobby do CAH.                                          |
+| Regras muito fora do limite    | O schema só barra o que não tem a forma certa; os limites finos (meta de 50 em 50, tempo de 10 a 120 s) continuam no motor (`invalid-settings`).                                                           |
+| Testes do host                 | `games/uno.test.ts`: privacidade das mãos, vez pela rede, jogada fora da vez, prazo estourado, próxima mão, "Pegou!" duplo (vale o primeiro), RU-20 a RU-23, jogada de outro jogo e migração para o lobby. |
+
+### 1.5 Etapa U4 concluída (15/12/2026) ✅
+
+O SUN é **jogável em 2D**. A sala começa no CAH e o anfitrião troca de jogo **no lobby**, clicando no cartão do
+SUN (mudança em relação à seção 4.7, que previa escolher na tela inicial: assim ninguém precisa sair da sala nem
+receber outro convite). Os jogadores continuam; as regras voltam às padrão do jogo novo.
+
+| Parte                       | O que mudou                                                                                                                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `host/games/room.ts`        | `roomGame({ decks })`: adaptador da sala que roda o CAH ou o SUN e atende o comando novo `selectGame` (só no lobby). O tipo de cada jogo fica escondido (`RoomGame.use`). `GameAdapter.kind` virou `kindOf(state)`. |
+| `features/lobby`            | `GamePicker` troca o jogo (só o anfitrião). Painel de regras por jogo (`SettingsPanel` e `UnoSettingsPanel`), com os controles comuns em `SettingsFields`. Mínimo e máximo de jogadores por jogo (`playerLimits`).  |
+| `features/uno-match` (nova) | Tela 2D: centro da mesa (monte, topo, cor com ícone, sentido, acúmulo), mão que rola com as cartas válidas destacadas, escolha de cor do coringa, botões e atalhos (C, P, S), "Pegou!", resultado da mão.           |
+| `shared/match`              | Passaram a ser comuns: `nameOf` e `useViewSounds` (o CAH também usa). A tela do SUN reaproveita `TopBar`, `Scoreboard`/`StatusBadge`, `ErrorToast` e `usePresence`.                                                 |
+| Cartas                      | Desenhadas só com CSS (`SunCard`, `SunCardBack`), seguindo o rascunho: moldura escura, lente diagonal, ícone da cor nos cantos, traço no 6 e no 9. O canvas para o 3D continua na U5.                               |
+
+Ficam para a U5: mesa 3D, leque, cenas e sons novos (por enquanto o SUN usa os sons do CAH).
+
+### 1.6 Etapa U5 concluída (15/12/2026) ✅
+
+O SUN tem **mesa 3D** no mesmo quarto e com os mesmos bonecos do CAH. O botão "Ver em 2D / 3D" vale
+para os dois jogos (a escolha fica salva no navegador).
+
+| Parte                       | O que mudou                                                                                                                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scene/sunCard/`            | O desenho do [rascunho](rascunho-cartas.html) foi levado para TypeScript (moldura, lente, sol facetado, fonte angular, ícones das cores). Cada face é desenhada uma vez e a textura é dividida.       |
+| `scene` (peças novas)       | `TableCard3D` (carta na mesa para qualquer jogo; `PlayingCard3D` do CAH e `SunCard3D` usam), `DirectionRing3D`, `TurnMarker3D`, `ColorBadge3D`, `ImpactBurst3D`, `firstPersonShot`, `seatHandsPoint`. |
+| `scene` (peças adaptadas)   | Verso `'sun'` no monte, nas cartas voando e nas cartas na mão dos bonecos (`cardBack`). Monte clicável, com altura pelo tamanho e brilho. Mesa com cor de feltro. 2 lugares: mesa menor.              |
+| `features/uno-match/table`  | `UnoTable3D`: monte (clique compra), descarte com as 6 últimas cartas giradas, setas do sentido, luz na vez, selo da cor, compras voando, gritos "SUN!" e "Esqueci! +2" em balão, ondas de luz.       |
+| `features/uno-match` (tela) | Modo 3D com a mão em leque (`SunFanHand`), o estado da vez (`TurnStatus`) num painel e o resultado da mão com a contagem carta a carta. Sons novos: Pular, Inverter, +2/+4, "SUN!", "Pegou!", mão.    |
+| `shared`                    | `useViewMode` desceu para `shared/match` e a detecção de WebGL para `shared/graphics` (decisão pendente da U1).                                                                                       |
+
+Decisões tomadas na implementação:
+
+| Assunto         | Decisão                                                                                                                                                                                                                                                     |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sentido na mesa | Os lugares do SUN vão no sentido horário visto de cima: o próximo jogador fica à sua **esquerda**, e as setas giram no mesmo sentido que o jogo diz.                                                                                                        |
+| Descarte        | A visão só manda o topo: a mesa lembra as últimas cartas comparando as visões (some ao recarregar a página, sem problema). Quem jogou é quem estava na vez; a carta sai da mão dele.                                                                        |
+| Cenas (RUV-8)   | Sem cenas longas: carta especial gera uma onda de luz na mesa (maior e dourada no +4) e o Inverter gira as setas rápido e vira as pontas. Fim da mão: câmera em quem zerou; fim da partida: volta em torno do vencedor. Com movimento reduzido, nada disso. |
+| Mão no 3D       | Sem "abaixar as cartas" (a tecla C é de comprar no SUN): o leque fica sempre à vista, e as cartas que servem ficam mais altas e acesas.                                                                                                                     |
 
 ### Glossário
 
@@ -351,7 +414,7 @@ as skins, a presença, o limite de frequência e a remoção no lobby ficam **ig
 - Schemas do Uno em `protocol/src/schemas/uno.ts`, com `satisfies z.ZodType<...>` contra os tipos do motor, e testes
   do que é aceito e recusado (cor inválida, coringa sem cor, mão gigante, `value` fora de 0–9...).
 - `SessionSnapshot.view` e `lastError` passam a usar a união dos dois jogos.
-- **Aumentar `PROTOCOL_VERSION`**: foi para 9 na U1 (campo `game`) e vai para 10 na U3 (mensagens do SUN). Todos precisam recarregar depois de publicar.
+- **Aumentar `PROTOCOL_VERSION`**: foi para 9 na U1 (campo `game`), 10 com a regra "Trocar cartas" do CAH e **11 na U3** (mensagens do SUN). Todos precisam recarregar depois de publicar.
 
 ### 4.7 Interface (`apps/web`)
 
@@ -400,9 +463,9 @@ o CAH: a refatoração vem antes, sozinha.
 | U0  | **Decisões** ✅               | Nome final, nomes e cores das 4 cores, desenho das cartas (rascunho), confirmar regras e padrões da seção 2.                                                                   | Pequena |
 | U1  | **Base comum** ✅             | `game-kit` extraído, adaptador no `host`, `game` no protocolo (só com o CAH), peças comuns de `features/match` em `shared/`. **O CAH funciona igual**, mesmos testes passando. | Média   |
 | U2  | **Motor do SUN** ✅           | `engine-uno` com regras base (RU-01 a RU-12) **e as regras da casa ligadas por padrão (RUC-1 e RUC-2)**, testes e simulação. Sem rede e sem tela.                              | Média   |
-| U3  | **Rede**                      | Schemas do Uno, adaptador `unoGame`, temporizadores da vez, pular desconectados, entrada no meio. Testes com transporte em memória. `PROTOCOL_VERSION` 10.                     | Média   |
-| U4  | **Protótipo 2D** ⭐           | Escolha do jogo ao criar sala, regras no lobby, **partida completa em 2D**. Primeiro teste com os amigos.                                                                      | Média   |
-| U5  | **Mesa 3D**                   | Cartas 3D com o visual próprio, monte e descarte, indicador de vez e sentido, mesa de 2 lugares, cenas curtas, sons novos.                                                     | Grande  |
+| U3  | **Rede** ✅                   | Schemas do Uno, adaptador `unoGame`, temporizadores da vez, pular desconectados, entrada no meio. Testes com transporte em memória. `PROTOCOL_VERSION` 11.                     | Média   |
+| U4  | **Protótipo 2D** ⭐ ✅        | Escolha do jogo ao criar sala, regras no lobby, **partida completa em 2D**. Primeiro teste com os amigos.                                                                      | Média   |
+| U5  | **Mesa 3D** ✅                | Cartas 3D com o visual próprio, monte e descarte, indicador de vez e sentido, mesa de 2 lugares, cenas curtas, sons novos.                                                     | Grande  |
 | U6  | **Regras da casa + migração** | RUC-3 a RUC-5 e "Assumir controle" (seção 4.4). Até aqui, uma queda do anfitrião numa partida de Última Carta volta ao lobby.                                                  | Média   |
 | U7  | **Polimento**                 | Créditos, README, textos, acessibilidade (cores com ícone), E2E com 10 jogadores e build de produção.                                                                          | Pequena |
 
@@ -421,5 +484,5 @@ sessão, reconexão e lobby já existem. Não há equivalente às etapas 5 a 7 (
 | Mãos muito grandes (20+ cartas)                              | Leque comprimido, rolagem no 2D, `hello.hand` até 108, schemas sem limite de 10.                        |
 | Mesa com 2 jogadores                                         | Arranjo próprio em `seating.ts` (frente a frente) e câmera ajustada.                                    |
 | Daltonismo                                                   | Cada cor com ícone/padrão próprio, não só a cor.                                                        |
-| Versões diferentes do site entre amigos                      | `PROTOCOL_VERSION` (9 na U1, 10 na U3) avisa "versão diferente"; pedir Ctrl + F5 a todos após publicar. |
+| Versões diferentes do site entre amigos                      | `PROTOCOL_VERSION` (9 na U1, 11 na U3) avisa "versão diferente"; pedir Ctrl + F5 a todos após publicar. |
 | Nome do repositório e da página ("cartas-contra-humanidade") | Pode continuar; se quiser, renomear depois para algo como "mesa-de-cartas" (muda a URL do Pages).       |

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Skin } from '@cah/customization';
-import type { GameSession } from '@cah/protocol';
+import { isCahError, isUnoError, type GameSession } from '@cah/protocol';
 import { CreditsDialog } from '@/features/credits';
 import { HomeScreen } from '@/features/home';
 import { HostLostOverlay } from '@/features/host-migration';
@@ -8,6 +8,7 @@ import { LobbyScreen } from '@/features/lobby';
 import { MatchScreen } from '@/features/match';
 import { SkinEditor } from '@/features/skin-editor';
 import { SocialDock } from '@/features/social';
+import { UnoMatchScreen } from '@/features/uno-match';
 import { SessionProvider, useLeaveWarning, useSessionControl, useSnapshot } from '@/shared/session';
 import { loadSavedSkin, saveSkin } from '@/shared/skin';
 import { CLOSE_TEXT, REJECTION_TEXT } from '@/shared/text/messages';
@@ -111,13 +112,26 @@ function ActiveSession({ session }: { session: GameSession }) {
           hostId={snapshot.hostId}
           onEditSkin={() => setEditingSkin(loadSavedSkin())}
         />
-      ) : (
+      ) : view.game === 'cah' ? (
         <MatchScreen
           session={session}
           view={view}
           skins={snapshot.skins}
           clockOffsetMs={snapshot.clockOffsetMs}
-          lastError={snapshot.lastError}
+          lastError={
+            snapshot.lastError && isCahError(snapshot.lastError) ? snapshot.lastError : null
+          }
+          hostId={snapshot.hostId}
+        />
+      ) : (
+        <UnoMatchScreen
+          session={session}
+          view={view}
+          skins={snapshot.skins}
+          clockOffsetMs={snapshot.clockOffsetMs}
+          lastError={
+            snapshot.lastError && isUnoError(snapshot.lastError) ? snapshot.lastError : null
+          }
           hostId={snapshot.hostId}
         />
       )}

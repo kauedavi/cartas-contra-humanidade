@@ -2,9 +2,13 @@ import { CanvasTexture, SRGBColorSpace } from 'three';
 import { fitText } from './canvasText';
 import { readCssToken } from './cssTokens';
 import { drawGameLogo } from './gameLogo';
+import { sunCardBackTexture } from './sunCard';
 
 /** Cor da carta: preta (pergunta) ou branca (resposta). */
 export type CardColor = 'black' | 'white';
+
+/** Verso de carta que a cena sabe desenhar: as do CAH (por cor) ou a do SUN. */
+export type CardBack = CardColor | 'sun';
 
 /** Resolução da textura: proporção 5:7, igual à carta da interface 2D. */
 const WIDTH = 500;
@@ -103,7 +107,9 @@ export function createCardFaceTexture(color: CardColor, text: string, footer = G
 const backTextures = new Map<CardColor, CanvasTexture>();
 
 /** Verso da carta (compartilhado): o logo do jogo e o nome, como no baralho de verdade. */
-export function cardBackTexture(color: CardColor): CanvasTexture {
+export function cardBackTexture(back: CardBack): CanvasTexture {
+  if (back === 'sun') return sunCardBackTexture();
+  const color = back;
   const cached = backTextures.get(color);
   if (cached) return cached;
   const texture = createCardBackTexture(color);

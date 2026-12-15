@@ -1,6 +1,6 @@
 import { DECKS } from '@cah/cards';
 import { createRemoteSession } from '@cah/client';
-import { cahGame, createGameHost } from '@cah/host';
+import { createGameHost, roomGame } from '@cah/host';
 import {
   claimPeerHost,
   connectToPeerHost,
@@ -22,7 +22,8 @@ export async function hostRoom(name: string): Promise<HostSession> {
   rememberRoom(transport.roomCode);
   return createGameHost({
     transport,
-    game: cahGame({ decks: DECKS }),
+    // A sala começa no CAH; o anfitrião troca de jogo no lobby.
+    game: roomGame({ decks: DECKS }),
     host: { playerId: identity.playerId, name: identity.name, skin: loadSavedSkin() },
   });
 }
@@ -72,11 +73,12 @@ export async function takeOverRoom(
 
   const claim = await claimPeerHost(roomCode, PEER_OPTIONS, signal);
   if (!claim.ok) return claim;
+  // A sala continua no jogo da visão. No SUN, por enquanto, ela volta ao lobby (etapa U6).
   return {
     ok: true,
     session: createGameHost({
       transport: claim.transport,
-      game: cahGame({ decks: DECKS }),
+      game: roomGame({ decks: DECKS }),
       host: { playerId, name, skin: loadSavedSkin() },
       restore: { view, skins, chat: previous.getChat() },
     }),

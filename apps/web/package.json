@@ -16,6 +16,7 @@
     "@cah/client": "*",
     "@cah/customization": "*",
     "@cah/engine": "*",
+    "@cah/engine-uno": "*",
     "@cah/host": "*",
     "@cah/net": "*",
     "@cah/protocol": "*",

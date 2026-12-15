@@ -1,0 +1,75 @@
+.result {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.title {
+  font-size: 1.6rem;
+}
+
+.points {
+  color: var(--color-neon-yellow);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.hands {
+  list-style: none;
+  width: 100%;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.row {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-overlay);
+}
+
+.name small {
+  color: var(--color-text-muted);
+}
+
+.cards {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.next {
+  color: var(--color-text-muted);
+}
+
+/* Contagem carta a carta: cada carta "cai" um pouco depois da anterior, com os pontos embaixo. */
+.card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  animation: deal 300ms ease-out both;
+  animation-delay: calc(var(--reveal-order) * 140ms);
+}
+
+.cardPoints {
+  color: var(--color-neon-yellow);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@keyframes deal {
+  from {
+    transform: translateY(-0.75rem) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}

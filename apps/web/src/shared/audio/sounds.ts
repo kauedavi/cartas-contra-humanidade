@@ -12,7 +12,13 @@ export type SoundId =
   | 'chat'
   | 'emote'
   | 'clap'
-  | 'slam';
+  | 'slam'
+  | 'skip'
+  | 'reverse'
+  | 'drawPenalty'
+  | 'sunCall'
+  | 'caught'
+  | 'handWin';
 
 /** Toca uma sequência de notas (MIDI), uma depois da outra. */
 function arpeggio(slot: Slot, notes: readonly number[], step: number, gain: number): void {
@@ -95,6 +101,57 @@ const RECIPES: Readonly<Record<SoundId, (slot: Slot) => void>> = {
       playTone({ ...slot, at }, { from: 110, to: 42, duration: 0.25, gain: 0.5 });
       playNoise({ ...slot, at }, { duration: 0.12, gain: 0.3, filter: 'lowpass', from: 500 });
     }
+  },
+  // SUN: "bloqueado!" (Pular).
+  skip(slot) {
+    playNoise(slot, { duration: 0.12, gain: 0.2, filter: 'bandpass', from: 3000, to: 600, q: 1 });
+    playTone(
+      { ...slot, at: slot.at + 0.05 },
+      { wave: 'square', from: 330, duration: 0.08, gain: 0.07, lowpass: 2000 },
+    );
+    playTone(
+      { ...slot, at: slot.at + 0.15 },
+      { wave: 'square', from: 220, duration: 0.12, gain: 0.07, lowpass: 2000 },
+    );
+  },
+  // SUN: sobe e desce, como as setas girando (Inverter).
+  reverse(slot) {
+    playTone(slot, { wave: 'triangle', from: 300, to: 900, duration: 0.18, gain: 0.14 });
+    playTone(
+      { ...slot, at: slot.at + 0.18 },
+      { wave: 'triangle', from: 900, to: 300, duration: 0.18, gain: 0.14 },
+    );
+  },
+  // SUN: +2/+4, um "vuuum" grave de ameaça.
+  drawPenalty(slot) {
+    playTone(slot, {
+      wave: 'sawtooth',
+      from: 220,
+      to: 70,
+      duration: 0.45,
+      gain: 0.12,
+      lowpass: 900,
+    });
+    playTone(
+      { ...slot, at: slot.at + 0.06 },
+      { wave: 'sawtooth', from: 330, to: 105, duration: 0.4, gain: 0.08, lowpass: 900 },
+    );
+  },
+  // SUN: o grito "SUN!" (fanfarra curta e brilhante).
+  sunCall(slot) {
+    arpeggio(slot, [76, 81, 88], 0.06, 0.16);
+  },
+  // SUN: "Pegou!" (campainha de erro).
+  caught(slot) {
+    playTone(slot, { wave: 'square', from: 160, duration: 0.32, gain: 0.08, lowpass: 1600 });
+    playTone(
+      { ...slot, at: slot.at + 0.02 },
+      { wave: 'square', from: 170, duration: 0.3, gain: 0.06, lowpass: 1600 },
+    );
+  },
+  // SUN: alguém zerou a mão.
+  handWin(slot) {
+    arpeggio(slot, [72, 76, 79, 84, 88], 0.07, 0.16);
   },
 };
 

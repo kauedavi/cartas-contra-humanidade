@@ -8,10 +8,12 @@ export {
   FIRST_PERSON_FOV,
   MOUSE_LOOK_LIMIT,
   aimFromPointer,
+  firstPersonShot,
   resolveShot,
   type CameraShot,
 } from './cameraShot';
-export type { CardColor } from './cardTexture';
+export type { CardBack, CardColor } from './cardTexture';
+export type { SunCardFace, SunColor } from './sunCard';
 export {
   EYE_HEIGHT,
   SEAT_GAP,
@@ -22,4 +24,5 @@ export {
   tableRadiusFor,
   type Vec3,
 } from './seating';
-export { isWebGLAvailable } from './webgl';
+export { seatHandsPoint } from './seatPoints';
+export { isWebGLAvailable } from '@/shared/graphics';

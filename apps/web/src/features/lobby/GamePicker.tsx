@@ -8,11 +8,11 @@ interface GameChoice {
   readonly tagline?: string;
   readonly description: string;
   /** Jogo que a sala roda ao escolher esta opção; `null` = ainda não pode ser jogado. */
-  readonly game: GameKind | null;
+  readonly game: GameKind;
   readonly art: 'cah' | 'sun';
 }
 
-/** Jogos mostrados no lobby. O SUN aparece já, mas só vira jogável na etapa U4. */
+/** Jogos que a sala pode rodar. */
 const GAME_CHOICES: readonly GameChoice[] = [
   {
     id: 'cah',
@@ -25,8 +25,8 @@ const GAME_CHOICES: readonly GameChoice[] = [
     id: 'sun',
     name: 'SUN',
     tagline: 'Jogo de cartas',
-    description: 'Jogo de cartas dinâmico',
-    game: null,
+    description: 'Combine cor, número ou símbolo e zere a mão primeiro',
+    game: 'uno',
     art: 'sun',
   },
 ];
@@ -34,28 +34,31 @@ const GAME_CHOICES: readonly GameChoice[] = [
 interface GamePickerProps {
   /** Jogo que a sala está rodando agora. */
   activeGame: GameKind;
+  /** Só o anfitrião recebe: troca o jogo da sala (os jogadores continuam). */
+  onSelect?: (game: GameKind) => void;
 }
 
-/** Cartões dos jogos da sala: o ativo fica aceso; os outros mostram se dá para trocar. */
-export function GamePicker({ activeGame }: GamePickerProps) {
+/** Cartões dos jogos da sala: o ativo fica aceso; o anfitrião clica em outro para trocar. */
+export function GamePicker({ activeGame, onSelect }: GamePickerProps) {
   return (
     <ul className={styles.choices}>
       {GAME_CHOICES.map((choice) => {
         const isActive = choice.game === activeGame;
-        const isAvailable = choice.game !== null;
+        const canSelect = onSelect !== undefined;
         return (
           <li key={choice.id}>
             <button
               type="button"
               className={`${styles.choice} ${styles[choice.art]}`}
               aria-pressed={isActive}
-              disabled={!isAvailable || isActive}
-              title={isAvailable ? undefined : 'O SUN chega numa próxima versão.'}
+              disabled={!canSelect || isActive}
+              title={canSelect ? undefined : 'Só o anfitrião pode trocar o jogo.'}
+              onClick={() => onSelect?.(choice.game)}
             >
               <GameArt art={choice.art} />
               <span className={styles.name}>{choice.name}</span>
               {choice.tagline && <span className={styles.tagline}>{choice.tagline}</span>}
-              <span className={styles.status}>{statusText(isActive, isAvailable)}</span>
+              <span className={styles.status}>{statusText(isActive, canSelect)}</span>
               <span className={styles.description}>{choice.description}</span>
             </button>
           </li>
@@ -65,9 +68,9 @@ export function GamePicker({ activeGame }: GamePickerProps) {
   );
 }
 
-function statusText(isActive: boolean, isAvailable: boolean): string {
+function statusText(isActive: boolean, canSelect: boolean): string {
   if (isActive) return 'Jogo ativo';
-  return isAvailable ? 'Clique para jogar' : 'Em breve';
+  return canSelect ? 'Clique para jogar' : 'Escolha do anfitrião';
 }
 
 /** Desenho do cartão, só com CSS (as cartas em leque de cada jogo). */

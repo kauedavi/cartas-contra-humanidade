@@ -1,0 +1,62 @@
+.hand {
+  padding: var(--space-4) var(--space-6) var(--space-4);
+  background: var(--color-overlay);
+  backdrop-filter: blur(6px);
+  /* Mãos grandes (acúmulos, "comprar até poder") rolam para o lado. */
+  overflow-x: auto;
+  scrollbar-color: var(--color-text-muted) transparent;
+  scrollbar-width: thin;
+}
+
+.empty {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.cards {
+  list-style: none;
+  width: max-content;
+  min-width: 100%;
+  padding: var(--space-4) 0 var(--space-1);
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.card,
+.playable {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  transition:
+    transform var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.card {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.playable {
+  transform: translateY(calc(-1 * var(--space-2)));
+}
+
+.playable:hover,
+.playable:focus-visible {
+  transform: translateY(calc(-1 * var(--space-4)));
+}
+
+.card:focus-visible,
+.playable:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .playable {
+    transition: none;
+  }
+}

@@ -8,6 +8,7 @@ import {
   type GameError,
   type RuleStyle,
 } from '@cah/engine';
+import { UNO_MIN_PLAYERS, type UnoError } from '@cah/engine-uno';
 import type { JoinRejection, SessionCloseReason } from '@cah/protocol';
 
 /** Textos exibidos ao jogador. Um `Record` obriga a ter texto para todo código. */
@@ -80,4 +81,29 @@ export const GAME_ERROR_TEXT: Record<GameError, string> = {
   'not-enough-points': 'Você precisa de pelo menos 1 ponto para isso.',
   'must-play-first': 'Jogue suas cartas da rodada antes.',
   'swap-on-cooldown': 'Ainda não dá para trocar cartas de novo: espere mais rodadas.',
+};
+
+/** Jogadas recusadas no SUN. */
+export const UNO_ERROR_TEXT: Record<UnoError, string> = {
+  'wrong-phase': 'Agora não é o momento para isso.',
+  'player-not-found': 'Jogador não encontrado.',
+  'player-exists': 'Esse jogador já está na sala.',
+  'room-full': 'A sala está cheia.',
+  'invalid-name': 'Nome inválido.',
+  'name-taken': 'Nome já usado.',
+  'not-enough-players': `São necessários pelo menos ${UNO_MIN_PLAYERS} jogadores conectados.`,
+  'invalid-settings': 'Configuração inválida.',
+  'not-your-turn': 'Espere a sua vez.',
+  'card-not-in-hand': 'Essa carta não está na sua mão.',
+  'card-not-playable': 'Essa carta não combina com a da mesa.',
+  'color-required': 'Escolha a cor do coringa.',
+  'color-not-allowed': 'Só os coringas mudam a cor.',
+  'already-drew': 'Você já comprou nesta vez.',
+  'must-draw-first': 'Compre uma carta antes de passar a vez.',
+  'only-drawn-card': 'Agora só dá para jogar a carta que você comprou.',
+  'penalty-pending': 'Responda com +2 ou +4, ou compre as cartas acumuladas.',
+  'cannot-call-yet': 'Só dá para gritar "SUN!" quando estiver ficando com 1 carta.',
+  'nothing-to-catch': 'Não há ninguém para pegar agora.',
+  'no-deadline': 'Esta vez não tem prazo.',
+  'deadline-not-reached': 'O prazo ainda não acabou.',
 };

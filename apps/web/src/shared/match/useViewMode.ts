@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isWebGLAvailable } from '@/scene/lite';
+import { isWebGLAvailable } from '@/shared/graphics';
 
 /** Como a partida aparece: mesa 3D ou a interface 2D (mais leve, para PCs fracos). */
 export type ViewMode = '3d' | '2d';

@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { DoubleSide, MathUtils, PlaneGeometry, type Group } from 'three';
-import { cardBackTexture, type CardColor } from './cardTexture';
+import { cardBackTexture, type CardBack } from './cardTexture';
 import type { Vec3 } from './seating';
 
 const CARD_GEOMETRY = new PlaneGeometry(1, 1.4);
@@ -12,7 +12,7 @@ const START_WIDTH = 0.22;
 const END_WIDTH = 0.11;
 
 export interface FlyingCard3DProps {
-  color: CardColor;
+  color: CardBack;
   from: Vec3;
   to: Vec3;
   /** Segundos parada (escondida) antes de sair. */
