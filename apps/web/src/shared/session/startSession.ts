@@ -73,7 +73,7 @@ export async function takeOverRoom(
 
   const claim = await claimPeerHost(roomCode, PEER_OPTIONS, signal);
   if (!claim.ok) return claim;
-  // A sala continua no jogo da visão. No SUN, por enquanto, ela volta ao lobby (etapa U6).
+  // A sala continua no jogo da visão, com a partida remontada a partir dela (CAH e SUN).
   return {
     ok: true,
     session: createGameHost({

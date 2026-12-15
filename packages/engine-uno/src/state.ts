@@ -8,6 +8,16 @@ export type UnoDirection = 1 | -1;
 
 export const CLOCKWISE: UnoDirection = 1;
 
+/**
+ * +4 que o jogador da vez pode desafiar (RUC-5). Se o +4 era legal fica só com o motor:
+ * a visão mostra apenas quem jogou.
+ */
+export interface DrawFourChallenge {
+  readonly playedBy: PlayerId;
+  /** Quem jogou não tinha nenhuma carta da cor que valia antes do +4. */
+  readonly wasLegal: boolean;
+}
+
 /** A vez de um jogador, durante uma mão. */
 export interface UnoTurn {
   readonly kind: 'turn';
@@ -25,6 +35,8 @@ export interface UnoTurn {
   readonly drawPenalty: number;
   /** Quem ficou com 1 carta sem avisar "SUN!" e ainda pode ser pego (RU-08). */
   readonly lastCardRisk: PlayerId | null;
+  /** +4 recebido que o jogador da vez pode desafiar (RUC-5), ou `null`. */
+  readonly drawFourChallenge: DrawFourChallenge | null;
 }
 
 /** Momento da partida. Cada fase carrega só os dados que fazem sentido nela. */

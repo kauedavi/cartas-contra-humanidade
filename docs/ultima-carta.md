@@ -1,6 +1,6 @@
 # SUN — Plano de implementação do segundo jogo
 
-> Versão 8 · 15/12/2026 (etapa U5 concluída: mesa 3D do SUN) · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
+> Versão 9 · 15/12/2026 (etapas U6 e U7 concluídas: regras da casa, migração e polimento; **plano completo**) · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
 > Jogo de descarte no estilo do Uno, com **nome, cartas e visual próprios**. As regras vêm da família
 > de jogos tradicionais de descarte (Mau-Mau, Crazy Eights). Leia antes: [requisitos.md](requisitos.md) e [AGENTS.md](../AGENTS.md).
 
@@ -142,6 +142,47 @@ Decisões tomadas na implementação:
 | Cenas (RUV-8)   | Sem cenas longas: carta especial gera uma onda de luz na mesa (maior e dourada no +4) e o Inverter gira as setas rápido e vira as pontas. Fim da mão: câmera em quem zerou; fim da partida: volta em torno do vencedor. Com movimento reduzido, nada disso. |
 | Mão no 3D       | Sem "abaixar as cartas" (a tecla C é de comprar no SUN): o leque fica sempre à vista, e as cartas que servem ficam mais altas e acesas.                                                                                                                     |
 
+### 1.7 Etapa U6 concluída (15/12/2026) ✅
+
+As três regras da casa que faltavam e a migração de anfitrião. As cinco regras ficam no painel do lobby; as
+novas vêm **desligadas**. "Assumir controle" agora **continua a mão** do SUN, em vez de voltar ao lobby.
+
+| Parte                 | O que mudou                                                                                                                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine-uno`          | `rules/jumpIn.ts` (Corte), `rules/sevenZero.ts` (7 e 0), `rules/challenge.ts` (Desafio do +4) e `rules/restore.ts` (`restoreUnoGame` e a ação `restoreHand`). Ação nova `challengeDrawFour`; `playCard` ganhou `targetId`.          |
+| `engine-uno` (testes) | Um arquivo de teste por regra nova e pela migração. A simulação subiu para 60 partidas, com as 5 regras combinadas, cortes, trocas, desafios e **migrações no meio da mão** (com mãos verdadeiras e inventadas).                    |
+| `protocol`            | Regras da casa novas no schema, `targetId` no `playCard`, intenção `challengeDrawFour` e `drawFourBy` na visão da vez. **`PROTOCOL_VERSION` 12**.                                                                                   |
+| `host`                | `unoGame` usa `restoreUnoGame` e `restoreHand`. Teste de migração pela rede (cada um volta com a própria mão).                                                                                                                      |
+| `apps/web`            | Três caixas novas no painel de regras; cartas do corte acesas fora da vez; escolha do alvo do 7 (`TargetPicker`); botão "Desafiar o +4" (atalho **D**); balões "Blefei! +4" e "Desafiei errado! +6" na mesa 3D; erros em português. |
+
+Decisões tomadas na implementação:
+
+| Assunto                    | Decisão                                                                                                                                                                                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Corte: quais cartas        | Só cartas coloridas **idênticas** (mesma cor e mesmo número ou símbolo); coringas nunca cortam. Quem cortou aplica o efeito da carta (Pular, +2...) como se fosse a vez dele, e a vez segue dele. Precisa estar na mão e conectado.            |
+| Corte com acúmulo          | Cortar um +2 com o outro +2 idêntico soma ao acúmulo e passa adiante: quem estava na vez escapa.                                                                                                                                               |
+| 7 e 0: alvo                | O alvo do 7 é obrigatório e precisa estar na mão (pode estar desconectado). O 0 gira as mãos de **todos** da mão, inclusive quem caiu. Se o 7 ou o 0 for a última carta, a mão acaba sem troca.                                                |
+| 7 e 0: "SUN!"              | Quem recebe uma mão nova perde o aviso que tinha dado, e ninguém pode ser pego logo depois de uma troca (as cartas não foram escolha dele). Quem ficou com 1 carta pode gritar "SUN!" a qualquer momento.                                      |
+| Desafio: quando vale       | O +4 é legal se, ao jogá-lo, quem jogou não tinha nenhuma carta colorida da cor que valia. Só o jogador que recebeu o +4 desafia, e só antes de agir (comprar, responder ou estourar o prazo fecham o desafio).                                |
+| Desafio: resultado         | **Ilegal:** quem jogou compra 4, o acúmulo inteiro é perdoado e o desafiante joga normalmente (prazo novo). **Legal:** o desafiante compra o acúmulo + 2 (6 sem acúmulo) e perde a vez. É o "desafiar encerra o acúmulo" da seção 2.4.         |
+| Desafio sem Acumular       | O +4 fica pendente (4 cartas) para dar tempo de desafiar; sem a regra Acumular ninguém responde com outro +4: é desafiar ou comprar.                                                                                                           |
+| Desafio: privacidade       | A visão mostra só **quem** jogou o +4 (`drawFourBy`), nunca se ele era legal.                                                                                                                                                                  |
+| Migração: mãos provisórias | Quem não voltou recebe do monte provisório a mesma quantidade de cartas que tinha (a contagem continua certa na tela). Ao voltar, troca pelas cartas que diz ter, **só** as que estão no monte ou na mão provisória dele, até essa quantidade. |
+| Migração: fases            | Vez em andamento: a mão é remontada e fica pausada até 2 jogadores se conectarem; a vez recomeça com prazo novo (o +4 pendente perde o desafio). Fim de mão ou pausa: a próxima mão começa quando a turma voltar. Fim de partida: lobby.       |
+
+### 1.8 Etapa U7 concluída (15/12/2026) ✅
+
+| Parte             | O que mudou                                                                                                                                                                                          |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Créditos          | Seção "SUN" na janela de créditos e no README: regras de jogos tradicionais, nome, cartas e visual próprios, sem ligação com o UNO ou a Mattel.                                                      |
+| README            | O README principal apresenta os dois jogos; o do `engine-uno` lista as ações e as regras da casa.                                                                                                    |
+| Acessibilidade    | As cores continuam sempre com ícone e nome; a escolha do alvo do 7 e o botão de desafio funcionam pelo teclado (Tab, Enter, Esc e o atalho D).                                                       |
+| "E2E" com 10      | Sem navegador: `host/src/games/uno-match.test.ts` joga uma partida inteira pela rede em memória com **10 jogadores**, as 5 regras da casa ligadas, cortes, trocas, desafios e quedas com volta (F5). |
+| Build de produção | `npm run build` passa, também com `BASE_PATH=/cartas-contra-humanidade/` (o subcaminho do GitHub Pages).                                                                                             |
+
+Fica para depois, se o grupo quiser: testes de ponta a ponta em navegador de verdade (Playwright), que pediriam uma
+dependência nova e servidores PeerJS durante o teste.
+
 ### Glossário
 
 | Termo                | Significado                                                                                          |
@@ -216,14 +257,14 @@ O baralho é **gerado em código** pelo motor (não há arquivo de dados nem lic
 
 ### 2.4 Regras da casa
 
-As duas primeiras são o jeito de jogar do grupo (decisão U0): vêm **ligadas** e entram já no motor da etapa U2.
-As outras ficam para a etapa U6, desligadas por padrão.
+As duas primeiras são o jogo do grupo (decisão U0): vêm **ligadas** e entraram no motor na etapa U2.
+As outras entraram na etapa U6, desligadas por padrão (detalhes das decisões na seção 1.7).
 
 | ID    | Regra                 | Padrão    | Comportamento                                                                                                                                                                                                                                                                                                                                     |
 | ----- | --------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | RUC-1 | **Acumular**          | Ligada    | Quem recebe +2 ou +4 não compra na hora: na sua vez, pode responder com **+2 sobre +2**, **+4 sobre +2** ou **+4 sobre +4** (nunca +2 sobre +4). O acúmulo passa adiante. Quem não responder (ou não quiser) **compra o total** e perde a vez. Enquanto houver acúmulo, só valem essas respostas ou comprar. Ao estourar o tempo, compra o total. |
 | RUC-2 | **Comprar até poder** | Ligada    | Em vez de comprar 1, o jogador compra **até sair uma carta válida** (que pode jogar na hora ou guardar e passar). Monte e descarte esgotados: para de comprar. Não vale para o acúmulo: quem paga +2/+4 compra o total exato.                                                                                                                     |
-| RUC-3 | **Corte**             | Desligada | Quem tiver uma carta **idêntica** (cor e número) à do topo pode jogá-la fora da vez; a vez passa a seguir dele.                                                                                                                                                                                                                                   |
+| RUC-3 | **Corte**             | Desligada | Quem tiver uma carta **idêntica** (cor e número ou símbolo, sem coringas) à do topo pode jogá-la fora da vez; a vez passa a seguir dele.                                                                                                                                                                                                          |
 | RUC-4 | **7 e 0**             | Desligada | Jogar um 7 troca de mão com um jogador escolhido; jogar um 0 passa todas as mãos no sentido do jogo.                                                                                                                                                                                                                                              |
 | RUC-5 | **Desafio do +4**     | Desligada | O +4 só é legal sem carta da cor atual. O alvo pode desafiar: se o +4 era ilegal, quem jogou compra 4; se era legal, o desafiante compra 6. Com acúmulo ligado, desafiar encerra o acúmulo.                                                                                                                                                       |
 
@@ -363,7 +404,7 @@ Funções exportadas: `createUnoGame(settings)`, `applyUnoAction(state, action, 
 `restoreUnoGame(view, random)`, `isPlayable(card, top, color)` (a interface usa a mesma regra para destacar cartas),
 constantes `UNO_MIN_PLAYERS = 2`, `UNO_MAX_PLAYERS = 10`, `UNO_HAND_SIZE = 7`, `UNO_DECK_SIZE = 108`.
 
-### 4.4 Migração de anfitrião no Última Carta
+### 4.4 Migração de anfitrião no SUN
 
 O novo anfitrião só sabe o que estava na **visão dele**: a própria mão, o topo, a cor, o sentido, de quem era a vez,
 os pontos e **quantas** cartas cada um tinha. Para reconstruir:
@@ -414,7 +455,7 @@ as skins, a presença, o limite de frequência e a remoção no lobby ficam **ig
 - Schemas do Uno em `protocol/src/schemas/uno.ts`, com `satisfies z.ZodType<...>` contra os tipos do motor, e testes
   do que é aceito e recusado (cor inválida, coringa sem cor, mão gigante, `value` fora de 0–9...).
 - `SessionSnapshot.view` e `lastError` passam a usar a união dos dois jogos.
-- **Aumentar `PROTOCOL_VERSION`**: foi para 9 na U1 (campo `game`), 10 com a regra "Trocar cartas" do CAH e **11 na U3** (mensagens do SUN). Todos precisam recarregar depois de publicar.
+- **Aumentar `PROTOCOL_VERSION`**: foi para 9 na U1 (campo `game`), 10 com a regra "Trocar cartas" do CAH, 11 na U3 (mensagens do SUN) e **12 na U6** (regras da casa novas e desafio do +4). Todos precisam recarregar depois de publicar.
 
 ### 4.7 Interface (`apps/web`)
 
@@ -458,16 +499,16 @@ Peças da pasta `features/match` que as duas telas vão usar (leque, `useCountdo
 Cada etapa termina com `npm run check` passando e algo **jogável ou testável**. Ordem pensada para nunca quebrar
 o CAH: a refatoração vem antes, sozinha.
 
-| #   | Etapa                         | Entregável                                                                                                                                                                     | Tamanho |
-| --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| U0  | **Decisões** ✅               | Nome final, nomes e cores das 4 cores, desenho das cartas (rascunho), confirmar regras e padrões da seção 2.                                                                   | Pequena |
-| U1  | **Base comum** ✅             | `game-kit` extraído, adaptador no `host`, `game` no protocolo (só com o CAH), peças comuns de `features/match` em `shared/`. **O CAH funciona igual**, mesmos testes passando. | Média   |
-| U2  | **Motor do SUN** ✅           | `engine-uno` com regras base (RU-01 a RU-12) **e as regras da casa ligadas por padrão (RUC-1 e RUC-2)**, testes e simulação. Sem rede e sem tela.                              | Média   |
-| U3  | **Rede** ✅                   | Schemas do Uno, adaptador `unoGame`, temporizadores da vez, pular desconectados, entrada no meio. Testes com transporte em memória. `PROTOCOL_VERSION` 11.                     | Média   |
-| U4  | **Protótipo 2D** ⭐ ✅        | Escolha do jogo ao criar sala, regras no lobby, **partida completa em 2D**. Primeiro teste com os amigos.                                                                      | Média   |
-| U5  | **Mesa 3D** ✅                | Cartas 3D com o visual próprio, monte e descarte, indicador de vez e sentido, mesa de 2 lugares, cenas curtas, sons novos.                                                     | Grande  |
-| U6  | **Regras da casa + migração** | RUC-3 a RUC-5 e "Assumir controle" (seção 4.4). Até aqui, uma queda do anfitrião numa partida de Última Carta volta ao lobby.                                                  | Média   |
-| U7  | **Polimento**                 | Créditos, README, textos, acessibilidade (cores com ícone), E2E com 10 jogadores e build de produção.                                                                          | Pequena |
+| #   | Etapa                            | Entregável                                                                                                                                                                     | Tamanho |
+| --- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| U0  | **Decisões** ✅                  | Nome final, nomes e cores das 4 cores, desenho das cartas (rascunho), confirmar regras e padrões da seção 2.                                                                   | Pequena |
+| U1  | **Base comum** ✅                | `game-kit` extraído, adaptador no `host`, `game` no protocolo (só com o CAH), peças comuns de `features/match` em `shared/`. **O CAH funciona igual**, mesmos testes passando. | Média   |
+| U2  | **Motor do SUN** ✅              | `engine-uno` com regras base (RU-01 a RU-12) **e as regras da casa ligadas por padrão (RUC-1 e RUC-2)**, testes e simulação. Sem rede e sem tela.                              | Média   |
+| U3  | **Rede** ✅                      | Schemas do Uno, adaptador `unoGame`, temporizadores da vez, pular desconectados, entrada no meio. Testes com transporte em memória. `PROTOCOL_VERSION` 11.                     | Média   |
+| U4  | **Protótipo 2D** ⭐ ✅           | Escolha do jogo ao criar sala, regras no lobby, **partida completa em 2D**. Primeiro teste com os amigos.                                                                      | Média   |
+| U5  | **Mesa 3D** ✅                   | Cartas 3D com o visual próprio, monte e descarte, indicador de vez e sentido, mesa de 2 lugares, cenas curtas, sons novos.                                                     | Grande  |
+| U6  | **Regras da casa + migração** ✅ | RUC-3 a RUC-5 e "Assumir controle" (seção 4.4): a mão do SUN continua depois da queda do anfitrião.                                                                            | Média   |
+| U7  | **Polimento** ✅                 | Créditos, README, textos, acessibilidade (cores com ícone), E2E com 10 jogadores e build de produção.                                                                          | Pequena |
 
 Comparação com o projeto original: U2 + U3 + U4 equivalem às etapas 1 a 3 do CAH, mas mais rápidas, porque rede,
 sessão, reconexão e lobby já existem. Não há equivalente às etapas 5 a 7 (boneco, social, quarto): já estão prontas.
@@ -476,13 +517,13 @@ sessão, reconexão e lobby já existem. Não há equivalente às etapas 5 a 7 (
 
 ## 7. Riscos e cuidados
 
-| Risco                                                        | Cuidado                                                                                                 |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| A refatoração da U1 quebrar o CAH                            | Fazer a U1 sozinha, sem nada do Uno, e só seguir com todos os testes e fluxos E2E da etapa 9 passando.  |
-| Jogo de vez única trava se alguém some                       | RU-21/RU-22 (pular desconectado) + prazo por vez ligado por padrão.                                     |
-| Corrida no "Pegou!" e no "SUN!"                              | O anfitrião decide pela ordem de chegada; o motor fecha a janela na primeira ação válida.               |
-| Mãos muito grandes (20+ cartas)                              | Leque comprimido, rolagem no 2D, `hello.hand` até 108, schemas sem limite de 10.                        |
-| Mesa com 2 jogadores                                         | Arranjo próprio em `seating.ts` (frente a frente) e câmera ajustada.                                    |
-| Daltonismo                                                   | Cada cor com ícone/padrão próprio, não só a cor.                                                        |
-| Versões diferentes do site entre amigos                      | `PROTOCOL_VERSION` (9 na U1, 11 na U3) avisa "versão diferente"; pedir Ctrl + F5 a todos após publicar. |
-| Nome do repositório e da página ("cartas-contra-humanidade") | Pode continuar; se quiser, renomear depois para algo como "mesa-de-cartas" (muda a URL do Pages).       |
+| Risco                                                        | Cuidado                                                                                                           |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| A refatoração da U1 quebrar o CAH                            | Fazer a U1 sozinha, sem nada do Uno, e só seguir com todos os testes e fluxos E2E da etapa 9 passando.            |
+| Jogo de vez única trava se alguém some                       | RU-21/RU-22 (pular desconectado) + prazo por vez ligado por padrão.                                               |
+| Corrida no "Pegou!" e no "SUN!"                              | O anfitrião decide pela ordem de chegada; o motor fecha a janela na primeira ação válida.                         |
+| Mãos muito grandes (20+ cartas)                              | Leque comprimido, rolagem no 2D, `hello.hand` até 108, schemas sem limite de 10.                                  |
+| Mesa com 2 jogadores                                         | Arranjo próprio em `seating.ts` (frente a frente) e câmera ajustada.                                              |
+| Daltonismo                                                   | Cada cor com ícone/padrão próprio, não só a cor.                                                                  |
+| Versões diferentes do site entre amigos                      | `PROTOCOL_VERSION` (9 na U1, 11 na U3, 12 na U6) avisa "versão diferente"; pedir Ctrl + F5 a todos após publicar. |
+| Nome do repositório e da página ("cartas-contra-humanidade") | Pode continuar; se quiser, renomear depois para algo como "mesa-de-cartas" (muda a URL do Pages).                 |

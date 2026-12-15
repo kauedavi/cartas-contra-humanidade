@@ -103,8 +103,14 @@ describe('configurações', () => {
     );
   });
 
-  it('vem com Acumular e Comprar até poder ligadas (decisão U0)', () => {
-    expect(DEFAULT_UNO_SETTINGS.houseRules).toEqual({ stacking: true, drawUntilPlayable: true });
+  it('vem com Acumular e Comprar até poder ligadas e as outras regras da casa desligadas (U0)', () => {
+    expect(DEFAULT_UNO_SETTINGS.houseRules).toEqual({
+      stacking: true,
+      drawUntilPlayable: true,
+      jumpIn: false,
+      sevenZero: false,
+      wildDrawFourChallenge: false,
+    });
   });
 });
 

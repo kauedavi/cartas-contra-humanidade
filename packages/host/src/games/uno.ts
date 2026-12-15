@@ -3,6 +3,7 @@ import {
   applyUnoAction,
   createUnoGame,
   getUnoPlayerView,
+  restoreUnoGame,
   type UnoAction,
   type UnoGameState,
   type UnoSettings,
@@ -23,6 +24,7 @@ export interface UnoGameOptions {
  *
  * Quem cai é pulado pelo próprio motor (RU-21); quem cai na própria vez ganha um prazo curto
  * (RU-22), que vira o `timeout` agendado aqui. Quem entra no meio assiste até a próxima mão (RU-20).
+ * Na migração (RU-24), a mão em andamento é remontada e cada um recupera a sua ao voltar.
  */
 export function unoGame({ settings = DEFAULT_UNO_SETTINGS }: UnoGameOptions = {}): GameAdapter<
   UnoGameState,
@@ -31,7 +33,7 @@ export function unoGame({ settings = DEFAULT_UNO_SETTINGS }: UnoGameOptions = {}
   return {
     kindOf: () => 'uno',
     create: () => createUnoGame(settings),
-    restore: restoreToLobby,
+    restore,
     apply: applyUnoAction,
     viewFor: (state, playerId) => ({ ...getUnoPlayerView(state, playerId), game: 'uno' }),
     players: (state) => state.players,
@@ -43,8 +45,7 @@ export function unoGame({ settings = DEFAULT_UNO_SETTINGS }: UnoGameOptions = {}
       addPlayer: (playerId, name) => ({ type: 'addPlayer', playerId, name }),
       removePlayer: (playerId) => ({ type: 'removePlayer', playerId }),
       setConnected: (playerId, connected) => ({ type: 'setConnected', playerId, connected }),
-      // Ainda não há como reconstruir as mãos (seção 4.4, etapa U6): a sala volta ao lobby.
-      restoreHand: () => null,
+      restoreHand: (playerId, cardIds) => ({ type: 'restoreHand', playerId, cardIds }),
     },
   };
 }
@@ -78,7 +79,13 @@ function fromIntent(playerId: PlayerId, intent: PlayerIntent): UnoAction | null 
   if (intent.game !== 'uno') return null;
   switch (intent.type) {
     case 'playCard':
-      return { type: 'playCard', playerId, cardId: intent.cardId, color: intent.color };
+      return {
+        type: 'playCard',
+        playerId,
+        cardId: intent.cardId,
+        color: intent.color,
+        targetId: intent.targetId,
+      };
     case 'drawCard':
       return { type: 'drawCard', playerId };
     case 'passTurn':
@@ -87,6 +94,8 @@ function fromIntent(playerId: PlayerId, intent: PlayerIntent): UnoAction | null 
       return { type: 'callLastCard', playerId };
     case 'catchLastCard':
       return { type: 'catchLastCard', playerId, targetId: intent.targetId };
+    case 'challengeDrawFour':
+      return { type: 'challengeDrawFour', playerId };
   }
 }
 
@@ -101,24 +110,8 @@ function fromCommand(command: GameCommand): UnoAction | null {
   }
 }
 
-/**
- * Migração (RF-07) sem as mãos: a sala volta ao lobby com os mesmos jogadores e regras.
- * Quem ainda não voltou fica como desconectado e perde o lugar se não voltar a tempo.
- */
-function restoreToLobby(view: GameView, random: RandomSource): UnoGameState {
+/** Migração (RF-07, seção 4.4): remonta a partida a partir da visão de quem assumiu. */
+function restore(view: GameView, random: RandomSource): UnoGameState {
   if (view.game !== 'uno') throw new Error('A visão restaurada não é de uma partida de SUN');
-  // No lobby, entrar e cair não dependem do relógio: qualquer horário serve.
-  const ctx = { now: 0, random };
-  let state = createUnoGame(view.settings);
-  for (const player of view.players) {
-    const actions: UnoAction[] = [{ type: 'addPlayer', playerId: player.id, name: player.name }];
-    if (player.id !== view.playerId) {
-      actions.push({ type: 'setConnected', playerId: player.id, connected: false });
-    }
-    for (const action of actions) {
-      const result = applyUnoAction(state, action, ctx);
-      if (result.ok) state = result.state;
-    }
-  }
-  return state;
+  return restoreUnoGame(view, random);
 }

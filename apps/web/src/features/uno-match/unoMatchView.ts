@@ -1,4 +1,5 @@
 import {
+  isIdenticalCard,
   isPlayable,
   isWild,
   type UnoCard,
@@ -32,20 +33,43 @@ export function isMyTurn(view: UnoView): boolean {
 }
 
 /**
- * Cartas que posso jogar agora (RUV-2): só na minha vez; depois de comprar, só a comprada;
- * com acúmulo pendente, só as respostas de +2/+4.
+ * Cartas que posso jogar agora (RUV-2): na minha vez, as que combinam (depois de comprar, só a
+ * comprada; com acúmulo pendente, só as respostas de +2/+4). Fora da vez, com o Corte (RUC-3),
+ * as idênticas à do topo.
  */
 export function playableCardIds(view: UnoView): ReadonlySet<string> {
   const turn = turnOf(view);
-  if (!turn || turn.currentId !== view.playerId) return new Set();
+  if (!turn) return new Set();
+  if (turn.currentId !== view.playerId) return jumpInCardIds(view, turn);
   const options = turn.drawnCardId
     ? view.hand.filter((card) => card.id === turn.drawnCardId)
     : view.hand;
+  const { stacking } = view.settings.houseRules;
   return new Set(
     options
-      .filter((card) => isPlayable(card, turn.topCard, turn.color, turn.drawPenalty))
+      .filter((card) => isPlayable(card, turn.topCard, turn.color, turn.drawPenalty, stacking))
       .map((card) => card.id),
   );
+}
+
+/** Corte (RUC-3): fora da vez, as cartas idênticas à do topo, se eu estiver jogando a mão. */
+function jumpInCardIds(view: UnoView, turn: TurnPhase): ReadonlySet<string> {
+  const me = findMe(view);
+  if (!view.settings.houseRules.jumpIn || me?.status !== 'active') return new Set();
+  return new Set(
+    view.hand.filter((card) => isIdenticalCard(card, turn.topCard)).map((card) => card.id),
+  );
+}
+
+/** Desafio do +4 (RUC-5): o +4 que acabei de receber pode ser desafiado? */
+export function canChallenge(view: UnoView): boolean {
+  const turn = turnOf(view);
+  return turn?.currentId === view.playerId && turn.drawFourBy !== null;
+}
+
+/** Com quem dá para trocar de mão ao jogar um 7 (RUC-4): os outros jogadores da mão. */
+export function swapTargets(view: UnoView): readonly UnoPublicPlayer[] {
+  return view.players.filter((player) => player.id !== view.playerId && player.status === 'active');
 }
 
 /** O que os botões da vez permitem: comprar (uma vez por vez) e passar (só depois de comprar). */

@@ -48,7 +48,7 @@ export interface GameAdapter<State, Action> {
     setConnected(playerId: PlayerId, connected: boolean): Action;
     /**
      * Migração: a mão que o jogador diz que tinha com o anfitrião anterior.
-     * `null` = o jogo não recupera mãos (a partida restaurada volta ao lobby).
+     * `null` = o jogo não recupera mãos (a mão do jogador fica como o anfitrião a remontou).
      */
     restoreHand(playerId: PlayerId, cardIds: readonly CardId[]): Action | null;
   };

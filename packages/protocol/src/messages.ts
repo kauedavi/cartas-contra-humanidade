@@ -21,7 +21,7 @@ import {
  * Versão do protocolo. Aumente sempre que uma mensagem mudar de forma incompatível:
  * jogadores com versões diferentes do site recebem o aviso "version-mismatch".
  */
-export const PROTOCOL_VERSION = 11;
+export const PROTOCOL_VERSION = 12;
 
 // ─── Jogador → Anfitrião ────────────────────────────────────────────────────
 

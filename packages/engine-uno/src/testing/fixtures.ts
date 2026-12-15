@@ -8,7 +8,12 @@ import { createUnoDeck, isWild, type UnoCard, type UnoColor } from '../cards';
 import { applyUnoAction } from '../game';
 import { createPlayer, type PlayerId } from '../players';
 import type { UnoError } from '../result';
-import { DEFAULT_UNO_SETTINGS, deadlineFrom, type UnoSettings } from '../settings';
+import {
+  DEFAULT_UNO_SETTINGS,
+  deadlineFrom,
+  type UnoHouseRules,
+  type UnoSettings,
+} from '../settings';
 import {
   createUnoGame,
   type ActionContext,
@@ -47,11 +52,24 @@ export function card(id: string): UnoCard {
   return found;
 }
 
+/** Regras para um teste: as que faltarem (inclusive nas regras da casa) ficam com o padrão. */
+export type SettingsOverrides = Omit<Partial<UnoSettings>, 'houseRules'> & {
+  readonly houseRules?: Partial<UnoHouseRules>;
+};
+
+export function settingsWith(overrides: SettingsOverrides = {}): UnoSettings {
+  return {
+    ...DEFAULT_UNO_SETTINGS,
+    ...overrides,
+    houseRules: { ...DEFAULT_UNO_SETTINGS.houseRules, ...overrides.houseRules },
+  };
+}
+
 export const playerIds = (count: number): PlayerId[] =>
   Array.from({ length: count }, (_, i) => `p${i + 1}`);
 
-export function lobbyWith(count: number, settings: Partial<UnoSettings> = {}): UnoGameState {
-  const initial = createUnoGame({ ...DEFAULT_UNO_SETTINGS, ...settings });
+export function lobbyWith(count: number, settings: SettingsOverrides = {}): UnoGameState {
+  const initial = createUnoGame(settingsWith(settings));
   return playerIds(count).reduce(
     (state, id, i) => act(state, { type: 'addPlayer', playerId: id, name: `Jogador ${i + 1}` }),
     initial,
@@ -60,7 +78,7 @@ export function lobbyWith(count: number, settings: Partial<UnoSettings> = {}): U
 
 export function startedGame(
   count: number,
-  settings: Partial<UnoSettings> = {},
+  settings: SettingsOverrides = {},
   context = ctx(),
 ): UnoGameState {
   return act(lobbyWith(count, settings), { type: 'startGame' }, context);
@@ -77,7 +95,7 @@ export interface RigOptions {
   readonly drawPenalty?: number;
   /** Primeiras cartas do monte, na ordem em que serão compradas. */
   readonly drawPile?: readonly string[];
-  readonly settings?: Partial<UnoSettings>;
+  readonly settings?: SettingsOverrides;
 }
 
 /**
@@ -91,7 +109,7 @@ export function rigged(options: RigOptions): UnoGameState {
   const top = card(options.top);
   const color = options.color ?? (isWild(top) ? undefined : top.color);
   if (color === undefined) throw new Error('Topo coringa exige a cor atual');
-  const settings = { ...DEFAULT_UNO_SETTINGS, ...options.settings };
+  const settings = settingsWith(options.settings);
 
   return {
     ...createUnoGame(settings),
@@ -110,6 +128,7 @@ export function rigged(options: RigOptions): UnoGameState {
       drawnCardId: null,
       drawPenalty: options.drawPenalty ?? 0,
       lastCardRisk: null,
+      drawFourChallenge: null,
     },
   };
 }

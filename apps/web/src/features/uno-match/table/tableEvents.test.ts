@@ -2,8 +2,10 @@ import { DEFAULT_UNO_SETTINGS, type UnoCard } from '@cah/engine-uno';
 import type { UnoView } from '@cah/protocol';
 import { describe, expect, it } from 'vitest';
 import {
+  BLUFF_SHOUT,
   CAUGHT_SHOUT,
   SUN_SHOUT,
+  challengeFailedShout,
   drawFlightsBetween,
   nextDiscard,
   shoutsBetween,
@@ -29,6 +31,8 @@ interface ViewOptions {
   sizes?: Readonly<Record<string, number>>;
   called?: readonly string[];
   lastCardRisk?: string | null;
+  drawFourBy?: string | null;
+  drawPenalty?: number;
 }
 
 /** Visão da Ana numa mesa com Ana, Bia e Caio. */
@@ -39,6 +43,8 @@ function view({
   sizes = {},
   called = [],
   lastCardRisk = null,
+  drawFourBy = null,
+  drawPenalty = 0,
 }: ViewOptions = {}): UnoView {
   return {
     game: 'uno',
@@ -55,8 +61,9 @@ function view({
       color: 'pink',
       topCard: top,
       deadline: null,
-      drawPenalty: 0,
+      drawPenalty,
       lastCardRisk,
+      drawFourBy,
       drawnCardId: null,
     },
   };
@@ -119,6 +126,19 @@ describe('compras voando', () => {
   it('sem visão anterior, nada voa', () => {
     expect(drawFlightsBetween(null, view())).toEqual([]);
   });
+
+  it('com a regra 7 e 0, a troca de mãos de um 7 não vira compra', () => {
+    const sevenZero = {
+      ...DEFAULT_UNO_SETTINGS,
+      houseRules: { ...DEFAULT_UNO_SETTINGS.houseRules, sevenZero: true },
+    };
+    const before = { ...view({ sizes: { ana: 3, bia: 8 } }), settings: sevenZero };
+    const after = {
+      ...view({ top: card('cyan-7-a'), currentId: 'bia', sizes: { ana: 8, bia: 2 } }),
+      settings: sevenZero,
+    };
+    expect(drawFlightsBetween(before, after)).toEqual([]);
+  });
 });
 
 describe('gritos', () => {
@@ -138,5 +158,25 @@ describe('gritos', () => {
 
   it('comprar normalmente não é ser pego', () => {
     expect(shoutsBetween(view({ sizes: { bia: 1 } }), view({ sizes: { bia: 3 } }))).toEqual([]);
+  });
+
+  it('desafio do +4: quem blefou compra 4 e reclama', () => {
+    const before = view({ currentId: 'bia', drawFourBy: 'ana', drawPenalty: 4 });
+    const after = view({ currentId: 'bia', sizes: { ana: 9 } });
+    expect(shoutsBetween(before, after)).toEqual([{ playerId: 'ana', text: BLUFF_SHOUT }]);
+  });
+
+  it('desafio do +4: quem desafiou um +4 legal compra o acúmulo mais 2', () => {
+    const before = view({ currentId: 'bia', drawFourBy: 'ana', drawPenalty: 4 });
+    const after = view({ currentId: 'caio', sizes: { bia: 11 } });
+    expect(shoutsBetween(before, after)).toEqual([
+      { playerId: 'bia', text: challengeFailedShout(6) },
+    ]);
+  });
+
+  it('pagar o +4 sem desafiar não é desafio', () => {
+    const before = view({ currentId: 'bia', drawFourBy: 'ana', drawPenalty: 4 });
+    const after = view({ currentId: 'caio', sizes: { bia: 9 } });
+    expect(shoutsBetween(before, after)).toEqual([]);
   });
 });

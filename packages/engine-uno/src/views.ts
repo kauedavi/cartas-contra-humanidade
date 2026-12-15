@@ -37,6 +37,8 @@ export type UnoPhaseView =
       readonly deadline: number | null;
       readonly drawPenalty: number;
       readonly lastCardRisk: PlayerId | null;
+      /** Quem jogou o +4 que o jogador da vez pode desafiar (RUC-5); se era legal, não se mostra. */
+      readonly drawFourBy: PlayerId | null;
       /** A carta que VOCÊ acabou de comprar e pode jogar; `null` para os outros jogadores. */
       readonly drawnCardId: UnoCardId | null;
     }
@@ -96,6 +98,7 @@ function viewPhase(state: UnoGameState, playerId: PlayerId): UnoPhaseView {
         deadline: phase.deadline,
         drawPenalty: phase.drawPenalty,
         lastCardRisk: phase.lastCardRisk,
+        drawFourBy: phase.drawFourChallenge?.playedBy ?? null,
         drawnCardId: phase.currentId === playerId ? phase.drawnCardId : null,
       };
     case 'handOver':

@@ -3,6 +3,8 @@ export const UNO_MAX_PLAYERS = 10;
 export const UNO_HAND_SIZE = 7;
 /** Cartas que compra quem é pego sem avisar "SUN!" (RU-08). */
 export const LAST_CARD_PENALTY = 2;
+/** Cartas extras que compra quem desafia um +4 legal (RUC-5): o total do +4 mais 2. */
+export const CHALLENGE_FAIL_PENALTY = 2;
 /** Folga para quem cai durante a própria vez voltar antes de a vez ser pulada (RU-22). */
 export const DISCONNECTED_TURN_GRACE_MS = 10_000;
 
@@ -14,13 +16,28 @@ export const DISCONNECTED_TURN_GRACE_MS = 10_000;
 export const UNO_SCORING_MODES = ['singleHand', 'points'] as const;
 export type UnoScoring = (typeof UNO_SCORING_MODES)[number];
 
-/** Regras da casa (seção 2.4). As outras (corte, 7 e 0, desafio do +4) entram na etapa U6. */
+/** Regras da casa (seção 2.4). */
 export interface UnoHouseRules {
   /** RUC-1: responder +2/+4 com +2/+4 e passar o acúmulo adiante. */
   readonly stacking: boolean;
   /** RUC-2: em vez de comprar 1, comprar até sair uma carta que dá para jogar. */
   readonly drawUntilPlayable: boolean;
+  /** RUC-3: quem tem uma carta idêntica à do topo pode jogá-la fora da vez ("corte"). */
+  readonly jumpIn: boolean;
+  /** RUC-4: o 7 troca de mão com um jogador escolhido; o 0 passa todas as mãos adiante. */
+  readonly sevenZero: boolean;
+  /** RUC-5: o +4 só é legal sem carta da cor atual, e o alvo pode desafiar. */
+  readonly wildDrawFourChallenge: boolean;
 }
+
+/** Nomes das regras da casa, na ordem em que aparecem na tela. */
+export const UNO_HOUSE_RULES = [
+  'stacking',
+  'drawUntilPlayable',
+  'jumpIn',
+  'sevenZero',
+  'wildDrawFourChallenge',
+] as const satisfies readonly (keyof UnoHouseRules)[];
 
 /** Configurações da partida, definidas pelo anfitrião no lobby (seção 2.3). */
 export interface UnoSettings {
@@ -42,7 +59,14 @@ export const DEFAULT_UNO_SETTINGS: UnoSettings = {
   scoring: 'points',
   targetScore: 500,
   turnSeconds: 30,
-  houseRules: { stacking: true, drawUntilPlayable: true },
+  // Acumular e Comprar até poder são o jeito de jogar do grupo (decisão U0); as outras vêm desligadas.
+  houseRules: {
+    stacking: true,
+    drawUntilPlayable: true,
+    jumpIn: false,
+    sevenZero: false,
+    wildDrawFourChallenge: false,
+  },
 };
 
 const isIntegerBetween = (value: number, range: { min: number; max: number }) =>

@@ -3,10 +3,12 @@ import type { UnoView } from '@cah/protocol';
 import { describe, expect, it } from 'vitest';
 import {
   canCallSun,
+  canChallenge,
   cardLabel,
   cardSymbol,
   catchTargetId,
   playableCardIds,
+  swapTargets,
   turnActions,
 } from './unoMatchView';
 
@@ -49,6 +51,7 @@ function view(
       deadline: null,
       drawPenalty: 0,
       lastCardRisk: null,
+      drawFourBy: null,
       drawnCardId: null,
       ...turn,
     },
@@ -75,6 +78,49 @@ describe('cartas que dá para jogar', () => {
       view([cyan7, pinkDrawTwo, drawFour, wild], { topCard: pinkDrawTwo, drawPenalty: 2 }),
     );
     expect([...ids]).toEqual([pinkDrawTwo.id, drawFour.id]);
+  });
+
+  it('sem a regra Acumular, um +4 à espera de desafio não deixa jogar nada', () => {
+    const pending = view([drawFour], { topCard: drawFour, drawPenalty: 4, drawFourBy: 'bia' });
+    const noStacking = {
+      ...pending,
+      settings: {
+        ...DEFAULT_UNO_SETTINGS,
+        houseRules: { ...DEFAULT_UNO_SETTINGS.houseRules, stacking: false },
+      },
+    };
+    expect(playableCardIds(noStacking).size).toBe(0);
+  });
+
+  it('com o Corte, fora da vez, destaca só as cartas idênticas à do topo', () => {
+    const otherPink7: UnoCard = { id: 'pink-7-b', kind: 'number', color: 'pink', value: 7 };
+    const outOfTurn = view([otherPink7, cyan7, wild], { currentId: 'bia' });
+    const withJumpIn = {
+      ...outOfTurn,
+      settings: {
+        ...DEFAULT_UNO_SETTINGS,
+        houseRules: { ...DEFAULT_UNO_SETTINGS.houseRules, jumpIn: true },
+      },
+    };
+    expect([...playableCardIds(withJumpIn)]).toEqual([otherPink7.id]);
+    expect(playableCardIds(outOfTurn).size).toBe(0);
+  });
+});
+
+describe('regras da casa', () => {
+  it('só quem recebeu o +4 pode desafiar, e só enquanto vale', () => {
+    expect(canChallenge(view([cyan2], { drawFourBy: 'bia' }))).toBe(true);
+    expect(canChallenge(view([cyan2], { drawFourBy: 'bia', currentId: 'bia' }))).toBe(false);
+    expect(canChallenge(view([cyan2]))).toBe(false);
+  });
+
+  it('o 7 troca com os outros jogadores da mão, nunca com quem espera a próxima', () => {
+    const base = view([pink7]);
+    const withWaiting = {
+      ...base,
+      players: [...base.players, { ...player('caio', 0), status: 'waiting' as const }],
+    };
+    expect(swapTargets(withWaiting).map((p) => p.id)).toEqual(['bia']);
   });
 });
 

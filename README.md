@@ -1,6 +1,12 @@
 # 🃏 Cartas Contra a Humanidade 3D
 
-Jogo de cartas multiplayer **3D no navegador**, de 3 a 10 amigos, baseado em _Cartas Contra a Humanidade_.
+Jogos de cartas multiplayer **3D no navegador**, entre amigos, na mesma sala:
+
+- **Cartas Contra a Humanidade** (3 a 10 jogadores), baseado em _Cards Against Humanity_;
+- **SUN** (2 a 10 jogadores), um jogo de descarte com cartas e visual próprios, nas regras dos jogos
+  tradicionais da família do Mau-Mau: combine cor, número ou símbolo e grite **"SUN!"** quando ficar com uma carta.
+  O anfitrião troca de jogo no lobby, sem ninguém sair da sala. Regras e plano: [docs/ultima-carta.md](docs/ultima-carta.md).
+
 Cada jogador é um boneco cartoon personalizável (formato de feijão, estilo Fall Guys), sentado ao redor de uma mesa num quarto bagunçado de gamer.
 
 - **Sem servidor de jogo:** o navegador de um dos jogadores (o **anfitrião**) controla a partida, e os outros se conectam direto a ele por **WebRTC (P2P)**.
@@ -185,6 +191,8 @@ No jogo, os créditos ficam no botão **Créditos e licença** (tela inicial e p
 - _Cards Against Humanity_ — [cardsagainsthumanity.com](https://cardsagainsthumanity.com) (CC BY-NC-SA 2.0)
 - Tradução e adaptação BR — [pentalpha/Cards-Against-Humanity-BR](https://github.com/pentalpha/Cards-Against-Humanity-BR) (mesma licença)
 - Pacotes oficiais extras (Caixas Vermelha, Azul, Absurda e Super, Brilha no Escuro e pacotes menores) — tradução e adaptação feitas para este projeto, em `packages/cards/sources/pacotes-oficiais` (mesma licença)
+- **SUN:** regras de jogos tradicionais de descarte (domínio público); o nome, as cartas e o visual neon foram criados
+  para este projeto e são desenhados em código. Não é afiliado ao UNO nem à Mattel.
 - O quarto, os bonecos, os pôsteres, a música e os sons são feitos em código (sem arquivos de terceiros).
   Recursos de terceiros, se entrarem, serão listados aqui e em `apps/web/src/features/credits/credits.ts`.
 - Bibliotecas: React, Three.js, React Three Fiber, PeerJS e Zod (MIT); o site é montado com Vite (MIT) e

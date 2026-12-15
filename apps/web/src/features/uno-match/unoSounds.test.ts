@@ -34,6 +34,7 @@ function view(changes: Partial<UnoView> = {}, topCard = top): UnoView {
       deadline: null,
       drawPenalty: 0,
       lastCardRisk: null,
+      drawFourBy: null,
       drawnCardId: null,
     },
     ...changes,
@@ -77,6 +78,7 @@ describe('sons do SUN', () => {
         deadline: null,
         drawPenalty: 0,
         lastCardRisk: 'ana',
+        drawFourBy: null,
         drawnCardId: null,
       },
     });

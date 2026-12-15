@@ -1,0 +1,117 @@
+import { createSeededRandom } from '@cah/game-kit';
+import { describe, expect, it } from 'vitest';
+import { UNO_DECK_SIZE } from '../cards';
+import { getUnoPlayerView } from '../views';
+import { restoreUnoGame } from './restore';
+import { act, countCards, handIds, handOf, lobbyWith, rigged, turnOf } from '../testing/fixtures';
+
+const random = () => createSeededRandom(3);
+
+/** Mão em andamento com 3 jogadores; é a vez do p2, com sentido anti-horário e acúmulo de 2. */
+const inProgress = () =>
+  rigged({
+    hands: [
+      ['pink-1-a', 'cyan-2-a', 'yellow-3-a'],
+      ['purple-4-a', 'pink-drawTwo-b'],
+      ['cyan-9-a', 'cyan-8-a', 'wild-a', 'yellow-7-b'],
+    ],
+    top: 'pink-drawTwo-a',
+    current: 'p2',
+    direction: -1,
+    drawPenalty: 2,
+  });
+
+/** p1 assume a sala com a visão dele. */
+const restoredByP1 = () => restoreUnoGame(getUnoPlayerView(inProgress(), 'p1'), random());
+
+describe('migração de anfitrião no SUN (seção 4.4)', () => {
+  it('remonta a mão pausada: topo, cor, sentido, vez, acúmulo e pontos', () => {
+    const state = restoredByP1();
+    expect(state.phase).toMatchObject({
+      kind: 'waitingForPlayers',
+      paused: { currentId: 'p2', direction: -1, color: 'pink', drawPenalty: 2, deadline: null },
+    });
+    expect(state.pile.discardPile.map((c) => c.id)).toEqual(['pink-drawTwo-a']);
+    expect(handIds(state, 'p1')).toEqual(['pink-1-a', 'cyan-2-a', 'yellow-3-a']);
+    expect(state.players.map((p) => p.connected)).toEqual([true, false, false]);
+    expect(countCards(state)).toBe(UNO_DECK_SIZE);
+  });
+
+  it('quem não voltou fica com a mesma quantidade de cartas que tinha', () => {
+    const state = restoredByP1();
+    expect(handOf(state, 'p2')).toHaveLength(2);
+    expect(handOf(state, 'p3')).toHaveLength(4);
+  });
+
+  it('quem volta recupera a mão verdadeira e a vez recomeça com prazo novo', () => {
+    const returned = act(restoredByP1(), {
+      type: 'restoreHand',
+      playerId: 'p2',
+      cardIds: ['purple-4-a', 'pink-drawTwo-b'],
+    });
+    expect(handIds(returned, 'p2')).toEqual(['purple-4-a', 'pink-drawTwo-b']);
+    expect(countCards(returned)).toBe(UNO_DECK_SIZE);
+
+    const resumed = act(returned, { type: 'setConnected', playerId: 'p2', connected: true });
+    expect(turnOf(resumed)).toMatchObject({ currentId: 'p2', drawPenalty: 2, deadline: 30_000 });
+  });
+
+  it('recusa mão inventada: cartas de outro jogador e cartas a mais', () => {
+    // p2 diz ter a mão do p1 (que o anfitrião conhece) e mais cartas do que tinha.
+    const state = act(restoredByP1(), {
+      type: 'restoreHand',
+      playerId: 'p2',
+      cardIds: ['pink-1-a', 'cyan-2-a', 'cyan-9-a', 'cyan-8-a', 'wild-a'],
+    });
+    const hand = handIds(state, 'p2');
+    expect(hand).toHaveLength(2);
+    expect(hand).not.toContain('pink-1-a');
+    expect(hand).not.toContain('cyan-2-a');
+    expect(handIds(state, 'p1')).toEqual(['pink-1-a', 'cyan-2-a', 'yellow-3-a']);
+    expect(countCards(state)).toBe(UNO_DECK_SIZE);
+  });
+
+  it('mão menor que a verdadeira é completada com cartas do monte', () => {
+    const state = act(restoredByP1(), {
+      type: 'restoreHand',
+      playerId: 'p3',
+      cardIds: ['cyan-9-a'],
+    });
+    expect(handIds(state, 'p3')[0]).toBe('cyan-9-a');
+    expect(handOf(state, 'p3')).toHaveLength(4);
+  });
+
+  it('partida encerrada ou no lobby volta ao lobby, com pontos zerados', () => {
+    const lobby = restoreUnoGame(getUnoPlayerView(lobbyWith(3), 'p1'), random());
+    expect(lobby.phase.kind).toBe('lobby');
+    expect(lobby.players.map((p) => p.connected)).toEqual([true, false, false]);
+
+    const finished = act(
+      rigged({
+        hands: [['pink-1-b'], ['cyan-1-a']],
+        top: 'pink-5-a',
+        settings: { scoring: 'singleHand' },
+      }),
+      { type: 'playCard', playerId: 'p1', cardId: 'pink-1-b' },
+    );
+    const state = restoreUnoGame(getUnoPlayerView(finished, 'p2'), random());
+    expect(state.phase.kind).toBe('lobby');
+    expect(state.players.every((p) => p.score === 0 && p.hand.length === 0)).toBe(true);
+  });
+
+  it('no fim de uma mão, a próxima começa quando a turma voltar, pelo jogador depois do vencedor', () => {
+    const over = act(
+      rigged({ hands: [['pink-1-b'], ['cyan-1-a'], ['yellow-1-a']], top: 'pink-5-a' }),
+      { type: 'playCard', playerId: 'p1', cardId: 'pink-1-b' },
+    );
+    expect(over.phase.kind).toBe('handOver');
+    const restored = restoreUnoGame(getUnoPlayerView(over, 'p3'), random());
+    expect(restored.phase).toEqual({ kind: 'waitingForPlayers', paused: null });
+    // p1 zerou e somou o 1 ciano e o 1 amarelo que sobraram com os outros.
+    expect(restored.players.find((p) => p.id === 'p1')?.score).toBe(2);
+
+    const state = act(restored, { type: 'setConnected', playerId: 'p1', connected: true });
+    expect(state.handNumber).toBe(2);
+    expect(turnOf(state).currentId).toBe('p3');
+  });
+});

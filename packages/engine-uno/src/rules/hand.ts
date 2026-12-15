@@ -57,6 +57,7 @@ export function beginHand(state: UnoGameState, ctx: ActionContext): UnoGameState
       drawnCardId: null,
       drawPenalty: 0,
       lastCardRisk: null,
+      drawFourChallenge: null,
     },
   };
 }

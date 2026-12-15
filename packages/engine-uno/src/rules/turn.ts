@@ -57,6 +57,8 @@ export function moveTurn(
       ...turn,
       currentId: nextId,
       drawnCardId: null,
+      // O desafio do +4 (RUC-5) só vale para quem recebeu o +4, logo em seguida.
+      drawFourChallenge: null,
       deadline: deadlineFrom(ctx.now, state.settings.turnSeconds),
     },
   };

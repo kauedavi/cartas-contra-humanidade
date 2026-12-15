@@ -44,7 +44,11 @@ export const ACTION_CARD_POINTS = 20;
 export const WILD_CARD_POINTS = 50;
 
 const DRAW_TWO_AMOUNT = 2;
-const DRAW_FOUR_AMOUNT = 4;
+/** Cartas que o Coringa +4 manda comprar. */
+export const DRAW_FOUR_AMOUNT = 4;
+/** RUC-4: o 7 troca de mão com alguém e o 0 passa todas as mãos adiante. */
+export const SWAP_HANDS_VALUE = 7;
+export const ROTATE_HANDS_VALUE = 0;
 
 /** Sufixos das cópias: 2 de cada carta colorida (exceto o 0) e 4 de cada coringa. */
 const COLORED_COPIES = ['a', 'b'] as const;

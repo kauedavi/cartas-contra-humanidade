@@ -5,7 +5,10 @@
 export type { UnoAction, UnoActionType } from './actions';
 export {
   ACTION_CARD_POINTS,
+  DRAW_FOUR_AMOUNT,
   MAX_CARD_VALUE,
+  ROTATE_HANDS_VALUE,
+  SWAP_HANDS_VALUE,
   UNO_ACTION_KINDS,
   UNO_COLORS,
   UNO_DECK_SIZE,
@@ -26,14 +29,18 @@ export {
   type UnoWildKind,
 } from './cards';
 export { applyUnoAction } from './game';
-export { isPlayable } from './playable';
+export { isIdenticalCard, isPlayable } from './playable';
+export { restoreUnoGame } from './rules/restore';
+export { needsSwapTarget } from './rules/sevenZero';
 export type { UnoPlayer, UnoPlayerStatus } from './players';
 export { UNO_ERRORS, type UnoActionResult, type UnoError } from './result';
 export {
+  CHALLENGE_FAIL_PENALTY,
   DEFAULT_UNO_SETTINGS,
   DISCONNECTED_TURN_GRACE_MS,
   LAST_CARD_PENALTY,
   UNO_HAND_SIZE,
+  UNO_HOUSE_RULES,
   UNO_MAX_PLAYERS,
   UNO_MIN_PLAYERS,
   UNO_SCORING_MODES,
@@ -45,6 +52,7 @@ export {
 } from './settings';
 export {
   createUnoGame,
+  type DrawFourChallenge,
   type UnoDirection,
   type UnoGameState,
   type UnoPhase,

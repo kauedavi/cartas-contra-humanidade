@@ -22,6 +22,10 @@ export const UNO_ERRORS = [
   'penalty-pending',
   'cannot-call-yet',
   'nothing-to-catch',
+  'target-required',
+  'target-not-allowed',
+  'invalid-target',
+  'nothing-to-challenge',
   'no-deadline',
   'deadline-not-reached',
 ] as const;

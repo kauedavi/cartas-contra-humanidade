@@ -9,7 +9,8 @@
 
 /* Os gritos são grandes e chamativos: a graça é apertar antes dos outros. */
 .sun,
-.catch {
+.catch,
+.challenge {
   padding: var(--space-3) var(--space-6);
   border: 3px solid;
   border-radius: var(--radius-md);
@@ -34,20 +35,30 @@
   box-shadow: var(--glow-pink);
 }
 
+.challenge {
+  border-color: var(--color-sun-purple);
+  background: color-mix(in srgb, var(--color-sun-purple) 25%, var(--color-bg));
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
 .sun:hover,
-.catch:hover {
+.catch:hover,
+.challenge:hover {
   transform: scale(1.05);
 }
 
 .sun:focus-visible,
-.catch:focus-visible {
+.catch:focus-visible,
+.challenge:focus-visible {
   outline: 3px solid var(--color-text);
   outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sun,
-  .catch {
+  .catch,
+  .challenge {
     transition: none;
   }
 }

@@ -1,7 +1,7 @@
 import type { UnoCard } from '@cah/engine-uno';
 import type { UnoView } from '@cah/protocol';
 import type { SoundId } from '@/shared/audio';
-import { CAUGHT_SHOUT, SUN_SHOUT, shoutsBetween } from './table/tableEvents';
+import { SUN_SHOUT, shoutsBetween } from './table/tableEvents';
 import { topCardOf } from './table/unoTableLayout';
 
 /** Som extra de cada carta especial, além da batida na mesa (RUV-10). */
@@ -30,8 +30,8 @@ export function unoSoundsBetween(previous: UnoView | null, next: UnoView): Sound
     if (extra) sounds.add(extra);
   }
   for (const shout of shoutsBetween(previous, next)) {
-    if (shout.text === SUN_SHOUT) sounds.add('sunCall');
-    if (shout.text === CAUGHT_SHOUT) sounds.add('caught');
+    // Os outros gritos são de quem levou cartas: pego sem avisar ou perdeu um desafio do +4.
+    sounds.add(shout.text === SUN_SHOUT ? 'sunCall' : 'caught');
   }
   if (next.phase.kind !== previous.phase.kind) {
     if (next.phase.kind === 'handOver') sounds.add('handWin');

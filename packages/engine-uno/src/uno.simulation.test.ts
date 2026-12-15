@@ -1,16 +1,28 @@
 /**
  * Simula partidas inteiras de SUN com eventos aleatórios (quedas, prazos, "SUN!", "Pegou!",
- * entradas e saídas) e confere, a cada passo, as regras que nunca podem ser quebradas.
+ * entradas e saídas, cortes, trocas de mão, desafios do +4 e migração de anfitrião) e confere,
+ * a cada passo, as regras que nunca podem ser quebradas.
  */
 import { createSeededRandom, type RandomSource } from '@cah/game-kit';
 import { describe, expect, it } from 'vitest';
 import type { UnoAction } from './actions';
-import { UNO_COLORS, UNO_DECK_SIZE, isWild, type UnoCard, type UnoColor } from './cards';
+import {
+  DRAW_FOUR_AMOUNT,
+  UNO_COLORS,
+  UNO_DECK_SIZE,
+  isWild,
+  type UnoCard,
+  type UnoColor,
+} from './cards';
 import { applyUnoAction } from './game';
-import { isPlayable } from './playable';
-import { UNO_MAX_PLAYERS, type UnoSettings } from './settings';
+import { isIdenticalCard, isPlayable } from './playable';
+import { isInHand } from './players';
+import { restoreUnoGame } from './rules/restore';
+import { needsSwapTarget } from './rules/sevenZero';
+import { UNO_MAX_PLAYERS } from './settings';
 import { topCard, type UnoGameState, type UnoTurn } from './state';
-import { countCards, lobbyWith } from './testing/fixtures';
+import { countCards, lobbyWith, type SettingsOverrides } from './testing/fixtures';
+import { getUnoPlayerView } from './views';
 
 const MAX_STEPS = 20_000;
 const STEP_MS = 60_000;
@@ -18,9 +30,34 @@ const STEP_MS = 60_000;
 const pick = <T>(items: readonly T[], random: RandomSource): T | undefined =>
   items[Math.floor(random() * items.length)];
 
-function playAction(playerId: string, card: UnoCard, random: RandomSource): UnoAction {
+function playAction(
+  state: UnoGameState,
+  playerId: string,
+  card: UnoCard,
+  random: RandomSource,
+): UnoAction {
   const color: UnoColor | undefined = isWild(card) ? pick(UNO_COLORS, random) : undefined;
-  return { type: 'playCard', playerId, cardId: card.id, ...(color ? { color } : {}) };
+  const needsTarget = needsSwapTarget(state.settings.houseRules, card);
+  const others = state.players.filter((p) => p.id !== playerId && isInHand(p));
+  const targetId = needsTarget ? pick(others, random)?.id : undefined;
+  return {
+    type: 'playCard',
+    playerId,
+    cardId: card.id,
+    ...(color ? { color } : {}),
+    ...(targetId ? { targetId } : {}),
+  };
+}
+
+/** Corte (RUC-3): alguém fora da vez com uma carta idêntica à do topo, se houver. */
+function jumpInAction(state: UnoGameState, random: RandomSource): UnoAction | null {
+  if (!state.settings.houseRules.jumpIn || state.phase.kind !== 'turn') return null;
+  const top = topCard(state);
+  for (const player of state.players) {
+    const twin = player.hand.find((card) => isIdenticalCard(card, top));
+    if (twin && player.connected) return playAction(state, player.id, twin, random);
+  }
+  return null;
 }
 
 /** A jogada "normal" de quem tem a vez: joga uma carta válida, ou compra, ou passa. */
@@ -28,21 +65,27 @@ function turnAction(state: UnoGameState, turn: UnoTurn, random: RandomSource): U
   const player = state.players.find((p) => p.id === turn.currentId);
   if (!player?.connected) return { type: 'timeout' };
 
+  if (turn.drawFourChallenge !== null && random() < 0.5) {
+    return { type: 'challengeDrawFour', playerId: player.id };
+  }
   if (turn.drawnCardId !== null) {
     const drawn = player.hand.find((c) => c.id === turn.drawnCardId);
     return drawn && random() < 0.7
-      ? playAction(player.id, drawn, random)
+      ? playAction(state, player.id, drawn, random)
       : { type: 'passTurn', playerId: player.id };
   }
 
   const top = topCard(state);
-  const playable = player.hand.filter((c) => isPlayable(c, top, turn.color, turn.drawPenalty));
+  const { stacking } = state.settings.houseRules;
+  const playable = player.hand.filter((c) =>
+    isPlayable(c, top, turn.color, turn.drawPenalty, stacking),
+  );
   const chosen = pick(playable, random);
   if (chosen && random() < 0.85) {
     if (player.hand.length === 2 && random() < 0.5) {
       return { type: 'callLastCard', playerId: player.id };
     }
-    return playAction(player.id, chosen, random);
+    return playAction(state, player.id, chosen, random);
   }
   return { type: 'drawCard', playerId: player.id };
 }
@@ -66,6 +109,10 @@ function nextAction(state: UnoGameState, random: RandomSource, step: number): Un
   }
   if (chaos < 0.058 && someone) return { type: 'removePlayer', playerId: someone.id };
   if (chaos < 0.08 && someone) return { type: 'callLastCard', playerId: someone.id };
+  if (chaos < 0.2) {
+    const jumpIn = jumpInAction(state, random);
+    if (jumpIn) return jumpIn;
+  }
 
   switch (phase.kind) {
     case 'turn':
@@ -106,7 +153,12 @@ function checkInvariants(state: UnoGameState): void {
   expect([1, -1]).toContain(phase.direction);
   expect(UNO_COLORS).toContain(phase.color);
   expect(phase.drawPenalty).toBeGreaterThanOrEqual(0);
-  if (!state.settings.houseRules.stacking) expect(phase.drawPenalty).toBe(0);
+  const { stacking, wildDrawFourChallenge } = state.settings.houseRules;
+  // Sem acúmulo, só fica pendente o +4 à espera de desafio (RUC-5).
+  if (!stacking) {
+    expect([0, ...(wildDrawFourChallenge ? [DRAW_FOUR_AMOUNT] : [])]).toContain(phase.drawPenalty);
+  }
+  if (phase.drawFourChallenge !== null) expect(phase.drawPenalty).toBeGreaterThan(0);
   if (phase.drawnCardId !== null) {
     expect(current?.hand.some((c) => c.id === phase.drawnCardId)).toBe(true);
   }
@@ -116,16 +168,51 @@ function checkInvariants(state: UnoGameState): void {
   ).toBe(true);
 }
 
-function settingsFor(seed: number): Partial<UnoSettings> {
+function settingsFor(seed: number): SettingsOverrides {
   return {
     scoring: seed % 2 === 0 ? 'points' : 'singleHand',
     targetScore: 200,
-    houseRules: { stacking: seed % 3 !== 0, drawUntilPlayable: seed % 4 < 2 },
+    houseRules: {
+      stacking: seed % 3 !== 0,
+      drawUntilPlayable: seed % 4 < 2,
+      jumpIn: seed % 5 < 3,
+      sevenZero: seed % 2 === 1 || seed % 7 === 0,
+      wildDrawFourChallenge: seed % 3 !== 1,
+    },
   };
 }
 
+/**
+ * Migração (seção 4.4): um jogador conectado assume com a visão dele e os outros voltam,
+ * cada um contando a mão que tinha (às vezes mentindo, com cartas que não eram dele).
+ */
+function migrate(state: UnoGameState, random: RandomSource, now: number): UnoGameState {
+  const heir = pick(
+    state.players.filter((p) => p.connected),
+    random,
+  );
+  if (!heir) return state;
+  let next = restoreUnoGame(getUnoPlayerView(state, heir.id), random);
+  checkInvariants(next);
+  for (const player of state.players.filter((p) => p.id !== heir.id && p.connected)) {
+    const liar = random() < 0.3;
+    const cardIds = liar
+      ? state.pile.drawPile.slice(0, player.hand.length + 2).map((c) => c.id)
+      : player.hand.map((c) => c.id);
+    for (const action of [
+      { type: 'restoreHand', playerId: player.id, cardIds },
+      { type: 'setConnected', playerId: player.id, connected: true },
+    ] as const) {
+      const result = applyUnoAction(next, action, { now, random });
+      if (result.ok) next = result.state;
+      checkInvariants(next);
+    }
+  }
+  return next;
+}
+
 describe('simulação de partidas', () => {
-  it.each(Array.from({ length: 40 }, (_, i) => i + 1))(
+  it.each(Array.from({ length: 60 }, (_, i) => i + 1))(
     'semente %i: regras se mantêm e a partida termina',
     (seed) => {
       const random = createSeededRandom(seed);
@@ -133,6 +220,10 @@ describe('simulação de partidas', () => {
       let finished = false;
 
       for (let step = 0; step < MAX_STEPS && !finished; step++) {
+        if (random() < 0.002) {
+          state = migrate(state, random, step * STEP_MS);
+          continue;
+        }
         const action = nextAction(state, random, step);
         const result = applyUnoAction(state, action, { now: step * STEP_MS, random });
         if (result.ok) state = result.state;

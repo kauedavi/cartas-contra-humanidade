@@ -48,6 +48,9 @@ export const unoSettingsSchema = z.object({
   houseRules: z.object({
     stacking: z.boolean(),
     drawUntilPlayable: z.boolean(),
+    jumpIn: z.boolean(),
+    sevenZero: z.boolean(),
+    wildDrawFourChallenge: z.boolean(),
   }),
 }) satisfies z.ZodType<UnoSettings>;
 
@@ -59,14 +62,24 @@ const unoIntent = <Shape extends z.ZodRawShape>(shape: Shape) =>
 
 /** O que um jogador do SUN pode pedir. O autor é sempre deduzido da conexão, nunca enviado. */
 export const unoIntentSchema = z.discriminatedUnion('type', [
-  /** Descarta uma carta; `color` só nos coringas (o motor confere). */
-  unoIntent({ type: z.literal('playCard'), cardId: idSchema, color: unoColorSchema.optional() }),
+  /**
+   * Descarta uma carta (também fora da vez, no Corte). `color` só nos coringas e `targetId`
+   * só no 7 com a regra 7 e 0: o motor confere.
+   */
+  unoIntent({
+    type: z.literal('playCard'),
+    cardId: idSchema,
+    color: unoColorSchema.optional(),
+    targetId: idSchema.optional(),
+  }),
   unoIntent({ type: z.literal('drawCard') }),
   unoIntent({ type: z.literal('passTurn') }),
   /** Grita "SUN!". */
   unoIntent({ type: z.literal('callLastCard') }),
   /** "Pegou!": aponta quem ficou com 1 carta sem avisar. */
   unoIntent({ type: z.literal('catchLastCard'), targetId: idSchema }),
+  /** Desafia o +4 recebido. */
+  unoIntent({ type: z.literal('challengeDrawFour') }),
 ]);
 export type UnoIntent = z.infer<typeof unoIntentSchema>;
 
@@ -90,6 +103,7 @@ const unoPhaseViewSchema = z.discriminatedUnion('kind', [
     deadline: timestampSchema.nullable(),
     drawPenalty: cardCount,
     lastCardRisk: idSchema.nullable(),
+    drawFourBy: idSchema.nullable(),
     drawnCardId: idSchema.nullable(),
   }),
   z.object({

@@ -75,6 +75,26 @@ export function UnoSettingsPanel({ settings, onChange }: UnoSettingsPanelProps) 
             update({ houseRules: { ...houseRules, drawUntilPlayable } })
           }
         />
+        <RuleToggle
+          label="Corte"
+          hint="Quem tiver uma carta idêntica à da mesa (mesma cor e número ou símbolo) joga fora da vez, e a vez segue dele."
+          checked={houseRules.jumpIn}
+          onChange={(jumpIn) => update({ houseRules: { ...houseRules, jumpIn } })}
+        />
+        <RuleToggle
+          label="7 e 0"
+          hint="Jogar um 7 troca sua mão com a de quem você escolher; jogar um 0 passa todas as mãos no sentido do jogo."
+          checked={houseRules.sevenZero}
+          onChange={(sevenZero) => update({ houseRules: { ...houseRules, sevenZero } })}
+        />
+        <RuleToggle
+          label="Desafio do +4"
+          hint="O +4 só vale sem carta da cor da mesa. Quem recebe pode desafiar: se era blefe, quem jogou compra 4; se não era, quem desafiou compra 6."
+          checked={houseRules.wildDrawFourChallenge}
+          onChange={(wildDrawFourChallenge) =>
+            update({ houseRules: { ...houseRules, wildDrawFourChallenge } })
+          }
+        />
       </fieldset>
     </LobbyPanel>
   );

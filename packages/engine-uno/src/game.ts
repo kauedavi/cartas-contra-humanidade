@@ -4,8 +4,10 @@ import { removePlayer, setConnected } from './rules/connection';
 import { drawCard, passTurn } from './rules/draw';
 import { startNextHand } from './rules/hand';
 import { callLastCard, catchLastCard } from './rules/lastCard';
+import { challengeDrawFour } from './rules/challenge';
 import { addPlayer, resetToLobby, startGame, updateSettings } from './rules/lobby';
 import { playCard } from './rules/play';
+import { restoreHand } from './rules/restore';
 import { timeout } from './rules/timeout';
 import type { ActionContext, UnoGameState } from './state';
 
@@ -31,7 +33,13 @@ export function applyUnoAction(
     case 'startGame':
       return startGame(state, ctx);
     case 'playCard':
-      return playCard(state, action.playerId, action.cardId, action.color, ctx);
+      return playCard(
+        state,
+        action.playerId,
+        action.cardId,
+        { color: action.color, targetId: action.targetId },
+        ctx,
+      );
     case 'drawCard':
       return drawCard(state, action.playerId, ctx);
     case 'passTurn':
@@ -40,6 +48,10 @@ export function applyUnoAction(
       return callLastCard(state, action.playerId);
     case 'catchLastCard':
       return catchLastCard(state, action.playerId, action.targetId, ctx);
+    case 'challengeDrawFour':
+      return challengeDrawFour(state, action.playerId, ctx);
+    case 'restoreHand':
+      return restoreHand(state, action.playerId, action.cardIds, ctx);
     case 'timeout':
       return timeout(state, ctx);
     case 'startNextHand':

@@ -51,6 +51,11 @@ describe('jogadas do SUN', () => {
     { type: 'intent', intent: { game: 'uno', type: 'passTurn' } },
     { type: 'intent', intent: { game: 'uno', type: 'callLastCard' } },
     { type: 'intent', intent: { game: 'uno', type: 'catchLastCard', targetId: 'p2' } },
+    {
+      type: 'intent',
+      intent: { game: 'uno', type: 'playCard', cardId: 'cyan-7-a', targetId: 'p3' },
+    },
+    { type: 'intent', intent: { game: 'uno', type: 'challengeDrawFour' } },
   ])('aceita $intent.type', (message) => {
     expect(parseClientMessage(encodeMessage(message))).toEqual({ ok: true, message });
   });
@@ -59,6 +64,7 @@ describe('jogadas do SUN', () => {
     ['cor que não existe', { game: 'uno', type: 'playCard', cardId: 'wild-a', color: 'red' }],
     ['carta sem id', { game: 'uno', type: 'playCard' }],
     ['"Pegou!" sem dizer quem', { game: 'uno', type: 'catchLastCard' }],
+    ['alvo da troca vazio', { game: 'uno', type: 'playCard', cardId: 'cyan-7-a', targetId: '' }],
     ['jogada do CAH marcada como SUN', { game: 'uno', type: 'revealNext' }],
     ['jogada do SUN marcada como CAH', { game: 'cah', type: 'drawCard' }],
   ])('recusa jogada inválida: %s', (_, intent) => {
@@ -112,6 +118,14 @@ describe('visão do SUN', () => {
     ['cor que não existe', (v) => ({ ...v, hand: [{ id: 'x', kind: 'reverse', color: 'red' }] })],
     ['mão maior que o baralho', (v) => ({ ...v, hand: Array(UNO_DECK_SIZE + 1).fill(v.hand[0]) })],
     ['sentido inválido', (v) => ({ ...v, phase: { ...v.phase, direction: 2 } })],
+    [
+      'regras da casa de antes da versão 12',
+      (v) => ({
+        ...v,
+        settings: { ...v.settings, houseRules: { stacking: true, drawUntilPlayable: true } },
+      }),
+    ],
+    ['desafio do +4 sem dizer quem jogou', (v) => ({ ...v, phase: { ...v.phase, drawFourBy: 3 } })],
     [
       'regras sem as regras da casa',
       (v) => ({ ...v, settings: { ...v.settings, houseRules: undefined } }),

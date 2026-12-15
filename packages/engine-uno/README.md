@@ -10,7 +10,7 @@ Igual ao motor do CAH: uma **função pura** recebe o estado e uma ação e devo
 ```ts
 import { applyUnoAction, createUnoGame, getUnoPlayerView } from '@cah/engine-uno';
 
-let state = createUnoGame(); // fase "lobby", com Acumular e Comprar até poder ligadas
+let state = createUnoGame(); // fase "lobby", com Acumular e Comprar até poder ligadas (as outras regras da casa, desligadas)
 const ctx = { now: Date.now(), random: Math.random }; // relógio e sorte vêm de fora
 
 const result = applyUnoAction(state, { type: 'playCard', playerId: 'p1', cardId: 'pink-7-a' }, ctx);
@@ -38,20 +38,22 @@ importados no mesmo arquivo (`protocol`, `host`).
 
 ## Ações
 
-| Ação                         | Quem envia | O que faz                                                                         |
-| ---------------------------- | ---------- | --------------------------------------------------------------------------------- |
-| `addPlayer`, `removePlayer`  | anfitrião  | Entra (no meio: assiste até a próxima mão) ou sai (as cartas vão para o descarte) |
-| `setConnected`               | anfitrião  | Queda ou volta. Quem cai é pulado; na própria vez, tem 10 s de folga.             |
-| `updateSettings`             | anfitrião  | Pontuação, meta, tempo por vez e regras da casa (só no lobby).                    |
-| `startGame`                  | anfitrião  | Embaralha, dá 7 cartas, vira uma carta numérica e sorteia quem começa.            |
-| `playCard { cardId, color }` | jogador    | Descarta. `color` só nos coringas.                                                |
-| `drawCard`                   | jogador    | Compra 1 (ou até poder jogar) ou paga o acúmulo de +2/+4.                         |
-| `passTurn`                   | jogador    | Guarda a carta comprada e passa.                                                  |
-| `callLastCard`               | jogador    | "SUN!" (com 2 cartas na própria vez ou com 1 carta).                              |
-| `catchLastCard { targetId }` | jogador    | "Pegou!": quem esqueceu o "SUN!" compra 2.                                        |
-| `timeout`                    | anfitrião  | Prazo estourado: compra pelo jogador e passa (ou pula quem caiu).                 |
-| `startNextHand`              | anfitrião  | Sai do resultado da mão e começa a próxima.                                       |
-| `resetToLobby`               | anfitrião  | Nova partida com os mesmos jogadores e configurações.                             |
+| Ação                                   | Quem envia | O que faz                                                                                               |
+| -------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
+| `addPlayer`, `removePlayer`            | anfitrião  | Entra (no meio: assiste até a próxima mão) ou sai (as cartas vão para o descarte)                       |
+| `setConnected`                         | anfitrião  | Queda ou volta. Quem cai é pulado; na própria vez, tem 10 s de folga.                                   |
+| `updateSettings`                       | anfitrião  | Pontuação, meta, tempo por vez e regras da casa (só no lobby).                                          |
+| `startGame`                            | anfitrião  | Embaralha, dá 7 cartas, vira uma carta numérica e sorteia quem começa.                                  |
+| `playCard { cardId, color, targetId }` | jogador    | Descarta. `color` só nos coringas; `targetId` só no 7 com a regra 7 e 0. Com o Corte, vale fora da vez. |
+| `drawCard`                             | jogador    | Compra 1 (ou até poder jogar) ou paga o acúmulo de +2/+4.                                               |
+| `passTurn`                             | jogador    | Guarda a carta comprada e passa.                                                                        |
+| `callLastCard`                         | jogador    | "SUN!" (com 2 cartas na própria vez ou com 1 carta).                                                    |
+| `catchLastCard { targetId }`           | jogador    | "Pegou!": quem esqueceu o "SUN!" compra 2.                                                              |
+| `challengeDrawFour`                    | jogador    | Desafia o +4 recebido (regra Desafio do +4).                                                            |
+| `timeout`                              | anfitrião  | Prazo estourado: compra pelo jogador e passa (ou pula quem caiu).                                       |
+| `startNextHand`                        | anfitrião  | Sai do resultado da mão e começa a próxima.                                                             |
+| `restoreHand { cardIds }`              | anfitrião  | Migração: devolve a mão de quem voltou (só cartas do monte, no máximo as que tinha).                    |
+| `resetToLobby`                         | anfitrião  | Nova partida com os mesmos jogadores e configurações.                                                   |
 
 ## Arquivos
 
@@ -67,18 +69,34 @@ src/
 ├── players.ts       UnoPlayer e utilitários
 ├── settings.ts      configurações, limites e validação
 ├── rules/           lobby, hand (início e fim da mão), turn (ordem da vez), play, draw,
-│                    lastCard ("SUN!"/"Pegou!"), timeout, connection, pause, deck (compras)
+│                    lastCard ("SUN!"/"Pegou!"), timeout, connection, pause, deck (compras),
+│                    jumpIn (Corte), sevenZero (7 e 0), challenge (Desafio do +4),
+│                    restore (migração de anfitrião: restoreUnoGame e restoreHand)
 └── testing/         utilitários de teste, como `rigged` (monta uma mão com cartas escolhidas)
 ```
 
 ## Garantias testadas
 
-Além dos testes de cada regra, `uno.simulation.test.ts` joga **40 partidas completas** (2 a 10 jogadores, com
-e sem as regras da casa) com eventos aleatórios (quedas, prazos, "SUN!", "Pegou!", gente entrando e saindo) e
+Além dos testes de cada regra, `uno.simulation.test.ts` joga **60 partidas completas** (2 a 10 jogadores, com
+combinações das 5 regras da casa) com eventos aleatórios (quedas, prazos, "SUN!", "Pegou!", gente entrando e
+saindo, cortes, trocas de mão, desafios do +4 e migrações de anfitrião com mãos verdadeiras e inventadas) e
 confere a cada passo que:
 
 - as 108 cartas existem exatamente uma vez (mãos + monte + descarte);
 - o jogador da vez está na mão e conectado (ou na folga de quem caiu);
-- o sentido é 1 ou −1, a cor é válida e o acúmulo nunca é negativo (e é sempre 0 sem a regra Acumular);
+- o sentido é 1 ou −1, a cor é válida e o acúmulo nunca é negativo (sem a regra Acumular, só fica pendente o +4
+  à espera de desafio);
 - quem espera a próxima mão não tem cartas;
 - toda partida termina.
+
+## Regras da casa
+
+As cinco regras da seção 2.4 do plano, escolhidas pelo anfitrião no lobby:
+
+| Regra                 | Padrão    | Onde                 | Resumo                                                                                                                       |
+| --------------------- | --------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Acumular (RUC-1)      | ligada    | `rules/play.ts`      | +2 sobre +2, +4 sobre +2 ou +4; quem não responde compra o total.                                                            |
+| Comprar até poder     | ligada    | `rules/deck.ts`      | Compra até sair uma carta que serve.                                                                                         |
+| Corte (RUC-3)         | desligada | `rules/jumpIn.ts`    | Carta idêntica à do topo (sem coringas) entra fora da vez; a vez segue de quem cortou.                                       |
+| 7 e 0 (RUC-4)         | desligada | `rules/sevenZero.ts` | 7 troca de mão com o alvo escolhido; 0 passa todas as mãos no sentido do jogo.                                               |
+| Desafio do +4 (RUC-5) | desligada | `rules/challenge.ts` | +4 ilegal (tinha a cor da mesa): quem jogou compra 4. Legal: quem desafiou compra o acúmulo + 2. Desafiar encerra o acúmulo. |

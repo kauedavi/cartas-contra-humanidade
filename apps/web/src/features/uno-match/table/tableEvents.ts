@@ -1,4 +1,11 @@
-import { LAST_CARD_PENALTY, type UnoCard } from '@cah/engine-uno';
+import {
+  CHALLENGE_FAIL_PENALTY,
+  DRAW_FOUR_AMOUNT,
+  LAST_CARD_PENALTY,
+  ROTATE_HANDS_VALUE,
+  SWAP_HANDS_VALUE,
+  type UnoCard,
+} from '@cah/engine-uno';
 import type { UnoView } from '@cah/protocol';
 import { VISIBLE_DISCARDS, topCardOf } from './unoTableLayout';
 
@@ -45,6 +52,8 @@ export interface DrawFlight {
 export function drawFlightsBetween(previous: UnoView | null, next: UnoView): readonly DrawFlight[] {
   if (!previous || next.phase.kind !== 'turn') return [];
   const isNewHand = previous.handNumber !== next.handNumber;
+  // Um 7 ou um 0 com a regra 7 e 0 troca mãos: ninguém comprou nada.
+  if (!isNewHand && wasHandExchange(previous, next)) return [];
   return next.players.flatMap((player): DrawFlight[] => {
     const before = previous.players.find((p) => p.id === player.id);
     // Quem acabou de entrar recebe a mão de uma vez: não é uma "compra".
@@ -62,10 +71,18 @@ export interface Shout {
 
 export const SUN_SHOUT = 'SUN! ☀';
 export const CAUGHT_SHOUT = `Esqueci! +${LAST_CARD_PENALTY}`;
+/** Desafio do +4: quem jogou um +4 ilegal foi pego no blefe. */
+export const BLUFF_SHOUT = `Blefei! +${DRAW_FOUR_AMOUNT}`;
+/** Desafio do +4: quem desafiou um +4 legal paga mais caro. */
+export const challengeFailedShout = (count: number) => `Desafiei errado! +${count}`;
 
-/** Quem gritou "SUN!" ou foi pego sem avisar entre as duas visões (RUV-7). */
+/** Quem gritou "SUN!", foi pego sem avisar ou perdeu um desafio do +4 entre as duas visões. */
 export function shoutsBetween(previous: UnoView | null, next: UnoView): readonly Shout[] {
   if (!previous || previous.handNumber !== next.handNumber) return [];
+  return [...lastCardShouts(previous, next), ...challengeShouts(previous, next)];
+}
+
+function lastCardShouts(previous: UnoView, next: UnoView): readonly Shout[] {
   const risk = previous.phase.kind === 'turn' ? previous.phase.lastCardRisk : null;
   return next.players.flatMap((player): Shout[] => {
     const before = previous.players.find((p) => p.id === player.id);
@@ -76,4 +93,36 @@ export function shoutsBetween(previous: UnoView | null, next: UnoView): readonly
     const wasCaught = risk === player.id && player.handSize === before.handSize + LAST_CARD_PENALTY;
     return wasCaught ? [{ playerId: player.id, text: CAUGHT_SHOUT }] : [];
   });
+}
+
+/**
+ * Resultado de um desafio do +4 (RUC-5): só a mão de quem perdeu cresce, e na conta exata
+ * (pagar o +4 sem desafiar faz o alvo comprar só o acúmulo).
+ */
+function challengeShouts(previous: UnoView, next: UnoView): readonly Shout[] {
+  const before = previous.phase;
+  if (before.kind !== 'turn' || before.drawFourBy === null) return [];
+  const grew = (playerId: string) => {
+    const was = previous.players.find((p) => p.id === playerId)?.handSize ?? 0;
+    const is = next.players.find((p) => p.id === playerId)?.handSize ?? 0;
+    return is - was;
+  };
+  if (grew(before.drawFourBy) === DRAW_FOUR_AMOUNT) {
+    return [{ playerId: before.drawFourBy, text: BLUFF_SHOUT }];
+  }
+  const cost = before.drawPenalty + CHALLENGE_FAIL_PENALTY;
+  return grew(before.currentId) === cost
+    ? [{ playerId: before.currentId, text: challengeFailedShout(cost) }]
+    : [];
+}
+
+/** O topo virou um 7 ou um 0 com a regra 7 e 0 ligada (as mãos mudaram de dono)? */
+function wasHandExchange(previous: UnoView, next: UnoView): boolean {
+  const top = topCardOf(next);
+  if (!next.settings.houseRules.sevenZero || !top || top.id === topCardOf(previous)?.id) {
+    return false;
+  }
+  return (
+    top.kind === 'number' && (top.value === SWAP_HANDS_VALUE || top.value === ROTATE_HANDS_VALUE)
+  );
 }

@@ -15,12 +15,17 @@ export type UnoAction =
   | { readonly type: 'setConnected'; readonly playerId: PlayerId; readonly connected: boolean }
   | { readonly type: 'updateSettings'; readonly settings: UnoSettings }
   | { readonly type: 'startGame' }
-  /** Descarta uma carta. `color` é obrigatório nos coringas e proibido nas outras (RU-05). */
+  /**
+   * Descarta uma carta. `color` é obrigatório nos coringas e proibido nas outras (RU-05);
+   * `targetId` é obrigatório no 7 com a regra 7 e 0 (RUC-4) e proibido nas outras.
+   * Com o Corte (RUC-3), pode vir de quem não tem a vez.
+   */
   | {
       readonly type: 'playCard';
       readonly playerId: PlayerId;
       readonly cardId: UnoCardId;
       readonly color?: UnoColor;
+      readonly targetId?: PlayerId;
     }
   /** Compra 1 carta (ou até poder jogar, com RUC-2), ou paga o acúmulo de +2/+4 (RUC-1). */
   | { readonly type: 'drawCard'; readonly playerId: PlayerId }
@@ -30,9 +35,17 @@ export type UnoAction =
   | { readonly type: 'callLastCard'; readonly playerId: PlayerId }
   /** "Pegou!": aponta quem ficou com 1 carta sem avisar. */
   | { readonly type: 'catchLastCard'; readonly playerId: PlayerId; readonly targetId: PlayerId }
+  /** Desafia o +4 recebido (RUC-5). */
+  | { readonly type: 'challengeDrawFour'; readonly playerId: PlayerId }
   /** O anfitrião avisa que o prazo da vez acabou. */
   | { readonly type: 'timeout' }
   | { readonly type: 'startNextHand' }
+  /** Migração (seção 4.4): a mão que o jogador diz que tinha com o anfitrião anterior. */
+  | {
+      readonly type: 'restoreHand';
+      readonly playerId: PlayerId;
+      readonly cardIds: readonly UnoCardId[];
+    }
   | { readonly type: 'resetToLobby' };
 
 export type UnoActionType = UnoAction['type'];

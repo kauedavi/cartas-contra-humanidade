@@ -17,8 +17,8 @@ function ExternalLink({ link }: { link: CreditLink }) {
 }
 
 /**
- * Créditos (RD-04): origem e licença das cartas, a natureza do projeto (fã, sem fins
- * comerciais) e as bibliotecas usadas. Janela nativa: prende o foco e fecha com Esc.
+ * Créditos (RD-04): origem e licença das cartas, a origem das regras e do visual do SUN, a
+ * natureza do projeto (fã, sem fins comerciais) e as bibliotecas usadas. Janela nativa: prende o foco e fecha com Esc.
  */
 export function CreditsDialog({ onClose }: CreditsDialogProps) {
   const dialog = useModalDialog();
@@ -45,6 +45,15 @@ export function CreditsDialog({ onClose }: CreditsDialogProps) {
           <p>
             Tradução e adaptação para o português: <ExternalLink link={CARD_CREDITS.translation} />,
             sob a mesma licença.
+          </p>
+        </section>
+
+        <section className={styles.section} aria-labelledby="credits-sun">
+          <h3 id="credits-sun">SUN</h3>
+          <p>
+            Regras de jogos tradicionais de descarte, como o Mau-Mau e o Crazy Eights. O nome, as
+            cartas e o visual foram criados para este projeto e são desenhados em código. Sem
+            ligação com o UNO nem com a Mattel.
           </p>
         </section>
 

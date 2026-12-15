@@ -251,9 +251,12 @@ describe('regras e comandos do SUN', () => {
     expect(unoView(host).settings).toEqual(before);
   });
 
-  it('sem como recuperar as mãos, a migração volta a sala ao lobby com os mesmos jogadores', () => {
+  it('na migração, a mão continua e cada um recupera as próprias cartas ao voltar (RU-24)', () => {
     const { network, players } = unoRoom(['Ana', 'Bia'], { turnSeconds: 45 });
     const [ana, bia] = players;
+    const handOfAna = unoView(ana!.session).hand;
+    const handOfBia = unoView(bia!.session).hand;
+    const before = turnOf(ana!.session);
     const snapshot = ana!.session.getSnapshot();
     const restore = { view: viewOf(ana!.session), skins: snapshot.skins, chat: [] };
     network.crashHost(ROOM);
@@ -265,17 +268,23 @@ describe('regras e comandos do SUN', () => {
       host: { playerId: 'id-Ana', name: 'Ana' },
       restore,
     });
+    expect(unoView(newHost).phase.kind).toBe('waitingForPlayers');
     bia!.transport.simulateReconnect();
 
     const view = unoView(bia!.session);
-    expect(view.phase.kind).toBe('lobby');
-    expect(view.settings.turnSeconds).toBe(45);
-    expect(view.players.map((p) => [p.name, p.connected])).toEqual([
-      ['Anfitrião', false],
-      ['Ana', true],
-      ['Bia', true],
-    ]);
     expect(bia!.session.getSnapshot().hostId).toBe('id-Ana');
+    expect(view.hand).toEqual(handOfBia);
+    expect(unoView(newHost).hand).toEqual(handOfAna);
+    expect(view.settings.turnSeconds).toBe(45);
+    // O anfitrião antigo continua na mão (com a contagem de cartas), mas é pulado até voltar.
+    expect(view.players.map((p) => [p.name, p.connected, p.handSize])).toEqual([
+      ['Anfitrião', false, UNO_HAND_SIZE],
+      ['Ana', true, handOfAna.length],
+      ['Bia', true, handOfBia.length],
+    ]);
+    const after = turnOf(bia!.session);
+    expect(after).toMatchObject({ color: before.color, topCard: before.topCard });
+    expect(after.currentId).not.toBe('host');
     newHost.leave();
   });
 });

@@ -4,32 +4,48 @@ import { isPlayable } from '../playable';
 import { findPlayer, updatePlayer, type PlayerId } from '../players';
 import { fail, ok, type UnoActionResult, type UnoError } from '../result';
 import { topCard, type ActionContext, type UnoGameState, type UnoTurn } from '../state';
+import { isLegalDrawFour } from './challenge';
 import { giveCards } from './deck';
 import { finishHand } from './hand';
-import { advanceTurn, closeLastCardWindow, playerAfter, requireTurn, turnOrder } from './turn';
+import { turnForPlay } from './jumpIn';
+import { applyHandExchange, resolveSwapTarget } from './sevenZero';
+import { advanceTurn, closeLastCardWindow, playerAfter, turnOrder } from './turn';
 
 /** Com 2 jogadores, Inverter funciona como Pular (seção 2.1). */
 const HEADS_UP_PLAYERS = 2;
 
-/** Descarta uma carta da mão (RU-04, RU-05) e aplica o efeito dela (RU-07). */
+/** O que vem junto com a carta: a cor do coringa (RU-05) e o alvo do 7 (RUC-4). */
+export interface PlayChoices {
+  readonly color?: UnoColor;
+  readonly targetId?: PlayerId;
+}
+
+/**
+ * Descarta uma carta da mão (RU-04, RU-05) e aplica o efeito dela (RU-07). Com o Corte
+ * (RUC-3), quem tem uma carta idêntica à do topo pode jogar fora da vez.
+ */
 export function playCard(
   state: UnoGameState,
   playerId: PlayerId,
   cardId: UnoCardId,
-  chosenColor: UnoColor | undefined,
+  choices: PlayChoices,
   ctx: ActionContext,
 ): UnoActionResult {
-  const turn = requireTurn(state, playerId);
-  if (typeof turn === 'string') return fail(turn);
-
+  const { phase } = state;
+  if (phase.kind !== 'turn') return fail('wrong-phase');
   const player = findPlayer(state.players, playerId);
   const card = player?.hand.find((c) => c.id === cardId);
+  const turn = turnForPlay(state, phase, playerId, card);
+  if (typeof turn === 'string') return fail(turn);
   if (!player || !card) return fail('card-not-in-hand');
   if (turn.drawnCardId !== null && turn.drawnCardId !== cardId) return fail('only-drawn-card');
 
-  const resolved = resolveColor(card, chosenColor);
+  const resolved = resolveColor(card, choices.color);
   if ('error' in resolved) return fail(resolved.error);
-  if (!isPlayable(card, topCard(state), turn.color, turn.drawPenalty)) {
+  const swap = resolveSwapTarget(state, card, playerId, choices.targetId);
+  if ('error' in swap) return fail(swap.error);
+  const { stacking } = state.settings.houseRules;
+  if (!isPlayable(card, topCard(state), turn.color, turn.drawPenalty, stacking)) {
     return fail(turn.drawPenalty > 0 ? 'penalty-pending' : 'card-not-playable');
   }
 
@@ -43,12 +59,18 @@ export function playCard(
     ...closeLastCardWindow(turn),
     color: resolved.color,
     drawnCardId: null,
+    drawFourChallenge: null,
     // Ficou com 1 carta sem ter avisado: os outros podem apertar "Pegou!" (RU-08).
     lastCardRisk: hand.length === 1 && !player.calledLastCard ? playerId : null,
   };
 
   if (hand.length === 0) return ok(finishHand(discarded, played, card, ctx));
-  return ok(applyCardEffect(discarded, played, card, ctx));
+  const exchanged = applyHandExchange(discarded, card, playerId, swap.targetId, turn.direction);
+  // Depois de uma troca de mãos ninguém pode ser pego: as cartas não foram escolha dele.
+  const afterExchange = exchanged === discarded ? played : { ...played, lastCardRisk: null };
+  return ok(
+    applyCardEffect(exchanged, afterExchange, card, ctx, isLegalDrawFour(hand, turn.color)),
+  );
 }
 
 /** Coringa exige a cor escolhida; as outras cartas ficam com a própria cor. */
@@ -65,6 +87,7 @@ function applyCardEffect(
   turn: UnoTurn,
   card: UnoCard,
   ctx: ActionContext,
+  wasLegalDrawFour: boolean,
 ): UnoGameState {
   switch (card.kind) {
     case 'number':
@@ -78,8 +101,18 @@ function applyCardEffect(
       return advanceTurn(state, reversed, ctx, actsAsSkip ? 2 : 1);
     }
     case 'drawTwo':
-    case 'wildDrawFour':
       return applyDrawPenalty(state, turn, turn.drawPenalty + drawAmount(card), ctx);
+    case 'wildDrawFour': {
+      const total = turn.drawPenalty + drawAmount(card);
+      if (!state.settings.houseRules.wildDrawFourChallenge) {
+        return applyDrawPenalty(state, turn, total, ctx);
+      }
+      // RUC-5: o alvo recebe o +4 pendente e decide entre pagar (ou responder) e desafiar.
+      const next = advanceTurn(state, { ...turn, drawPenalty: total }, ctx);
+      if (next.phase.kind !== 'turn') return next;
+      const challenge = { playedBy: turn.currentId, wasLegal: wasLegalDrawFour };
+      return { ...next, phase: { ...next.phase, drawFourChallenge: challenge } };
+    }
   }
 }
 

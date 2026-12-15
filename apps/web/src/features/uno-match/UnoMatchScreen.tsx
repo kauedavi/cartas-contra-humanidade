@@ -20,11 +20,12 @@ import { HandResult } from './components/HandResult';
 import { SunFanHand } from './components/SunFanHand';
 import { SunHand } from './components/SunHand';
 import { TableCenter } from './components/TableCenter';
+import { TargetPicker } from './components/TargetPicker';
 import { TurnActions } from './components/TurnActions';
 import { TurnInfo } from './components/TurnInfo';
 import { TurnStatus } from './components/TurnStatus';
 import { UnoBadge } from './components/UnoBadge';
-import { turnOf } from './unoMatchView';
+import { swapTargets, turnOf } from './unoMatchView';
 import { unoSoundsBetween } from './unoSounds';
 import { useUnoPlay } from './useUnoPlay';
 import styles from './UnoMatchScreen.module.css';
@@ -79,6 +80,11 @@ export function UnoMatchScreen({
       drawPenalty={turn?.drawPenalty ?? 0}
       onPass={play.pass}
       onCallSun={play.callSun}
+      challenge={
+        play.challenge && turn?.drawFourBy
+          ? { name: nameOf(view.players, turn.drawFourBy), onChallenge: play.challenge }
+          : undefined
+      }
       catchTarget={
         play.catchTarget
           ? {
@@ -163,6 +169,14 @@ export function UnoMatchScreen({
 
       {play.wildCard && (
         <ColorPicker card={play.wildCard} onChoose={play.chooseColor} onCancel={play.cancelColor} />
+      )}
+      {play.swapCard && (
+        <TargetPicker
+          card={play.swapCard}
+          targets={swapTargets(view)}
+          onChoose={play.chooseTarget}
+          onCancel={play.cancelTarget}
+        />
       )}
       {lastError && <ErrorToast key={lastError} message={UNO_ERROR_TEXT[lastError]} />}
     </div>
