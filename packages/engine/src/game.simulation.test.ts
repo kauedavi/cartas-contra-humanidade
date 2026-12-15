@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameAction } from './actions';
 import { applyAction } from './game';
-import { createSeededRandom, shuffle, type RandomSource } from './random';
+import { createSeededRandom, shuffle, type RandomSource } from '@cah/game-kit';
 import { HAND_SIZE, MAX_PLAYERS } from './settings';
 import type { GameState } from './state';
 import { TEST_DECK, countCards, lobbyWith } from './testing/fixtures';

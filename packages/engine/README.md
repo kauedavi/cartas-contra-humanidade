@@ -1,6 +1,7 @@
 # @cah/engine — Regras do jogo
 
-**Camada 0 (núcleo).** Não depende de nenhum outro pacote, nem de React, rede ou navegador.
+**Camada 0 (núcleo).** Só depende do `@cah/game-kit` (aleatoriedade, montes e `Result`, comuns aos motores),
+nunca de React, rede ou navegador. As peças do game-kit são reexportadas pelo `index.ts`.
 
 ## Como funciona
 
@@ -60,9 +61,7 @@ src/
 ├── result.ts        ActionResult e os códigos de erro (GameError)
 ├── views.ts         getPlayerView: o que cada jogador pode ver
 ├── players.ts       Player e utilitários
-├── pile.ts          monte de compra + descarte (reembaralha quando acaba)
 ├── cards.ts         tipos de carta + fillBlackCard (monta a frase)
-├── random.ts        shuffle + gerador com semente
 ├── settings.ts      configurações, limites e validação
 ├── rules/           uma regra por arquivo: lobby, round, czar, play, judge, connection, timeout
 └── testing/         utilitários de teste (não exportados)

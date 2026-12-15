@@ -1,0 +1,83 @@
+import {
+  applyAction,
+  createGame,
+  getPlayerView,
+  restoreGame,
+  type Deck,
+  type GameAction,
+  type GameSettings,
+  type GameState,
+  type PlayerId,
+} from '@cah/engine';
+import type { PlayerIntent } from '@cah/protocol';
+import type { GameAdapter } from '../game-adapter';
+import type { HostTiming, TimerPlan } from '../phase-timers';
+
+export interface CahGameOptions {
+  /** Pacotes de cartas disponíveis (o anfitrião não conhece baralhos específicos). */
+  readonly decks: readonly Deck[];
+  /** Regras iniciais da sala; sem elas, valem as padrão do motor. */
+  readonly settings?: GameSettings;
+}
+
+/** Adaptador do Cartas Contra a Humanidade para o anfitrião genérico. */
+export function cahGame({ decks, settings }: CahGameOptions): GameAdapter<GameState, GameAction> {
+  return {
+    kind: 'cah',
+    create: () => createGame(decks, settings),
+    restore: (view, random) => restoreGame(decks, view, random),
+    apply: applyAction,
+    viewFor: (state, playerId) => ({ ...getPlayerView(state, playerId), game: 'cah' }),
+    players: (state) => state.players,
+    isInLobby: (state) => state.phase.kind === 'lobby',
+    nextTimer,
+    fromIntent,
+    // Os comandos do anfitrião têm a mesma forma das ações do motor do CAH.
+    fromCommand: (command) => command,
+    actions: {
+      addPlayer: (playerId, name) => ({ type: 'addPlayer', playerId, name }),
+      removePlayer: (playerId) => ({ type: 'removePlayer', playerId }),
+      setConnected: (playerId, connected) => ({ type: 'setConnected', playerId, connected }),
+      restoreHand: (playerId, cardIds) => ({ type: 'restoreHand', playerId, cardIds }),
+    },
+  };
+}
+
+/** Estouro de prazo (`timeout`) e próxima rodada depois do resultado (`startNextRound`). */
+function nextTimer(
+  state: GameState,
+  timing: HostTiming,
+  now: number,
+): TimerPlan<GameAction> | null {
+  const { phase } = state;
+  if ((phase.kind === 'playing' || phase.kind === 'judging') && phase.deadline !== null) {
+    return {
+      key: `${phase.kind}:${phase.round.number}:${phase.deadline}`,
+      at: phase.deadline,
+      action: { type: 'timeout' },
+    };
+  }
+  if (phase.kind === 'roundOver') {
+    return {
+      key: `roundOver:${phase.round.number}`,
+      at: now + timing.roundResultMs,
+      action: { type: 'startNextRound' },
+    };
+  }
+  return null;
+}
+
+function fromIntent(playerId: PlayerId, intent: PlayerIntent): GameAction {
+  switch (intent.type) {
+    case 'playCards':
+      return { type: 'playCards', playerId, cardIds: intent.cardIds };
+    case 'revealNext':
+      return { type: 'revealNext', playerId };
+    case 'chooseWinner':
+      return { type: 'chooseWinner', playerId, answerIndex: intent.answerIndex };
+    case 'vote':
+      return { type: 'vote', playerId, answerIndex: intent.answerIndex };
+    case 'rebootHand':
+      return { type: 'rebootHand', playerId, cardIds: intent.cardIds };
+  }
+}

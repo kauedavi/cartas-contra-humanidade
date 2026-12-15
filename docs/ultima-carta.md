@@ -1,6 +1,6 @@
 # SUN — Plano de implementação do segundo jogo
 
-> Versão 3 · 14/12/2026 (decisões da etapa U0, com nome e visual revistos) · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
+> Versão 4 · 14/12/2026 (etapa U1 concluída: base comum) · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
 > Jogo de descarte no estilo do Uno, com **nome, cartas e visual próprios**. As regras vêm da família
 > de jogos tradicionais de descarte (Mau-Mau, Crazy Eights). Leia antes: [requisitos.md](requisitos.md) e [AGENTS.md](../AGENTS.md).
 
@@ -34,6 +34,26 @@ bonecos, skins, emotes, chat, sons, o quarto 3D e a qualidade gráfica. O que mu
 
 **Rascunho das cartas:** abra [rascunho-cartas.html](rascunho-cartas.html) no navegador. O desenho é feito em código
 (canvas 500 × 700, proporção 5:7, a mesma das cartas do CAH) e será levado para `scene/unoCardTexture.ts` na etapa U5.
+
+### 1.2 Etapa U1 concluída (14/12/2026) ✅
+
+A base comum está pronta, só com o CAH, e **o CAH funciona igual**: todos os testes antigos passam (as únicas
+mudanças neles são o caminho dos imports e o campo `game: 'cah'` nas jogadas e visões).
+
+| Parte                   | O que mudou                                                                                                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/game-kit`     | Novo. `random.ts` e `pile.ts` saíram do `engine` sem mudança; `result.ts` tem `Result<S, E>` com `ok`/`fail` e o `ActionContext`. O `engine` reexporta as peças e usa `Result<GameState, GameError>`. |
+| `packages/protocol`     | `schemas/common.ts`, `schemas/cah.ts` (antigo `game.ts`) e `schemas/games.ts` (`GAME_KINDS`, `GameView`, `PlayerIntent`, `IntentError`). `welcome`, visão e jogadas levam `game`. Versão **9**.       |
+| `packages/host`         | `GameAdapter` (`game-adapter.ts`) e `cahGame({ decks, settings })` (`games/cah.ts`). `createGameHost` recebe `game` no lugar de `decks`/`settings`; os temporizadores vêm de `adapter.nextTimer`.     |
+| `apps/web/shared/match` | `TopBar` (genérica: relógio, 2D/3D, sair; as informações do jogo entram como filhos), `Scoreboard` (genérico, com `renderBadge`), `ErrorToast`, `fanAngles`, `useCountdown`, `usePresence`.           |
+
+Notas para as próximas etapas:
+
+- Em `games.ts`, cada item vira uma união discriminada por `game` quando o SUN entrar (U3). Nessa hora o anfitrião
+  passa a recusar jogada de outro jogo (`intentRejected`), e os comandos `updateSettings` precisam dizer o jogo.
+- O `useViewMode` (2D/3D) continua em `features/match`, porque depende de `@/scene/lite` e `shared/` não importa
+  `scene/`. Na U4/U5, decidir se ele desce para `scene/` ou se a detecção de WebGL vai para `shared/`.
+- Os temporizadores e o `HostTiming` já são genéricos; `roundResultMs` vale como "tempo do resultado da mão" no SUN.
 
 ### Glossário
 
@@ -307,7 +327,7 @@ as skins, a presença, o limite de frequência e a remoção no lobby ficam **ig
 - Schemas do Uno em `protocol/src/schemas/uno.ts`, com `satisfies z.ZodType<...>` contra os tipos do motor, e testes
   do que é aceito e recusado (cor inválida, coringa sem cor, mão gigante, `value` fora de 0–9...).
 - `SessionSnapshot.view` e `lastError` passam a usar a união dos dois jogos.
-- **Aumentar `PROTOCOL_VERSION`** (para 8). Todos precisam recarregar depois de publicar.
+- **Aumentar `PROTOCOL_VERSION`**: foi para 9 na U1 (campo `game`) e vai para 10 na U3 (mensagens do SUN). Todos precisam recarregar depois de publicar.
 
 ### 4.7 Interface (`apps/web`)
 
@@ -354,9 +374,9 @@ o CAH: a refatoração vem antes, sozinha.
 | #   | Etapa                         | Entregável                                                                                                                                                                     | Tamanho |
 | --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
 | U0  | **Decisões** ✅               | Nome final, nomes e cores das 4 cores, desenho das cartas (rascunho), confirmar regras e padrões da seção 2.                                                                   | Pequena |
-| U1  | **Base comum** (refatoração)  | `game-kit` extraído, adaptador no `host`, `game` no protocolo (só com o CAH), peças comuns de `features/match` em `shared/`. **O CAH funciona igual**, mesmos testes passando. | Média   |
+| U1  | **Base comum** ✅             | `game-kit` extraído, adaptador no `host`, `game` no protocolo (só com o CAH), peças comuns de `features/match` em `shared/`. **O CAH funciona igual**, mesmos testes passando. | Média   |
 | U2  | **Motor do Última Carta**     | `engine-uno` com regras base (RU-01 a RU-12) **e as regras da casa ligadas por padrão (RUC-1 e RUC-2)**, testes e simulação. Sem rede e sem tela.                              | Média   |
-| U3  | **Rede**                      | Schemas do Uno, adaptador `unoGame`, temporizadores da vez, pular desconectados, entrada no meio. Testes com transporte em memória. `PROTOCOL_VERSION` 8.                      | Média   |
+| U3  | **Rede**                      | Schemas do Uno, adaptador `unoGame`, temporizadores da vez, pular desconectados, entrada no meio. Testes com transporte em memória. `PROTOCOL_VERSION` 10.                     | Média   |
 | U4  | **Protótipo 2D** ⭐           | Escolha do jogo ao criar sala, regras no lobby, **partida completa em 2D**. Primeiro teste com os amigos.                                                                      | Média   |
 | U5  | **Mesa 3D**                   | Cartas 3D com o visual próprio, monte e descarte, indicador de vez e sentido, mesa de 2 lugares, cenas curtas, sons novos.                                                     | Grande  |
 | U6  | **Regras da casa + migração** | RUC-3 a RUC-5 e "Assumir controle" (seção 4.4). Até aqui, uma queda do anfitrião numa partida de Última Carta volta ao lobby.                                                  | Média   |
@@ -369,13 +389,13 @@ sessão, reconexão e lobby já existem. Não há equivalente às etapas 5 a 7 (
 
 ## 7. Riscos e cuidados
 
-| Risco                                                        | Cuidado                                                                                                |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| A refatoração da U1 quebrar o CAH                            | Fazer a U1 sozinha, sem nada do Uno, e só seguir com todos os testes e fluxos E2E da etapa 9 passando. |
-| Jogo de vez única trava se alguém some                       | RU-21/RU-22 (pular desconectado) + prazo por vez ligado por padrão.                                    |
-| Corrida no "Pegou!" e no "SUN!"                              | O anfitrião decide pela ordem de chegada; o motor fecha a janela na primeira ação válida.              |
-| Mãos muito grandes (20+ cartas)                              | Leque comprimido, rolagem no 2D, `hello.hand` até 108, schemas sem limite de 10.                       |
-| Mesa com 2 jogadores                                         | Arranjo próprio em `seating.ts` (frente a frente) e câmera ajustada.                                   |
-| Daltonismo                                                   | Cada cor com ícone/padrão próprio, não só a cor.                                                       |
-| Versões diferentes do site entre amigos                      | `PROTOCOL_VERSION` 8 avisa "versão diferente"; pedir Ctrl + F5 a todos após publicar.                  |
-| Nome do repositório e da página ("cartas-contra-humanidade") | Pode continuar; se quiser, renomear depois para algo como "mesa-de-cartas" (muda a URL do Pages).      |
+| Risco                                                        | Cuidado                                                                                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| A refatoração da U1 quebrar o CAH                            | Fazer a U1 sozinha, sem nada do Uno, e só seguir com todos os testes e fluxos E2E da etapa 9 passando.  |
+| Jogo de vez única trava se alguém some                       | RU-21/RU-22 (pular desconectado) + prazo por vez ligado por padrão.                                     |
+| Corrida no "Pegou!" e no "SUN!"                              | O anfitrião decide pela ordem de chegada; o motor fecha a janela na primeira ação válida.               |
+| Mãos muito grandes (20+ cartas)                              | Leque comprimido, rolagem no 2D, `hello.hand` até 108, schemas sem limite de 10.                        |
+| Mesa com 2 jogadores                                         | Arranjo próprio em `seating.ts` (frente a frente) e câmera ajustada.                                    |
+| Daltonismo                                                   | Cada cor com ícone/padrão próprio, não só a cor.                                                        |
+| Versões diferentes do site entre amigos                      | `PROTOCOL_VERSION` (9 na U1, 10 na U3) avisa "versão diferente"; pedir Ctrl + F5 a todos após publicar. |
+| Nome do repositório e da página ("cartas-contra-humanidade") | Pode continuar; se quiser, renomear depois para algo como "mesa-de-cartas" (muda a URL do Pages).       |

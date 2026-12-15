@@ -14,7 +14,9 @@ src/
 │   │           e cálculos sem Three.js (lite.ts, para a lógica e os testes)
 │   └── avatar/ o boneco: corpo, mãos flutuantes, rosto em camadas (canvas), chapéus e acessórios
 └── shared/     ui/ (componentes genéricos), styles/ (tokens + global), session/, skin/,
-                social/ (emotes e balões em andamento), audio/ (efeitos e música com Web Audio)
+                social/ (emotes e balões em andamento), audio/ (efeitos e música com Web Audio),
+                match/ (peças da tela da partida comuns aos jogos: barra do topo, placar, aviso de erro,
+                leque, contagem regressiva e presença)
 
 ## O boneco (`scene/avatar`)
 
@@ -26,7 +28,7 @@ src/
   segurando as cartas, comemorando) e mistura as ações à toa de `idleActions` (sorteadas pelo tempo e por uma
   semente, sem estado); `avatarRig` persegue a pose suavemente. Os componentes só leem o rig no `useFrame`.
 - **Presença:** à mesa, o boneco lê a cada quadro o que o jogador está fazendo (`readLive`), sem re-renderizar.
-  O jogador local publica a dele em `features/match/usePresence.ts` (mouse, mãos, carta em foco).
+  O jogador local publica a dele em `shared/match/usePresence.ts` (mouse, mãos, carta em foco).
 - **Rosto:** uma calota na frente da cabeça com uma textura desenhada num `<canvas>`, em camadas:
   foto → decalque de baixo → olhos e sobrancelhas → boca → extras (lágrimas, rubor...) → decalque de cima.
   Cada expressão é uma combinação de peças (`face/expressionFaces.ts`).

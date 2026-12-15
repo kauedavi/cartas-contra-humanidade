@@ -1,7 +1,7 @@
 import {
   CZAR_ROTATIONS,
   GAME_ERRORS,
-  MAX_NAME_LENGTH,
+  HAND_SIZE,
   MAX_PICK,
   MAX_PLAYERS,
   RULE_STYLES,
@@ -11,21 +11,19 @@ import {
   type WhiteCard,
 } from '@cah/engine';
 import { z } from 'zod';
+import { idSchema, playerNameSchema, timestampSchema } from './common';
 
 /**
- * Schemas zod espelhando os tipos do motor. O `satisfies` faz o TypeScript avisar
- * se um tipo do motor mudar e o schema ficar desatualizado.
+ * Schemas zod do Cartas Contra a Humanidade, espelhando os tipos do motor (`@cah/engine`).
+ * O `satisfies` faz o TypeScript avisar se um tipo do motor mudar e o schema ficar desatualizado.
  */
 
-export const idSchema = z.string().min(1).max(64);
-export const playerNameSchema = z
-  .string()
-  .min(1)
-  .max(MAX_NAME_LENGTH * 2);
-export const gameErrorSchema = z.enum(GAME_ERRORS);
+/** Visão da partida do CAH como vai pela rede: a do motor, marcada com o jogo da sala. */
+export type CahView = PlayerView & { readonly game: 'cah' };
+
+export const cahErrorSchema = z.enum(GAME_ERRORS);
 
 const textSchema = z.string().max(500);
-const timestampSchema = z.number().finite();
 
 export const whiteCardSchema = z.object({
   id: idSchema,
@@ -52,6 +50,28 @@ export const settingsSchema = z.object({
   houseRules: z.object({ rebootTheUniverse: z.boolean() }),
   excludedDeckIds: z.array(idSchema).max(MAX_DECKS),
 }) satisfies z.ZodType<GameSettings>;
+
+// ─── Intenções (jogador → anfitrião) ────────────────────────────────────────
+
+/** Cria o schema de uma intenção do CAH (todas levam `game: 'cah'`). */
+const cahIntent = <Shape extends z.ZodRawShape>(shape: Shape) =>
+  z.object({ game: z.literal('cah'), ...shape });
+
+const answerChoiceSchema = z.number().int().min(0).max(20);
+
+/** O que um jogador do CAH pode pedir. O autor é sempre deduzido da conexão, nunca enviado. */
+export const cahIntentSchema = z.discriminatedUnion('type', [
+  cahIntent({ type: z.literal('playCards'), cardIds: z.array(idSchema).min(1).max(MAX_PICK) }),
+  cahIntent({ type: z.literal('revealNext') }),
+  cahIntent({ type: z.literal('chooseWinner'), answerIndex: answerChoiceSchema }),
+  /** "Deus Está Morto": votar numa resposta. */
+  cahIntent({ type: z.literal('vote'), answerIndex: answerChoiceSchema }),
+  /** "Reiniciar o Universo": trocar estas cartas da mão por 1 ponto. */
+  cahIntent({ type: z.literal('rebootHand'), cardIds: z.array(idSchema).min(1).max(HAND_SIZE) }),
+]);
+export type CahIntent = z.infer<typeof cahIntentSchema>;
+
+// ─── Visão (anfitrião → jogador) ────────────────────────────────────────────
 
 const playerIdList = z.array(idSchema).max(MAX_PLAYERS);
 const answerCards = z.array(whiteCardSchema).max(MAX_PICK);
@@ -104,8 +124,9 @@ const phaseViewSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('gameOver'), result: roundResultSchema }),
 ]);
 
-/** Anotado com `PlayerView` para o tipo inferido ser o do motor (com `readonly`). */
-export const playerViewSchema: z.ZodType<PlayerView> = z.object({
+/** Anotado com `CahView` para o tipo inferido ser o do motor (com `readonly`). */
+export const cahViewSchema: z.ZodType<CahView> = z.object({
+  game: z.literal('cah'),
   playerId: idSchema,
   hand: z.array(whiteCardSchema).max(50),
   players: z

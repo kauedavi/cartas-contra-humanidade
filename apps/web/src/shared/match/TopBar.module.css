@@ -8,14 +8,6 @@
   backdrop-filter: blur(6px);
 }
 
-.round {
-  font-weight: 800;
-}
-
-.goal {
-  color: var(--color-text-muted);
-}
-
 .timer,
 .timerLow {
   min-width: 4.5rem;

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { CardId, WhiteCard } from '@cah/engine';
-import { fanAngles } from '../fanLayout';
+import { fanAngles } from '@/shared/match';
 import styles from './FanHand.module.css';
 
 interface FanHandProps {

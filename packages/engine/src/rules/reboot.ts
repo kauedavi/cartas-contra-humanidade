@@ -1,5 +1,5 @@
 import type { CardId } from '../cards';
-import { discardCards, drawCards } from '../pile';
+import { discardCards, drawCards } from '@cah/game-kit';
 import { findPlayer, updatePlayer, type PlayerId } from '../players';
 import { fail, ok, type ActionResult } from '../result';
 import type { ActionContext, GameState, Round } from '../state';

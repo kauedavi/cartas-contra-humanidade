@@ -1,0 +1,7 @@
+.round {
+  font-weight: 800;
+}
+
+.goal {
+  color: var(--color-text-muted);
+}

@@ -2,21 +2,21 @@ import { lazy, Suspense, useState } from 'react';
 import type { Skin } from '@cah/customization';
 import type { GameError, PlayerId, PlayerView, WhiteCard } from '@cah/engine';
 import { isHostSession, type GameSession } from '@cah/protocol';
+import { ErrorToast, Scoreboard, TopBar, usePresence } from '@/shared/match';
 import { useSessionControl } from '@/shared/session';
 import { useSocialActivity } from '@/shared/social';
 import { GAME_ERROR_TEXT } from '@/shared/text/messages';
 import { usePrefersReducedMotion } from '@/shared/ui';
 import { CinematicCaption } from './components/CinematicCaption';
-import { ErrorToast } from './components/ErrorToast';
 import { FanHand } from './components/FanHand';
 import { Hand } from './components/Hand';
 import { HandPrompt } from './components/HandPrompt';
 import { RebootControls } from './components/RebootControls';
+import { RoundBadge } from './components/RoundBadge';
+import { RoundInfo } from './components/RoundInfo';
 import { RoundStage } from './components/RoundStage';
-import { Scoreboard } from './components/Scoreboard';
 import { SkipCinematic } from './components/SkipCinematic';
-import { TopBar } from './components/TopBar';
-import { czarIdOf, hasSubmitted, nameOf, roundNumberOf, roundRole } from './matchView';
+import { czarIdOf, deadlineOf, hasSubmitted, nameOf, roundNumberOf, roundRole } from './matchView';
 import { captionFor } from './table/cinematicCaption';
 import type { CardAction } from './table/tableLayout';
 import { useCinematic } from './table/useCinematic';
@@ -24,7 +24,6 @@ import { useAnswerChoice } from './useAnswerChoice';
 import { useCardSelection } from './useCardSelection';
 import { useLoweredHand } from './useLoweredHand';
 import { useMatchSounds } from './useMatchSounds';
-import { usePresence } from './usePresence';
 import { useReboot } from './useReboot';
 import { useViewMode } from './useViewMode';
 import styles from './MatchScreen.module.css';
@@ -96,7 +95,7 @@ export function MatchScreen({
   };
 
   function playSelected() {
-    session.send({ type: 'playCards', cardIds: [...selection.selected] });
+    session.send({ game: 'cah', type: 'playCards', cardIds: [...selection.selected] });
     selection.clear();
   }
 
@@ -107,7 +106,7 @@ export function MatchScreen({
   }
 
   function handleCardAction(action: CardAction) {
-    if (action.kind === 'reveal') session.send({ type: 'revealNext' });
+    if (action.kind === 'reveal') session.send({ game: 'cah', type: 'revealNext' });
     else answerChoice.choose(action.answerIndex);
   }
 
@@ -120,9 +119,11 @@ export function MatchScreen({
       chosenAnswer={answerChoice.chosen}
       onPlay={playSelected}
       onChooseAnswer={answerChoice.choose}
-      onRevealNext={() => session.send({ type: 'revealNext' })}
-      onConfirmWinner={(answerIndex) => session.send({ type: 'chooseWinner', answerIndex })}
-      onVote={(answerIndex) => session.send({ type: 'vote', answerIndex })}
+      onRevealNext={() => session.send({ game: 'cah', type: 'revealNext' })}
+      onConfirmWinner={(answerIndex) =>
+        session.send({ game: 'cah', type: 'chooseWinner', answerIndex })
+      }
+      onVote={(answerIndex) => session.send({ game: 'cah', type: 'vote', answerIndex })}
       onBackToLobby={host ? () => host.command({ type: 'resetToLobby' }) : undefined}
     />
   );
@@ -143,14 +144,16 @@ export function MatchScreen({
         </Suspense>
       )}
       <TopBar
-        view={view}
+        deadline={deadlineOf(view.phase)}
         clockOffsetMs={clockOffsetMs}
         isHost={host !== null}
         onLeave={end}
         viewToggle={
           viewMode.canToggle ? { mode: viewMode.mode, onToggle: viewMode.toggle } : undefined
         }
-      />
+      >
+        <RoundInfo view={view} />
+      </TopBar>
       {is3D ? (
         <section className={styles.panel} aria-label="Rodada">
           <button
@@ -166,7 +169,13 @@ export function MatchScreen({
       ) : (
         <main className={styles.stage}>{stage}</main>
       )}
-      <Scoreboard view={view} host={host} hostId={hostId} />
+      <Scoreboard
+        players={view.players}
+        playerId={view.playerId}
+        host={host}
+        hostId={hostId}
+        renderBadge={(player) => <RoundBadge view={view} player={player} />}
+      />
       {/* O Czar não joga nesta rodada: esconder a mão deixa a tela focada na carta preta e nas respostas. */}
       {role !== 'czar' && !is3D && (
         <div className={styles.hand}>

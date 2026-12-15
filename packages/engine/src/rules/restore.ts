@@ -1,8 +1,7 @@
 import type { CardId, Deck, WhiteCard } from '../cards';
 import { areKnownDecks, hasEnoughCards, libraryOf, selectDecks } from '../decks';
-import { createPile } from '../pile';
+import { createPile, shuffle, type RandomSource } from '@cah/game-kit';
 import { findPlayer, updatePlayer, type Player, type PlayerId } from '../players';
-import { shuffle, type RandomSource } from '../random';
 import { fail, ok, type ActionResult } from '../result';
 import { HAND_SIZE, type GameSettings } from '../settings';
 import { activeLibrary, createGame, type ActionContext, type GameState } from '../state';

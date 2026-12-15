@@ -1,5 +1,5 @@
 import { isEligible, type Player, type PlayerId } from '../players';
-import type { RandomSource } from '../random';
+import type { RandomSource } from '@cah/game-kit';
 import type { GameState } from '../state';
 
 /** Escolhe o Czar da próxima rodada conforme a configuração de rodízio. */

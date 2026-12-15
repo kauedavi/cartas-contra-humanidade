@@ -1,5 +1,3 @@
-import type { GameAction, GameState } from '@cah/engine';
-
 export interface HostTiming {
   /** Quanto tempo o resultado da rodada fica na tela antes da próxima começar. */
   readonly roundResultMs: number;
@@ -12,50 +10,31 @@ export const DEFAULT_TIMING: HostTiming = {
   lobbyGraceMs: 30_000,
 };
 
-/** Folga para o temporizador nunca disparar antes do prazo do motor. */
-const TIMER_MARGIN_MS = 25;
-
-interface TimerPlan {
+/** Ação automática da partida (estouro de prazo, próxima rodada) e quando dispará-la. */
+export interface TimerPlan<Action> {
   /** Identifica o temporizador: se não mudou, o agendado continua valendo. */
   readonly key: string;
   readonly at: number;
-  readonly action: GameAction;
+  readonly action: Action;
 }
 
+/** Folga para o temporizador nunca disparar antes do prazo do motor. */
+const TIMER_MARGIN_MS = 25;
+
 /**
- * Agenda as ações automáticas da partida: estouro de prazo (`timeout`) e
- * início da próxima rodada depois do resultado (`startNextRound`).
- * Chame `sync` sempre que o estado mudar.
+ * Agenda as ações automáticas da partida (estouro de prazo, próxima rodada...).
+ * O que agendar vem de `planFor` (o adaptador do jogo). Chame `sync` sempre que o estado mudar.
  */
-export function createPhaseTimers(
-  fire: (action: GameAction) => void,
-  timing: HostTiming,
+export function createPhaseTimers<State, Action>(
+  fire: (action: Action) => void,
+  planFor: (state: State) => TimerPlan<Action> | null,
   now: () => number,
 ) {
   let scheduledKey: string | null = null;
   let handle: ReturnType<typeof setTimeout> | undefined;
 
-  function planFor(state: GameState): TimerPlan | null {
-    const { phase } = state;
-    if ((phase.kind === 'playing' || phase.kind === 'judging') && phase.deadline !== null) {
-      return {
-        key: `${phase.kind}:${phase.round.number}:${phase.deadline}`,
-        at: phase.deadline,
-        action: { type: 'timeout' },
-      };
-    }
-    if (phase.kind === 'roundOver') {
-      return {
-        key: `roundOver:${phase.round.number}`,
-        at: now() + timing.roundResultMs,
-        action: { type: 'startNextRound' },
-      };
-    }
-    return null;
-  }
-
   return {
-    sync(state: GameState): void {
+    sync(state: State): void {
       const plan = planFor(state);
       const key = plan?.key ?? null;
       if (key === scheduledKey) return;

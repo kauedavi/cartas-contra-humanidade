@@ -2,9 +2,6 @@ import type { PhaseView, PlayerView } from '@cah/engine';
 import type { SoundId } from '@/shared/audio';
 import { roundNumberOf } from './matchView';
 
-/** Nos últimos segundos do prazo, o relógio faz "tique" (RA-01: timer acabando). */
-export const TICKING_SECONDS = 5;
-
 /**
  * Sons causados pela mudança de uma visão da partida para a seguinte (RA-01).
  * `previous` é `null` quando a partida acabou de aparecer na tela.
@@ -31,9 +28,4 @@ function submittedCount(phase: PhaseView): number {
 
 function revealedCount(phase: PhaseView): number {
   return phase.kind === 'judging' ? phase.revealedCount : 0;
-}
-
-/** O relógio faz "tique" neste segundo? */
-export function isTicking(secondsLeft: number | null): boolean {
-  return secondsLeft !== null && secondsLeft > 0 && secondsLeft <= TICKING_SECONDS;
 }

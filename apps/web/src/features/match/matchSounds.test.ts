@@ -1,6 +1,6 @@
 import { DEFAULT_SETTINGS, type PhaseView, type PlayerView, type RoundResult } from '@cah/engine';
 import { describe, expect, it } from 'vitest';
-import { isTicking, soundsBetween } from './matchSounds';
+import { soundsBetween } from './matchSounds';
 
 const blackCard = { id: 'b1', text: 'Eu gosto de ___.', pick: 1 } as const;
 const card = (id: string) => ({ id, text: id });
@@ -73,12 +73,5 @@ describe('sons da partida', () => {
 
   it('nada muda, nenhum som', () => {
     expect(soundsBetween(view(playing(1)), view(playing(1)))).toEqual([]);
-  });
-
-  it('o relógio só faz tique nos últimos segundos', () => {
-    expect(isTicking(null)).toBe(false);
-    expect(isTicking(30)).toBe(false);
-    expect(isTicking(3)).toBe(true);
-    expect(isTicking(0)).toBe(false);
   });
 });

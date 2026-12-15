@@ -1,4 +1,4 @@
-import { discardCards } from '../pile';
+import { discardCards } from '@cah/game-kit';
 import type { PlayerId } from '../players';
 import type { ActionContext, GameState } from '../state';
 import { refillHands } from './hands';

@@ -8,14 +8,29 @@ net (conexão) ──► protocol (valida) ──► game-host ──► engine 
                 visão filtrada de cada um ◄─┘
 ```
 
-| Arquivo             | O que faz                                                                          |
-| ------------------- | ---------------------------------------------------------------------------------- |
-| `game-host.ts`      | `createGameHost`: entrada, reconexão, saída, expulsão, jogadas e envio das visões. |
-| `registry.ts`       | Liga cada jogador (id + token secreto) à conexão atual dele.                       |
-| `phase-timers.ts`   | Prazos automáticos: estouro de tempo e próxima rodada depois de 7 s de resultado.  |
-| `social-relay.ts`   | Chat e emotes: limpa o texto, limita a frequência e distribui a todos.             |
-| `skin-sync.ts`      | Guarda a skin de cada jogador e a reenvia a todos só quando muda.                  |
-| `presence-relay.ts` | Repassa a presença (olhar, mãos, carta em foco) de cada um para os outros.         |
+| Arquivo             | O que faz                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `game-host.ts`      | `createGameHost`: entrada, reconexão, saída, expulsão, jogadas e envio das visões.    |
+| `game-adapter.ts`   | `GameAdapter`: o que o anfitrião precisa de cada jogo (estado, ações, visões...).     |
+| `games/cah.ts`      | `cahGame({ decks })`: o adaptador do Cartas Contra a Humanidade.                      |
+| `registry.ts`       | Liga cada jogador (id + token secreto) à conexão atual dele.                          |
+| `phase-timers.ts`   | Agenda as ações automáticas que o adaptador pedir (estouro de tempo, próxima rodada). |
+| `social-relay.ts`   | Chat e emotes: limpa o texto, limita a frequência e distribui a todos.                |
+| `skin-sync.ts`      | Guarda a skin de cada jogador e a reenvia a todos só quando muda.                     |
+| `presence-relay.ts` | Repassa a presença (olhar, mãos, carta em foco) de cada um para os outros.            |
+
+## Um anfitrião, vários jogos
+
+O `createGameHost` não conhece as regras de nenhum jogo: ele recebe um **adaptador** (`game`) e cuida só do
+que é igual em todos (entrada, tokens, reconexão, chat, skins, presença, anti-spam, remoção no lobby).
+
+```ts
+createGameHost({ transport, game: cahGame({ decks: DECKS }), host: { playerId, name } });
+```
+
+O adaptador diz como criar e restaurar a partida, aplicar ações, montar a visão de cada jogador, converter
+jogadas e comandos em ações do motor e qual é o próximo temporizador. O tempo do resultado da rodada
+(`roundResultMs`, 7 s) e o prazo do lobby (`lobbyGraceMs`, 30 s) ficam em `HostTiming`.
 
 ## Skins
 

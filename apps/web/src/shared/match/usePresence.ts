@@ -8,7 +8,7 @@ import { isSamePresence, presenceOf } from './presence';
 const SEND_INTERVAL_MS = 150;
 
 interface PresenceState {
-  /** O jogador está olhando o leque (não é Czar, não abaixou as cartas, sem cena). */
+  /** O jogador está olhando o leque (a mão está à vista: não abaixou as cartas, sem cena). */
   readonly isHoldingCards: boolean;
   /** O olhar segue o mouse (só no 3D, fora das cenas de cinema). */
   readonly tracksPointer: boolean;

@@ -1,6 +1,5 @@
-import { drawCards } from '../pile';
+import { drawCards, type RandomSource } from '@cah/game-kit';
 import type { Player } from '../players';
-import type { RandomSource } from '../random';
 import { HAND_SIZE } from '../settings';
 import type { GameState } from '../state';
 

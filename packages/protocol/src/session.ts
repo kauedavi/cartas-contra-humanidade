@@ -1,6 +1,7 @@
 import type { EmoteId, Skin } from '@cah/customization';
-import type { GameError, GameSettings, PlayerId, PlayerView } from '@cah/engine';
-import type { JoinRejection, PlayerIntent } from './messages';
+import type { GameSettings, PlayerId } from '@cah/engine';
+import type { JoinRejection } from './messages';
+import type { GameView, IntentError, PlayerIntent } from './schemas/games';
 import type { Presence } from './schemas/presence';
 import type { ChatMessage, EmoteAim } from './schemas/social';
 
@@ -39,7 +40,7 @@ export interface SessionSnapshot {
   readonly isHost: boolean;
   /** Jogador que é o anfitrião da sala (`null` enquanto o anfitrião não respondeu). */
   readonly hostId: PlayerId | null;
-  readonly view: PlayerView | null;
+  readonly view: GameView | null;
   /** Aparência de cada jogador que já enviou a sua (quem não enviou usa uma padrão). */
   readonly skins: Readonly<Record<PlayerId, Skin>>;
   /**
@@ -48,7 +49,7 @@ export interface SessionSnapshot {
    */
   readonly clockOffsetMs: number;
   /** Última jogada recusada (limpa na próxima tentativa). */
-  readonly lastError: GameError | null;
+  readonly lastError: IntentError | null;
   readonly rejection: JoinRejection | null;
   readonly closeReason: SessionCloseReason | null;
 }

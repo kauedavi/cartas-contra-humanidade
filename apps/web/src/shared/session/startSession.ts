@@ -1,6 +1,6 @@
 import { DECKS } from '@cah/cards';
 import { createRemoteSession } from '@cah/client';
-import { createGameHost } from '@cah/host';
+import { cahGame, createGameHost } from '@cah/host';
 import {
   claimPeerHost,
   connectToPeerHost,
@@ -22,7 +22,7 @@ export async function hostRoom(name: string): Promise<HostSession> {
   rememberRoom(transport.roomCode);
   return createGameHost({
     transport,
-    decks: DECKS,
+    game: cahGame({ decks: DECKS }),
     host: { playerId: identity.playerId, name: identity.name, skin: loadSavedSkin() },
   });
 }
@@ -76,7 +76,7 @@ export async function takeOverRoom(
     ok: true,
     session: createGameHost({
       transport: claim.transport,
-      decks: DECKS,
+      game: cahGame({ decks: DECKS }),
       host: { playerId, name, skin: loadSavedSkin() },
       restore: { view, skins, chat: previous.getChat() },
     }),

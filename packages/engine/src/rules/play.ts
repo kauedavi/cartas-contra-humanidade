@@ -1,6 +1,6 @@
 import type { CardId, WhiteCard } from '../cards';
 import { findPlayer, updatePlayer, type PlayerId } from '../players';
-import { shuffle, type RandomSource } from '../random';
+import { shuffle, type RandomSource } from '@cah/game-kit';
 import { fail, ok, type ActionResult } from '../result';
 import type { ActionContext, GameState } from '../state';
 import { advanceIfEveryoneSubmitted } from './round';

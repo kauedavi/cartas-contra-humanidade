@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSeededRandom } from '../random';
+import { createSeededRandom } from '@cah/game-kit';
 import { getPlayerView } from '../views';
 import {
   TEST_DECK,

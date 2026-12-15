@@ -25,11 +25,11 @@ describe('mensagens do jogador', () => {
   it.each<ClientMessage>([
     { type: 'hello', identity },
     { type: 'hello', identity, hand: ['w1', 'w2'] },
-    { type: 'intent', intent: { type: 'playCards', cardIds: ['w1', 'w2'] } },
-    { type: 'intent', intent: { type: 'vote', answerIndex: 1 } },
-    { type: 'intent', intent: { type: 'rebootHand', cardIds: ['w1', 'w7'] } },
-    { type: 'intent', intent: { type: 'revealNext' } },
-    { type: 'intent', intent: { type: 'chooseWinner', answerIndex: 2 } },
+    { type: 'intent', intent: { game: 'cah', type: 'playCards', cardIds: ['w1', 'w2'] } },
+    { type: 'intent', intent: { game: 'cah', type: 'vote', answerIndex: 1 } },
+    { type: 'intent', intent: { game: 'cah', type: 'rebootHand', cardIds: ['w1', 'w7'] } },
+    { type: 'intent', intent: { game: 'cah', type: 'revealNext' } },
+    { type: 'intent', intent: { game: 'cah', type: 'chooseWinner', answerIndex: 2 } },
     { type: 'setSkin', skin: { ...DEFAULT_SKIN, hat: 'pirate' } },
     { type: 'presence', presence: { lookX: 0.5, lookY: -1, hands: 'holding', hover: 3 } },
     { type: 'chat', text: 'kkkkkk' },
@@ -48,12 +48,16 @@ describe('mensagens do jogador', () => {
       {
         v: PROTOCOL_VERSION,
         type: 'intent',
-        intent: { type: 'playCards', cardIds: ['1', '2', '3', '4'] },
+        intent: { game: 'cah', type: 'playCards', cardIds: ['1', '2', '3', '4'] },
       },
     ],
     [
       'troca sem cartas',
-      { v: PROTOCOL_VERSION, type: 'intent', intent: { type: 'rebootHand', cardIds: [] } },
+      {
+        v: PROTOCOL_VERSION,
+        type: 'intent',
+        intent: { game: 'cah', type: 'rebootHand', cardIds: [] },
+      },
     ],
     [
       'mão grande demais na migração',
@@ -66,11 +70,19 @@ describe('mensagens do jogador', () => {
     ],
     [
       'voto negativo',
-      { v: PROTOCOL_VERSION, type: 'intent', intent: { type: 'vote', answerIndex: -1 } },
+      {
+        v: PROTOCOL_VERSION,
+        type: 'intent',
+        intent: { game: 'cah', type: 'vote', answerIndex: -1 },
+      },
     ],
     [
       'resposta negativa',
-      { v: PROTOCOL_VERSION, type: 'intent', intent: { type: 'chooseWinner', answerIndex: -1 } },
+      {
+        v: PROTOCOL_VERSION,
+        type: 'intent',
+        intent: { game: 'cah', type: 'chooseWinner', answerIndex: -1 },
+      },
     ],
     [
       'skin com chapéu desconhecido',
@@ -103,6 +115,14 @@ describe('mensagens do jogador', () => {
       'mira fora do limite',
       { v: PROTOCOL_VERSION, type: 'emote', emote: 'wave', aim: { yaw: 9, pitch: 0 } },
     ],
+    [
+      'intenção sem dizer o jogo',
+      { v: PROTOCOL_VERSION, type: 'intent', intent: { type: 'revealNext' } },
+    ],
+    [
+      'intenção de um jogo desconhecido',
+      { v: PROTOCOL_VERSION, type: 'intent', intent: { game: 'xadrez', type: 'revealNext' } },
+    ],
     ['não é objeto', 'olá'],
   ])('recusa mensagem inválida: %s', (_, data) => {
     expect(parseClientMessage(data)).toEqual({ ok: false, reason: 'invalid' });
@@ -130,6 +150,11 @@ describe('mensagens do anfitrião', () => {
     })),
   };
   const ctx = { now: 1000, random: createSeededRandom(1) };
+  /** A visão como o anfitrião a envia: a do motor, marcada com o jogo da sala. */
+  const cahView = (state: GameState, playerId: string) => ({
+    ...getPlayerView(state, playerId),
+    game: 'cah' as const,
+  });
   const run = (state: GameState, action: GameAction) => {
     const result = applyAction(state, action, ctx);
     if (!result.ok) throw new Error(result.error);
@@ -143,7 +168,7 @@ describe('mensagens do anfitrião', () => {
     }
     state = run(state, { type: 'startGame' });
 
-    const message = { type: 'state' as const, view: getPlayerView(state, 'Ana'), hostNow: 1000 };
+    const message = { type: 'state' as const, view: cahView(state, 'Ana'), hostNow: 1000 };
     expect(parseHostMessage(encodeMessage(message))).toEqual({ ok: true, message });
   });
 
@@ -161,7 +186,7 @@ describe('mensagens do anfitrião', () => {
         cardIds: hand.slice(0, 2).map((c) => c.id),
       });
     }
-    const judging = { type: 'state' as const, view: getPlayerView(state, 'Ana'), hostNow: 1 };
+    const judging = { type: 'state' as const, view: cahView(state, 'Ana'), hostNow: 1 };
     expect(parseHostMessage(encodeMessage(judging))).toEqual({ ok: true, message: judging });
 
     for (const playerId of ['Ana', 'Bia', 'Caio']) {
@@ -170,13 +195,13 @@ describe('mensagens do anfitrião', () => {
       const target = phase.order.findIndex((id) => id !== playerId);
       state = run(state, { type: 'vote', playerId, answerIndex: target });
     }
-    const result = { type: 'state' as const, view: getPlayerView(state, 'Ana'), hostNow: 2 };
+    const result = { type: 'state' as const, view: cahView(state, 'Ana'), hostNow: 2 };
     expect(result.view.phase.kind).toBe('roundOver');
     expect(parseHostMessage(encodeMessage(result))).toEqual({ ok: true, message: result });
   });
 
   it('aceita pacotes desativados nas regras e recusa lista inválida', () => {
-    const view = getPlayerView(createGame([deck]), 'Ana');
+    const view = cahView(createGame([deck]), 'Ana');
     const withDecks = (excludedDeckIds: unknown) => ({
       v: PROTOCOL_VERSION,
       type: 'state',
@@ -190,7 +215,22 @@ describe('mensagens do anfitrião', () => {
   });
 
   it('recusa welcome sem dizer quem é o anfitrião', () => {
-    const data = { v: PROTOCOL_VERSION, type: 'welcome', playerId: 'p1' };
+    const data = { v: PROTOCOL_VERSION, type: 'welcome', playerId: 'p1', game: 'cah' };
+    expect(parseHostMessage(data)).toEqual({ ok: false, reason: 'invalid' });
+  });
+
+  it('recusa welcome sem o jogo da sala ou com um jogo desconhecido', () => {
+    const welcome = { v: PROTOCOL_VERSION, type: 'welcome', playerId: 'p1', hostId: 'h1' };
+    expect(parseHostMessage(welcome)).toEqual({ ok: false, reason: 'invalid' });
+    expect(parseHostMessage({ ...welcome, game: 'xadrez' })).toEqual({
+      ok: false,
+      reason: 'invalid',
+    });
+  });
+
+  it('recusa visão sem o jogo da sala', () => {
+    const view = getPlayerView(createGame([deck]), 'Ana'); // a do motor, sem o campo `game`
+    const data = { v: PROTOCOL_VERSION, type: 'state', view, hostNow: 0 };
     expect(parseHostMessage(data)).toEqual({ ok: false, reason: 'invalid' });
   });
 
@@ -203,7 +243,7 @@ describe('mensagens do anfitrião', () => {
     for (const message of [
       { type: 'rejected' as const, reason: 'room-full' as const },
       { type: 'intentRejected' as const, error: 'not-czar' as const },
-      { type: 'welcome' as const, playerId: 'p1', hostId: 'h1' },
+      { type: 'welcome' as const, playerId: 'p1', hostId: 'h1', game: 'cah' as const },
       { type: 'skin' as const, playerId: 'p1', skin: DEFAULT_SKIN },
       {
         type: 'presence' as const,

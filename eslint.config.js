@@ -43,10 +43,18 @@ export default tseslint.config(
 
   // --- Fronteiras da arquitetura ---------------------------------------------
   {
-    files: ['packages/engine/**'],
+    files: ['packages/game-kit/**'],
     rules: forbid(
       ['@cah/*', ...UI_AND_IO_LIBS],
-      'engine é o núcleo: não depende de outros pacotes, de interface nem de rede.',
+      'game-kit é a base dos motores: não depende de outros pacotes, de interface nem de rede.',
+    ),
+  },
+  {
+    // Os motores de cada jogo só usam as peças comuns do game-kit (e nunca um ao outro).
+    files: ['packages/engine/**'],
+    rules: forbid(
+      ['@cah/*', '!@cah/game-kit', ...UI_AND_IO_LIBS],
+      'engine é o núcleo: só depende do @cah/game-kit, sem interface nem rede.',
     ),
   },
   {

@@ -15,6 +15,7 @@
   "dependencies": {
     "@cah/customization": "*",
     "@cah/engine": "*",
+    "@cah/game-kit": "*",
     "@cah/net": "*",
     "@cah/protocol": "*"
   },

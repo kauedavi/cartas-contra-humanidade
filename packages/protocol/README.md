@@ -8,13 +8,13 @@ e a interface `GameSession` que a interface (React) usa.
 | Direção             | Tipo             | Conteúdo                                                    |
 | ------------------- | ---------------- | ----------------------------------------------------------- |
 | jogador → anfitrião | `hello`          | identidade: `playerId`, `token` secreto, `name`             |
-| jogador → anfitrião | `intent`         | jogada: `playCards`, `revealNext`, `chooseWinner`           |
+| jogador → anfitrião | `intent`         | jogada do jogo da sala (`game: 'cah'`): `playCards`, etc.   |
 | jogador → anfitrião | `setSkin`        | aparência do boneco (ao entrar e ao salvar o editor)        |
 | jogador → anfitrião | `presence`       | o que ele está fazendo: olhar, cartas na mão, carta em foco |
 | jogador → anfitrião | `chat`           | texto de uma mensagem do chat (até 200 caracteres)          |
 | jogador → anfitrião | `emote`          | id do emote (catálogo em `@cah/customization`) + mira       |
 | jogador → anfitrião | `leave`          | saída voluntária                                            |
-| anfitrião → jogador | `welcome`        | entrada aceita (com o `playerId` definitivo)                |
+| anfitrião → jogador | `welcome`        | entrada aceita (`playerId` definitivo, anfitrião e `game`)  |
 | anfitrião → jogador | `rejected`       | motivo: sala cheia, nome em uso, versão diferente, expulso… |
 | anfitrião → jogador | `state`          | a **visão** do jogador + relógio do anfitrião               |
 | anfitrião → jogador | `intentRejected` | código do erro da jogada                                    |
@@ -26,6 +26,20 @@ e a interface `GameSession` que a interface (React) usa.
 
 Toda mensagem leva `v: PROTOCOL_VERSION`. **Mudou o formato? Aumente a versão**: assim, quem está
 com o site desatualizado recebe "version-mismatch" em vez de um erro estranho.
+
+## Jogos da sala
+
+Uma sala roda um jogo só, escolhido ao criá-la. Por isso a visão (`state.view`) e a jogada (`intent`)
+levam o campo `game`, e o `welcome` diz qual é o jogo. Os schemas ficam em `src/schemas/`:
+
+| Arquivo     | O que tem                                                                                |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| `common.ts` | `idSchema`, nome do jogador, horário: usados por todas as mensagens.                     |
+| `cah.ts`    | Cartas, regras, visão (`CahView`) e jogadas (`CahIntent`) do Cartas Contra a Humanidade. |
+| `games.ts`  | `GAME_KINDS` e as uniões de todos os jogos: `GameView`, `PlayerIntent` e `IntentError`.  |
+
+Hoje só existe o CAH (`GAME_KINDS = ['cah']`). Um jogo novo entra com o seu arquivo e vira mais um membro
+das uniões de `games.ts` (discriminadas por `game`).
 
 ## Regras
 

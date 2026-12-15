@@ -1,7 +1,13 @@
 import { skinSchema } from '@cah/customization';
-import { HAND_SIZE, MAX_PICK } from '@cah/engine';
+import { HAND_SIZE } from '@cah/engine';
 import { z } from 'zod';
-import { gameErrorSchema, idSchema, playerNameSchema, playerViewSchema } from './schemas/game';
+import { idSchema, playerNameSchema } from './schemas/common';
+import {
+  gameKindSchema,
+  gameViewSchema,
+  intentErrorSchema,
+  playerIntentSchema,
+} from './schemas/games';
 import { presenceSchema } from './schemas/presence';
 import {
   CHAT_HISTORY_SIZE,
@@ -15,24 +21,12 @@ import {
  * Versão do protocolo. Aumente sempre que uma mensagem mudar de forma incompatível:
  * jogadores com versões diferentes do site recebem o aviso "version-mismatch".
  */
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 
 // ─── Jogador → Anfitrião ────────────────────────────────────────────────────
 
 /** Ids de cartas da mão (no máximo uma mão inteira). */
 const handCardIds = z.array(idSchema).max(HAND_SIZE);
-
-/** O que um jogador pode pedir. O autor é sempre deduzido da conexão, nunca enviado. */
-export const playerIntentSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('playCards'), cardIds: z.array(idSchema).min(1).max(MAX_PICK) }),
-  z.object({ type: z.literal('revealNext') }),
-  z.object({ type: z.literal('chooseWinner'), answerIndex: z.number().int().min(0).max(20) }),
-  /** "Deus Está Morto": votar numa resposta. */
-  z.object({ type: z.literal('vote'), answerIndex: z.number().int().min(0).max(20) }),
-  /** "Reiniciar o Universo": trocar estas cartas da mão por 1 ponto. */
-  z.object({ type: z.literal('rebootHand'), cardIds: handCardIds.min(1) }),
-]);
-export type PlayerIntent = z.infer<typeof playerIntentSchema>;
 
 /** Credenciais guardadas no navegador do jogador, usadas para reconectar. */
 export const identitySchema = z.object({
@@ -86,12 +80,18 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
   /**
    * Entrada aceita. `playerId` pode diferir do enviado (jogador recuperado pelo nome).
    * `hostId` diz quem é o anfitrião (depois de uma migração, não é mais quem criou a sala).
+   * `game` diz qual jogo a sala roda.
    */
-  z.object({ type: z.literal('welcome'), playerId: idSchema, hostId: idSchema }),
+  z.object({
+    type: z.literal('welcome'),
+    playerId: idSchema,
+    hostId: idSchema,
+    game: gameKindSchema,
+  }),
   z.object({ type: z.literal('rejected'), reason: z.enum(JOIN_REJECTIONS) }),
   /** Estado da partida visto por este jogador + relógio do anfitrião (para os prazos). */
-  z.object({ type: z.literal('state'), view: playerViewSchema, hostNow: z.number().finite() }),
-  z.object({ type: z.literal('intentRejected'), error: gameErrorSchema }),
+  z.object({ type: z.literal('state'), view: gameViewSchema, hostNow: z.number().finite() }),
+  z.object({ type: z.literal('intentRejected'), error: intentErrorSchema }),
   /**
    * Aparência de um jogador. Vai separada do `state` porque pode ter uma foto:
    * cada skin é enviada uma vez (ao entrar e quando muda), não a cada jogada.

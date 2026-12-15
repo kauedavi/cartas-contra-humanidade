@@ -75,6 +75,7 @@ cartas-contra-humanidade/
 │           └── shared/       peças reutilizáveis: componentes de UI, hooks, estilos, utilitários
 │
 ├── packages/
+│   ├── game-kit/             ⚙️ BACK-END: peças comuns dos motores (sorte com semente, montes, resultado)
 │   ├── engine/               ⚙️ BACK-END: regras do jogo (TypeScript puro)
 │   ├── protocol/             ⚙️ BACK-END: formato das mensagens de rede (contrato)
 │   ├── net/                  ⚙️ BACK-END: transporte P2P (WebRTC/PeerJS)
@@ -116,12 +117,13 @@ O ESLint bloqueia importações proibidas.
               │
  camada 1   protocol · net · cards · customization    (contratos, rede, dados)
               │
- camada 0   engine                                    (núcleo: regras, não depende de ninguém)
+ camada 0   engine → game-kit                         (núcleo: regras; o game-kit não depende de ninguém)
 ```
 
 | Módulo               | Responsabilidade                                                                                | Pode usar             |
 | -------------------- | ----------------------------------------------------------------------------------------------- | --------------------- |
-| `@cah/engine`        | Regras: rodadas, Czar, pontos, embaralhar, montar frases. Funções puras e testáveis.            | nada                  |
+| `@cah/game-kit`      | Peças comuns dos motores: aleatoriedade com semente, montes de cartas, `Result`.                | nada                  |
+| `@cah/engine`        | Regras: rodadas, Czar, pontos, embaralhar, montar frases. Funções puras e testáveis.            | game-kit              |
 | `@cah/protocol`      | Tipos e validação (zod) de cada mensagem da rede. Versionado.                                   | engine, customization |
 | `@cah/net`           | Conexão P2P: criar e entrar em sala, enviar e receber. Exposto por uma interface `Transport`.   | nada                  |
 | `@cah/host`          | Liga rede + protocolo + motor. Guarda o estado oficial e envia a cada um só o que ele pode ver. | camadas 0 e 1         |

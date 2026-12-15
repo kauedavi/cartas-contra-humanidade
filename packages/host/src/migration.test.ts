@@ -2,7 +2,7 @@ import { DEFAULT_SKIN } from '@cah/customization';
 import { encodeMessage, type GameSession } from '@cah/protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createGameHost } from './game-host';
-import { ROOM, TEST_DECK, identityFor, setupRoom, viewOf } from './testing/setup';
+import { ROOM, identityFor, setupRoom, testGame, viewOf } from './testing/setup';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -26,7 +26,7 @@ function anaTakesOver(network: ReturnType<typeof setupRoom>['network'], anaSessi
   anaSession.leave();
   return createGameHost({
     transport: network.createHost(ROOM),
-    decks: [TEST_DECK],
+    game: testGame(),
     host: { playerId: 'id-Ana', name: 'Ana' },
     restore,
   });
@@ -94,7 +94,7 @@ describe('migração de anfitrião (RF-07)', () => {
 
     const newHost = createGameHost({
       transport: room.network.createHost(ROOM),
-      decks: [TEST_DECK],
+      game: testGame(),
       host: { playerId: 'id-Ana', name: 'Ana' },
       restore: { view: viewOf(ana.session), skins: {}, chat: [] },
       timing: { lobbyGraceMs: 5_000 },

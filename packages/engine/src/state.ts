@@ -1,8 +1,7 @@
 import type { BlackCard, Deck, WhiteCard } from './cards';
 import { libraryOf, selectDecks, type CardLibrary } from './decks';
-import { emptyPile, type Pile } from './pile';
+import { emptyPile, type ActionContext, type Pile } from '@cah/game-kit';
 import type { Player, PlayerId } from './players';
-import type { RandomSource } from './random';
 import { DEFAULT_SETTINGS, type GameSettings } from './settings';
 
 /** Resposta de um jogador: as cartas na ordem em que devem ser lidas. */
@@ -75,12 +74,8 @@ export interface GameState {
   readonly lastRoundWinnerId: PlayerId | null;
 }
 
-/** Dependências externas de uma ação: relógio e aleatoriedade (mantêm o motor puro). */
-export interface ActionContext {
-  /** Horário atual em milissegundos (relógio do anfitrião). */
-  readonly now: number;
-  readonly random: RandomSource;
-}
+/** Relógio e aleatoriedade de uma ação (vem do `@cah/game-kit`, comum aos motores). */
+export type { ActionContext };
 
 export function createGame(decks: readonly Deck[], settings = DEFAULT_SETTINGS): GameState {
   return {

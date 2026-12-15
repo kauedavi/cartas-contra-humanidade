@@ -1,9 +1,10 @@
 import { createRemoteSession } from '@cah/client';
 import type { Skin } from '@cah/customization';
-import type { Deck, GameSettings, PlayerView } from '@cah/engine';
+import type { Deck, GameAction, GameState } from '@cah/engine';
 import { createMemoryNetwork, type MemoryClientTransport } from '@cah/net';
-import type { GameSession, PlayerIdentity } from '@cah/protocol';
+import type { GameSession, GameView, PlayerIdentity } from '@cah/protocol';
 import { createGameHost, type GameHostOptions } from '../game-host';
+import { cahGame } from '../games/cah';
 
 export const ROOM = 'SALA1';
 
@@ -35,15 +36,14 @@ export interface TestPlayer {
 export function setupRoom({
   hostSkin,
   ...overrides
-}: Partial<Omit<GameHostOptions, 'transport' | 'decks' | 'host'>> & {
-  settings?: GameSettings;
+}: Partial<Omit<GameHostOptions<GameState, GameAction>, 'transport' | 'game' | 'host'>> & {
   hostSkin?: Skin;
 } = {}) {
   const network = createMemoryNetwork();
   const transport = network.createHost(ROOM);
   const host = createGameHost({
     transport,
-    decks: [TEST_DECK],
+    game: testGame(),
     host: { playerId: 'host', name: 'Anfitrião', skin: hostSkin },
     ...overrides,
   });
@@ -64,7 +64,10 @@ export function setupRoom({
   return { network, transport, host, join };
 }
 
-export function viewOf(session: GameSession): PlayerView {
+/** O CAH com o baralho de teste. */
+export const testGame = () => cahGame({ decks: [TEST_DECK] });
+
+export function viewOf(session: GameSession): GameView {
   const { view } = session.getSnapshot();
   if (!view) throw new Error('Sessão ainda sem visão da partida');
   return view;

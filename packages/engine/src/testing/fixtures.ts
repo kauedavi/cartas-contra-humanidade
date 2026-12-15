@@ -6,7 +6,7 @@ import type { GameAction } from '../actions';
 import type { BlackCard, Deck, Pick, WhiteCard } from '../cards';
 import { applyAction } from '../game';
 import type { PlayerId } from '../players';
-import { createSeededRandom } from '../random';
+import { createSeededRandom } from '@cah/game-kit';
 import type { GameError } from '../result';
 import { DEFAULT_SETTINGS, type GameSettings } from '../settings';
 import { createGame, type ActionContext, type GameState, type Round } from '../state';

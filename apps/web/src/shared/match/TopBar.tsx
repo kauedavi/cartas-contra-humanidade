@@ -1,29 +1,35 @@
-import type { PlayerView } from '@cah/engine';
+import type { ReactNode } from 'react';
 import { Button } from '@/shared/ui';
-import { czarIdOf, deadlineOf, nameOf, roundNumberOf } from '../matchView';
-import { useCountdown } from '../useCountdown';
-import { useTimerTicks } from '../useMatchSounds';
-import type { ViewMode } from '../useViewMode';
+import { useCountdown } from './useCountdown';
+import { useTimerTicks } from './useTimerTicks';
 import styles from './TopBar.module.css';
 
 /** Abaixo disso o relógio fica em destaque (está acabando o tempo). */
 const LOW_TIME_SEC = 10;
 
 interface TopBarProps {
-  view: PlayerView;
+  /** Prazo da vez ou da fase atual (relógio do anfitrião), ou `null` sem prazo. */
+  deadline: number | null;
   clockOffsetMs: number;
   isHost: boolean;
   onLeave: () => void;
   /** Troca entre mesa 3D e interface 2D; ausente quando o navegador não tem 3D. */
-  viewToggle?: { mode: ViewMode; onToggle: () => void };
+  viewToggle?: { mode: '3d' | '2d'; onToggle: () => void };
+  /** Informações do jogo (rodada, de quem é a vez, meta...), mostradas antes do relógio. */
+  children?: ReactNode;
 }
 
-/** Barra do topo: rodada, Czar, tempo restante, meta de pontos e botão de sair. */
-export function TopBar({ view, clockOffsetMs, isHost, onLeave, viewToggle }: TopBarProps) {
-  const secondsLeft = useCountdown(deadlineOf(view.phase), clockOffsetMs);
+/** Barra do topo da partida, igual nos dois jogos: informações do jogo, relógio e botões. */
+export function TopBar({
+  deadline,
+  clockOffsetMs,
+  isHost,
+  onLeave,
+  viewToggle,
+  children,
+}: TopBarProps) {
+  const secondsLeft = useCountdown(deadline, clockOffsetMs);
   useTimerTicks(secondsLeft);
-  const round = roundNumberOf(view.phase);
-  const czarId = czarIdOf(view.phase);
 
   function confirmLeave() {
     const question = isHost
@@ -34,17 +40,7 @@ export function TopBar({ view, clockOffsetMs, isHost, onLeave, viewToggle }: Top
 
   return (
     <header className={styles.bar}>
-      {round !== null && <span className={styles.round}>Rodada {round}</span>}
-      {round !== null && view.settings.ruleStyle === 'godIsDead' && (
-        <span title="Sem Czar: todos votam na melhor resposta">💀 Deus Está Morto</span>
-      )}
-      {czarId && (
-        <span>
-          👑 Czar:{' '}
-          <strong>{czarId === view.playerId ? 'você' : nameOf(view.players, czarId)}</strong>
-        </span>
-      )}
-      <span className={styles.goal}>Meta: {view.settings.pointsToWin} pontos</span>
+      {children}
       {secondsLeft !== null && (
         <span
           className={secondsLeft <= LOW_TIME_SEC ? styles.timerLow : styles.timer}

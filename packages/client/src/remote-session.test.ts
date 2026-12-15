@@ -35,44 +35,44 @@ describe('sessão do jogador', () => {
     expect(received).toEqual([{ v: PROTOCOL_VERSION, type: 'hello', identity }]);
     expect(session.getSnapshot().status).toBe('connecting');
 
-    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1' });
+    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1', game: 'cah' });
     expect(session.getSnapshot().status).toBe('connected');
   });
 
   it('sabe quem é o anfitrião só depois do welcome (pode mudar numa migração)', () => {
     const { session, reply } = setup();
     expect(session.getSnapshot().hostId).toBeNull();
-    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1' });
+    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1', game: 'cah' });
     expect(session.getSnapshot().hostId).toBe('h1');
-    reply({ type: 'welcome', playerId: 'p1', hostId: 'h2' });
+    reply({ type: 'welcome', playerId: 'p1', hostId: 'h2', game: 'cah' });
     expect(session.getSnapshot().hostId).toBe('h2');
   });
 
   it('adota o id devolvido pelo anfitrião (jogador recuperado pelo nome)', () => {
     const { session, reply, changes } = setup();
-    reply({ type: 'welcome', playerId: 'id-antigo', hostId: 'h1' });
+    reply({ type: 'welcome', playerId: 'id-antigo', hostId: 'h1', game: 'cah' });
     expect(session.getSnapshot().playerId).toBe('id-antigo');
     expect(changes).toEqual(['id-antigo']);
   });
 
   it('não envia jogadas antes de ser aceito', () => {
     const { session, received } = setup();
-    session.send({ type: 'revealNext' });
+    session.send({ game: 'cah', type: 'revealNext' });
     expect(received).toHaveLength(1); // só o hello
   });
 
   it('envia jogadas e limpa o último erro na próxima tentativa', () => {
     const { session, received, reply } = setup();
-    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1' });
+    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1', game: 'cah' });
     reply({ type: 'intentRejected', error: 'not-czar' });
     expect(session.getSnapshot().lastError).toBe('not-czar');
 
-    session.send({ type: 'revealNext' });
+    session.send({ game: 'cah', type: 'revealNext' });
     expect(session.getSnapshot().lastError).toBeNull();
     expect(received.at(-1)).toEqual({
       v: PROTOCOL_VERSION,
       type: 'intent',
-      intent: { type: 'revealNext' },
+      intent: { game: 'cah', type: 'revealNext' },
     });
   });
 
@@ -97,7 +97,7 @@ describe('sessão do jogador', () => {
 
   it('mostra "reconnecting" na queda e se identifica de novo ao voltar', () => {
     const { session, transport, received, reply } = setup();
-    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1' });
+    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1', game: 'cah' });
     transport.simulateDrop();
     expect(session.getSnapshot().status).toBe('reconnecting');
 
@@ -110,7 +110,7 @@ describe('sessão do jogador', () => {
     session.setSkin({ ...DEFAULT_SKIN, hat: 'cap' });
     expect(received).toHaveLength(1); // só o hello
 
-    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1' });
+    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1', game: 'cah' });
     expect(received.at(-1)).toMatchObject({ type: 'setSkin', skin: { hat: 'cap' } });
     session.setSkin({ ...DEFAULT_SKIN, hat: 'crown' });
     expect(received.at(-1)).toMatchObject({ type: 'setSkin', skin: { hat: 'crown' } });
@@ -124,7 +124,7 @@ describe('sessão do jogador', () => {
 
   it('sala fechada pelo anfitrião vira "connection-lost"', () => {
     const { session, host, reply } = setup();
-    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1' });
+    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1', game: 'cah' });
     host.close();
     expect(session.getSnapshot()).toMatchObject({
       status: 'closed',
@@ -143,7 +143,7 @@ describe('sessão do jogador', () => {
 
   it('sair avisa o anfitrião e fecha a sessão', () => {
     const { session, received, reply } = setup();
-    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1' });
+    reply({ type: 'welcome', playerId: 'p1', hostId: 'h1', game: 'cah' });
     session.leave();
     expect(received.at(-1)).toEqual({ v: PROTOCOL_VERSION, type: 'leave' });
     expect(session.getSnapshot()).toMatchObject({ status: 'closed', closeReason: 'left' });

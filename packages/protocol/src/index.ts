@@ -1,6 +1,14 @@
 export * from './messages';
 export * from './session';
-export { playerViewSchema, settingsSchema } from './schemas/game';
+export { settingsSchema, type CahIntent, type CahView } from './schemas/cah';
+export {
+  GAME_KINDS,
+  gameViewSchema,
+  type GameKind,
+  type GameView,
+  type IntentError,
+  type PlayerIntent,
+} from './schemas/games';
 export { IDLE_PRESENCE, presenceSchema, type Presence } from './schemas/presence';
 export {
   CHAT_HISTORY_SIZE,

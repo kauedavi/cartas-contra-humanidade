@@ -39,6 +39,18 @@ describe('entrar na sala', () => {
     expect(impostor.session.getSnapshot().rejection).toBe('bad-token');
   });
 
+  it('diz no welcome e na visão qual jogo a sala roda', () => {
+    const { network } = setupRoom();
+    const raw = network.connect(ROOM);
+    const received: unknown[] = [];
+    raw.onMessage((data) => received.push(data));
+    raw.send({ v: PROTOCOL_VERSION, type: 'hello', identity: identityFor('Ana') });
+    expect(received[0]).toMatchObject({ type: 'welcome', playerId: 'id-Ana', game: 'cah' });
+    expect(received).toContainEqual(
+      expect.objectContaining({ type: 'state', view: expect.objectContaining({ game: 'cah' }) }),
+    );
+  });
+
   it('recusa versão diferente do protocolo', () => {
     const { network } = setupRoom();
     const raw = network.connect(ROOM);
@@ -75,13 +87,13 @@ describe('partida pela rede', () => {
 
     const czar = sessions.find((s) => s.getSnapshot().playerId === phase.czarId)!;
     for (const session of sessions.filter((s) => s !== czar)) {
-      session.send({ type: 'playCards', cardIds: [viewOf(session).hand[0]!.id] });
+      session.send({ game: 'cah', type: 'playCards', cardIds: [viewOf(session).hand[0]!.id] });
     }
     expect(viewOf(czar).phase.kind).toBe('judging');
 
-    czar.send({ type: 'revealNext' });
-    czar.send({ type: 'revealNext' });
-    czar.send({ type: 'chooseWinner', answerIndex: 0 });
+    czar.send({ game: 'cah', type: 'revealNext' });
+    czar.send({ game: 'cah', type: 'revealNext' });
+    czar.send({ game: 'cah', type: 'chooseWinner', answerIndex: 0 });
 
     for (const session of sessions) expect(viewOf(session).phase.kind).toBe('roundOver');
     expect(viewOf(sessions[0]!).players.reduce((sum, p) => sum + p.score, 0)).toBe(1);
@@ -93,7 +105,7 @@ describe('partida pela rede', () => {
     if (phase.kind !== 'playing') throw new Error('fase inesperada');
     const czar = sessions.find((s) => s.getSnapshot().playerId === phase.czarId)!;
 
-    czar.send({ type: 'playCards', cardIds: [viewOf(czar).hand[0]!.id] });
+    czar.send({ game: 'cah', type: 'playCards', cardIds: [viewOf(czar).hand[0]!.id] });
     expect(czar.getSnapshot().lastError).toBe('czar-cannot-play');
   });
 
@@ -224,7 +236,11 @@ describe('proteções', () => {
     });
     raw.send({ v: PROTOCOL_VERSION, type: 'hello', identity: identityFor('Spam') });
     for (let i = 0; i < 200; i++) {
-      raw.send({ v: PROTOCOL_VERSION, type: 'intent', intent: { type: 'revealNext' } });
+      raw.send({
+        v: PROTOCOL_VERSION,
+        type: 'intent',
+        intent: { game: 'cah', type: 'revealNext' },
+      });
     }
     expect(rejections).toBeLessThan(35);
     expect(rejections).toBeGreaterThan(0);

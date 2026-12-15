@@ -35,7 +35,7 @@ export function useReboot(session: GameSession, view: PlayerView) {
       }),
     confirm() {
       if (selected.length === 0) return;
-      session.send({ type: 'rebootHand', cardIds: [...selected] });
+      session.send({ game: 'cah', type: 'rebootHand', cardIds: [...selected] });
       setPick(null);
     },
   };

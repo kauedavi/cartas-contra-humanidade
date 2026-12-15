@@ -1,4 +1,4 @@
-import { createPile, emptyPile } from '../pile';
+import { createPile, emptyPile } from '@cah/game-kit';
 import { MAX_NAME_LENGTH, createPlayer, isEligible, type Player, type PlayerId } from '../players';
 import { areKnownDecks, hasEnoughCards, libraryOf, selectDecks } from '../decks';
 import { fail, ok, type ActionResult } from '../result';

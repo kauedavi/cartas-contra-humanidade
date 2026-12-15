@@ -1,6 +1,5 @@
-import { discardCards, drawCards } from '../pile';
+import { discardCards, drawCards, shuffle } from '@cah/game-kit';
 import { isEligible, type Player } from '../players';
-import { shuffle } from '../random';
 import { MIN_PLAYERS, deadlineFrom } from '../settings';
 import type { ActionContext, GameState } from '../state';
 import { chooseCzar } from './czar';

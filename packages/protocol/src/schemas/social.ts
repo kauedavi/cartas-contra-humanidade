@@ -1,6 +1,6 @@
 import { EMOTE_IDS } from '@cah/customization';
 import { z } from 'zod';
-import { idSchema, playerNameSchema } from './game';
+import { idSchema, playerNameSchema } from './common';
 
 /** Tamanho máximo de uma mensagem do chat. */
 export const MAX_CHAT_LENGTH = 200;
