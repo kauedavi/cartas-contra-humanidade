@@ -1,105 +1,104 @@
+/*
+ * A tela ocupa exatamente a janela: as três colunas dividem a altura que sobra e
+ * o que não cabe (pacotes, jogadores, regras) rola dentro de cada painel.
+ */
 .screen {
-  min-height: 100dvh;
+  height: 100dvh;
   display: grid;
-  place-content: center;
-  gap: var(--space-6);
-  padding: var(--space-6);
-  /* Espaço no fim para rolar o conteúdo para cima do dock do chat (canto de baixo). */
-  padding-bottom: var(--dock-clearance);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-6);
+  /* Chão de fliperama: grade neon bem fraca sobre o azul-noite. */
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-neon-pink) 6%, transparent) 1px, transparent 1px)
+      0 0 / 3rem 3rem,
+    linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-neon-pink) 6%, transparent) 1px,
+        transparent 1px
+      )
+      0 0 / 3rem 3rem,
+    radial-gradient(ellipse at 50% 0%, var(--color-surface), var(--color-bg) 70%);
 }
 
-.invite {
+.header {
+  position: relative;
   display: grid;
-  justify-items: center;
-  gap: var(--space-2);
 }
 
-.label {
+.connected {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--color-overlay);
   color: var(--color-text-muted);
+  font-size: 0.85rem;
 }
 
-.code {
-  font-size: clamp(2.5rem, 8vw, 4rem);
-  font-weight: 900;
-  letter-spacing: 0.25em;
-}
-
-.lineup {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
+.connected strong {
+  color: var(--color-text);
+  text-transform: uppercase;
 }
 
 .columns {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
+  width: min(84rem, 100%);
+  min-height: 0;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-6);
 }
 
-.players {
-  width: min(28rem, 100vw - 3rem);
-  padding: var(--space-6);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+.side {
+  min-height: 0;
   display: grid;
-  gap: var(--space-4);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-6);
 }
 
-.list {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-
-.player {
+/* Linha de baixo: o "Sair" à esquerda; à direita fica o dock do chat (posição fixa). */
+.footer {
+  min-height: var(--dock-clearance);
   display: flex;
   align-items: center;
-  gap: var(--space-3);
 }
 
-.online,
-.offline {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.online {
-  background: var(--color-success);
-}
-
-.offline {
-  background: var(--color-text-muted);
-}
-
-.name {
-  flex: 1;
-}
-
-.name small {
-  color: var(--color-text-muted);
-}
-
-.kick {
-  border: none;
-  background: none;
-  color: var(--color-text-muted);
-}
-
-.kick:hover {
+.leave {
+  padding: var(--space-2) var(--space-6);
+  border: 2px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  background: var(--color-overlay);
+  box-shadow: 0 0 0.6rem color-mix(in srgb, var(--color-danger) 55%, transparent);
   color: var(--color-danger);
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
-.footer {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
+.leave:hover {
+  background: var(--color-danger);
+  color: var(--color-danger-contrast);
 }
 
-.hint {
-  color: var(--color-text-muted);
+/* Tela estreita: as colunas empilham e a página volta a rolar inteira. */
+@media (width <= 64rem) {
+  .screen {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-rows: auto auto auto;
+  }
+
+  .connected {
+    position: static;
+    justify-self: center;
+    margin-top: var(--space-4);
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 32rem;
+    gap: var(--space-8);
+  }
 }

@@ -1,18 +1,15 @@
 import type { Skin } from '@cah/customization';
-import {
-  MAX_PLAYERS,
-  MIN_PLAYERS,
-  type PlayerId,
-  type PlayerView,
-  type PublicPlayer,
-} from '@cah/engine';
-import { isHostSession, type GameSession } from '@cah/protocol';
+import { MIN_PLAYERS, type PlayerId, type PublicPlayer } from '@cah/engine';
+import { isHostSession, type GameSession, type GameView } from '@cah/protocol';
 import { useSessionControl } from '@/shared/session';
 import { useSocialActivity } from '@/shared/social';
-import { Button } from '@/shared/ui';
-import { LobbyLineup } from './LobbyLineup';
+import { DeckPicker } from './DeckPicker';
+import { GamePicker } from './GamePicker';
+import { LobbyPanel } from './LobbyPanel';
+import { PlayersPanel } from './PlayersPanel';
+import { RoomBanner } from './RoomBanner';
 import { SettingsPanel } from './SettingsPanel';
-import { useInviteLink } from './useInviteLink';
+import { StartButton } from './StartButton';
 import styles from './LobbyScreen.module.css';
 
 /** Sem o anfitrião a sala para: ele confirma antes de sair se houver mais gente. */
@@ -21,7 +18,7 @@ const HOST_LEAVE_QUESTION =
 
 interface LobbyScreenProps {
   session: GameSession;
-  view: PlayerView;
+  view: GameView;
   skins: Readonly<Record<PlayerId, Skin>>;
   roomCode: string;
   /** Jogador que é o anfitrião (marcado na lista), se já se sabe. */
@@ -30,7 +27,10 @@ interface LobbyScreenProps {
   onEditSkin: () => void;
 }
 
-/** Sala de espera: código para convidar, os bonecos e a lista de jogadores, e o botão de começar. */
+/**
+ * Sala de espera em três colunas: o jogo e os pacotes, os jogadores (com o boneco em destaque)
+ * e as regras. O código da sala fica no letreiro do topo e o botão de começar, embaixo.
+ */
 export function LobbyScreen({
   session,
   view,
@@ -40,12 +40,11 @@ export function LobbyScreen({
   onEditSkin,
 }: LobbyScreenProps) {
   const { end } = useSessionControl();
-  const invite = useInviteLink(roomCode);
   const host = isHostSession(session) ? session : null;
   const activity = useSocialActivity(session);
+  const settings = view.settings;
 
   const connectedCount = view.players.filter((p) => p.connected).length;
-  const canStart = connectedCount >= MIN_PLAYERS;
   const hasOthersConnected = connectedCount > 1;
 
   function kick(player: PublicPlayer) {
@@ -61,77 +60,63 @@ export function LobbyScreen({
 
   return (
     <main className={styles.screen}>
-      <section className={styles.invite}>
-        <p className={styles.label}>Código da sala</p>
-        <p className={styles.code}>{roomCode}</p>
-        <Button variant="secondary" onClick={invite.copy}>
-          {invite.isCopied ? 'Link copiado!' : 'Copiar link de convite'}
-        </Button>
-      </section>
-
-      <section className={styles.lineup} aria-label="Bonecos">
-        <LobbyLineup players={view.players} skins={skins} activity={activity} />
-        <Button variant="secondary" onClick={onEditSkin}>
-          🎨 Personalizar meu boneco
-        </Button>
-      </section>
+      <header className={styles.header}>
+        <RoomBanner roomCode={roomCode} />
+        <p className={styles.connected}>
+          <span aria-hidden="true">👤</span>{' '}
+          <strong>
+            {connectedCount} {connectedCount === 1 ? 'jogador conectado' : 'jogadores conectados'}
+          </strong>{' '}
+          (mín. {MIN_PLAYERS})
+        </p>
+      </header>
 
       <div className={styles.columns}>
-        <section className={styles.players} aria-label="Jogadores na sala">
-          <h2>
-            Jogadores ({view.players.length}/{MAX_PLAYERS})
-          </h2>
-          <ul className={styles.list}>
-            {view.players.map((player) => (
-              <li key={player.id} className={styles.player}>
-                <span
-                  className={player.connected ? styles.online : styles.offline}
-                  aria-label={player.connected ? 'conectado' : 'desconectado'}
-                />
-                <span className={styles.name}>
-                  {player.name}
-                  {player.id === view.playerId && <small> (você)</small>}
-                  {player.id === hostId && <small> 🏠 anfitrião</small>}
-                </span>
-                {host && player.id !== view.playerId && (
-                  <button
-                    type="button"
-                    className={styles.kick}
-                    aria-label={`Remover ${player.name}`}
-                    onClick={() => kick(player)}
-                  >
-                    ✕
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <LobbyPanel title="Escolher jogo" subtitle="Modo de jogo" icon="🕹️" tone="accent">
+          <GamePicker activeGame={view.game} />
+          <DeckPicker
+            excludedDeckIds={settings.excludedDeckIds}
+            onChange={
+              host
+                ? (excludedDeckIds) =>
+                    host.command({
+                      type: 'updateSettings',
+                      settings: { ...settings, excludedDeckIds },
+                    })
+                : undefined
+            }
+          />
+        </LobbyPanel>
 
-        <SettingsPanel
-          settings={view.settings}
-          onChange={
-            host ? (settings) => host.command({ type: 'updateSettings', settings }) : undefined
-          }
+        <PlayersPanel
+          players={view.players}
+          skins={skins}
+          playerId={view.playerId}
+          hostId={hostId}
+          activity={activity}
+          connectedCount={connectedCount}
+          onEditSkin={onEditSkin}
+          onKick={host ? kick : undefined}
         />
+
+        <div className={styles.side}>
+          <SettingsPanel
+            settings={settings}
+            onChange={
+              host ? (next) => host.command({ type: 'updateSettings', settings: next }) : undefined
+            }
+          />
+          <StartButton
+            connectedCount={connectedCount}
+            onStart={host ? () => host.command({ type: 'startGame' }) : undefined}
+          />
+        </div>
       </div>
 
       <footer className={styles.footer}>
-        {host ? (
-          <>
-            <Button disabled={!canStart} onClick={() => host.command({ type: 'startGame' })}>
-              Começar partida
-            </Button>
-            {!canStart && (
-              <p className={styles.hint}>São necessários {MIN_PLAYERS} jogadores conectados.</p>
-            )}
-          </>
-        ) : (
-          <p className={styles.hint}>Aguardando o anfitrião começar a partida…</p>
-        )}
-        <Button variant="secondary" onClick={leave}>
+        <button type="button" className={styles.leave} onClick={leave}>
           Sair
-        </Button>
+        </button>
       </footer>
     </main>
   );

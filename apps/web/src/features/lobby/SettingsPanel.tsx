@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { CZAR_ROTATIONS, RULE_STYLES, type GameSettings } from '@cah/engine';
 import { CZAR_ROTATION_TEXT, RULE_STYLE_TEXT } from '@/shared/text/messages';
-import { DeckPicker } from './DeckPicker';
+import { LobbyPanel } from './LobbyPanel';
 import {
   POINTS_OPTIONS,
   TIME_LIMIT_OPTIONS,
@@ -17,17 +17,15 @@ interface SettingsPanelProps {
   onChange?: (settings: GameSettings) => void;
 }
 
-/** Regras da partida, escolhidas pelo anfitrião no lobby (RF-04). */
+/** Regras da partida, escolhidas pelo anfitrião no lobby (RF-04). Os pacotes ficam no painel do jogo. */
 export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
   const update = (changes: Partial<GameSettings>) => onChange?.({ ...settings, ...changes });
   const hasCzar = settings.ruleStyle === 'standard';
 
   return (
-    <section className={styles.panel} aria-labelledby="settings-title">
-      <h2 id="settings-title">Regras da partida</h2>
-      {!onChange && <p className={styles.hint}>Só o anfitrião pode mudar as regras.</p>}
-
+    <LobbyPanel title="Regras da partida">
       <fieldset className={styles.fields} disabled={!onChange}>
+        {!onChange && <p className={styles.hint}>Só o anfitrião pode mudar as regras.</p>}
         <Field label="Meta de pontos">
           <select
             className={styles.select}
@@ -56,24 +54,6 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
           />
         </Field>
 
-        <Field label="Estilo de regras">
-          <select
-            className={styles.select}
-            value={settings.ruleStyle}
-            onChange={(event) => {
-              const ruleStyle = RULE_STYLES.find((style) => style === event.target.value);
-              if (ruleStyle) update({ ruleStyle });
-            }}
-          >
-            {RULE_STYLES.map((style) => (
-              <option key={style} value={style}>
-                {RULE_STYLE_TEXT[style].label}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <p className={styles.hint}>{RULE_STYLE_TEXT[settings.ruleStyle].hint}</p>
-
         {hasCzar && (
           <Field label="Ordem do Czar">
             <select
@@ -93,7 +73,24 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
           </Field>
         )}
 
-        <h3 className={styles.subtitle}>Regras extras</h3>
+        <Field label="Estilo de regras">
+          <select
+            className={styles.select}
+            value={settings.ruleStyle}
+            onChange={(event) => {
+              const ruleStyle = RULE_STYLES.find((style) => style === event.target.value);
+              if (ruleStyle) update({ ruleStyle });
+            }}
+          >
+            {RULE_STYLES.map((style) => (
+              <option key={style} value={style}>
+                {RULE_STYLE_TEXT[style].label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <p className={styles.hint}>{RULE_STYLE_TEXT[settings.ruleStyle].hint}</p>
+
         <label className={styles.toggle}>
           <input
             type="checkbox"
@@ -109,13 +106,8 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
             </small>
           </span>
         </label>
-
-        <DeckPicker
-          excludedDeckIds={settings.excludedDeckIds}
-          onChange={onChange && ((excludedDeckIds) => update({ excludedDeckIds }))}
-        />
       </fieldset>
-    </section>
+    </LobbyPanel>
   );
 }
 

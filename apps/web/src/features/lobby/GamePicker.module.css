@@ -1,0 +1,155 @@
+.choices {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.choice {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  border: 2px solid;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-align: center;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.choice:disabled {
+  cursor: default;
+}
+
+.choice:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.cah {
+  border-color: var(--color-accent);
+  background: radial-gradient(
+    ellipse at 50% 25%,
+    color-mix(in srgb, var(--color-accent) 30%, transparent),
+    var(--color-input-bg) 70%
+  );
+}
+
+.sun {
+  border-color: var(--color-neon-yellow);
+  background: radial-gradient(
+    ellipse at 50% 25%,
+    color-mix(in srgb, var(--color-neon-yellow) 35%, transparent),
+    var(--color-input-bg) 70%
+  );
+}
+
+/* O jogo ativo brilha com a moldura dupla (ciano por dentro, rosa por fora). */
+.choice[aria-pressed='true'] {
+  outline: 2px solid var(--color-neon-pink);
+  outline-offset: 2px;
+  box-shadow: var(--glow-accent);
+}
+
+.art {
+  position: relative;
+  width: 5.5rem;
+  height: 4.5rem;
+  margin-bottom: var(--space-1);
+}
+
+.mini {
+  position: absolute;
+  top: 0.25rem;
+  left: 50%;
+  width: 2.6rem;
+  height: 3.6rem;
+  padding: 0.2rem;
+  border-radius: 0.25rem;
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-card);
+  font-size: 0.4rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.miniBlack {
+  translate: -85% 0;
+  rotate: -12deg;
+  background: var(--color-card-black);
+  color: var(--color-card-black-text);
+}
+
+.miniWhite {
+  translate: -15% 0;
+  rotate: 8deg;
+  background: var(--color-card-white);
+  color: var(--color-card-white-text);
+}
+
+.sunArt .mini {
+  display: grid;
+  place-items: center;
+  border: 0.15rem solid var(--color-bg);
+  color: var(--color-text);
+  font-size: 1.3rem;
+}
+
+.miniCyan {
+  translate: -110% 0.3rem;
+  rotate: -16deg;
+  background: var(--color-sun-cyan);
+}
+
+.miniPink {
+  translate: -50% 0;
+  background: var(--color-sun-pink);
+}
+
+.miniYellow {
+  translate: 10% 0.3rem;
+  rotate: 16deg;
+  background: var(--color-sun-yellow);
+}
+
+.name {
+  font-weight: 800;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.tagline {
+  color: var(--color-neon-yellow);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status {
+  padding: 0 var(--space-2);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-sm);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.cah .status {
+  color: var(--color-success);
+}
+
+.sun .status {
+  color: var(--color-neon-yellow);
+}
+
+.description {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}

@@ -1,0 +1,50 @@
+.wrapper {
+  display: grid;
+  justify-items: center;
+}
+
+.start {
+  width: 100%;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  border: 3px solid var(--color-neon-yellow);
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--color-accent);
+  outline-offset: -0.5rem;
+  background: var(--color-bg);
+  box-shadow: var(--glow-yellow);
+  color: var(--color-neon-yellow);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2.25rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-shadow: var(--glow-yellow);
+  text-transform: uppercase;
+  transition: transform var(--transition-fast);
+}
+
+.start:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--color-neon-yellow);
+  color: var(--color-neon-yellow-contrast);
+  text-shadow: none;
+}
+
+.start:focus-visible {
+  outline: 3px solid var(--color-text);
+}
+
+.start:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* O status fica "encaixado" na borda de baixo do botão. */
+.status {
+  margin-top: -1.1rem;
+  padding: var(--space-1) var(--space-4);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-size: 0.85rem;
+  pointer-events: none;
+}

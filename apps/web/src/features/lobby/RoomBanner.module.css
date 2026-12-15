@@ -1,0 +1,83 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Trilhos de neon (rosa e ciano) que saem dos dois lados do letreiro. */
+.rail {
+  flex: 1;
+  height: 0.6rem;
+  border-block: 2px solid var(--color-neon-pink);
+  box-shadow: var(--glow-pink);
+  background: linear-gradient(
+    transparent 35%,
+    color-mix(in srgb, var(--color-accent) 70%, transparent) 35% 65%,
+    transparent 65%
+  );
+}
+
+.sign {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-6) var(--space-3);
+  border: 3px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--color-neon-pink);
+  outline-offset: 0.3rem;
+  background: var(--color-bg);
+  box-shadow: var(--glow-accent);
+}
+
+.label {
+  color: var(--color-neon-pink);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-shadow: var(--glow-pink);
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.code {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-shadow: var(--glow-accent);
+}
+
+.copy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.copy:hover {
+  box-shadow: var(--glow-accent);
+}
+
+@media (width <= 40rem) {
+  .rail {
+    display: none;
+  }
+
+  .banner {
+    justify-content: center;
+  }
+}

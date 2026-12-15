@@ -1,0 +1,51 @@
+.spotlight {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role {
+  min-height: 1.2em;
+  color: var(--color-neon-yellow);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* Holofote rosa no chão, atrás do boneco. */
+.stage {
+  flex: 1;
+  min-height: 14rem;
+  display: grid;
+  background: radial-gradient(
+    ellipse 40% 55% at 50% 95%,
+    color-mix(in srgb, var(--color-neon-pink) 22%, transparent),
+    transparent 75%
+  );
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+@media (width <= 64rem) {
+  .stage {
+    flex: none;
+    height: 24rem;
+  }
+}

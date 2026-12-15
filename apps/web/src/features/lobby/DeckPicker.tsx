@@ -1,5 +1,4 @@
 import { DECKS, RECOMMENDED_DECK_ID } from '@cah/cards';
-import { Button } from '@/shared/ui';
 import { deckOptions, onlyDeck, selectionTotals, toggleDeck } from './deckSelection';
 import styles from './DeckPicker.module.css';
 
@@ -9,30 +8,17 @@ interface DeckPickerProps {
   onChange?: (excludedDeckIds: readonly string[]) => void;
 }
 
-/** Categoria "Pacotes": quais pacotes de cartas entram na partida (todos, por padrão). */
+/**
+ * "Pacotes de cartas": quais pacotes entram na partida (todos, por padrão).
+ * A lista rola dentro do painel (roda do mouse), para não empurrar o resto da tela.
+ */
 export function DeckPicker({ excludedDeckIds, onChange }: DeckPickerProps) {
   const options = deckOptions(DECKS, excludedDeckIds, RECOMMENDED_DECK_ID);
   const totals = selectionTotals(DECKS, excludedDeckIds);
 
   return (
     <div className={styles.picker}>
-      <div className={styles.header}>
-        <h3 className={styles.title}>Pacotes</h3>
-        {onChange && (
-          <div className={styles.shortcuts}>
-            <Button variant="secondary" className={styles.shortcut} onClick={() => onChange([])}>
-              Todos
-            </Button>
-            <Button
-              variant="secondary"
-              className={styles.shortcut}
-              onClick={() => onChange(onlyDeck(DECKS, RECOMMENDED_DECK_ID))}
-            >
-              Só o recomendado
-            </Button>
-          </div>
-        )}
-      </div>
+      <h3 className={styles.title}>Pacotes de cartas</h3>
 
       <ul className={styles.list}>
         {options.map((option) => (
@@ -46,14 +32,14 @@ export function DeckPicker({ excludedDeckIds, onChange }: DeckPickerProps) {
               <input
                 type="checkbox"
                 checked={option.isIncluded}
-                disabled={option.isLocked}
+                disabled={option.isLocked || !onChange}
                 onChange={(event) =>
                   onChange?.(toggleDeck(excludedDeckIds, option.id, event.target.checked))
                 }
               />
               <span className={styles.name}>
                 {option.name}
-                {option.isRecommended && <span className={styles.badge}>Recomendado</span>}
+                {option.isRecommended && <span className={styles.badge}>(Recomendado)</span>}
               </span>
               <span className={styles.counts}>
                 <span aria-label={`${option.blackCount} cartas pretas`}>
@@ -68,10 +54,26 @@ export function DeckPicker({ excludedDeckIds, onChange }: DeckPickerProps) {
         ))}
       </ul>
 
-      <p className={styles.total}>
-        Na partida: <strong>{totals.blackCount}</strong> pretas e{' '}
-        <strong>{totals.whiteCount}</strong> brancas
-      </p>
+      <div className={styles.footer}>
+        <p className={styles.total}>
+          Na partida: <strong>{totals.blackCount}</strong> pretas ·{' '}
+          <strong>{totals.whiteCount}</strong> brancas
+        </p>
+        {onChange && (
+          <div className={styles.shortcuts}>
+            <button type="button" className={styles.shortcut} onClick={() => onChange([])}>
+              Todos
+            </button>
+            <button
+              type="button"
+              className={styles.shortcut}
+              onClick={() => onChange(onlyDeck(DECKS, RECOMMENDED_DECK_ID))}
+            >
+              Só o recomendado
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

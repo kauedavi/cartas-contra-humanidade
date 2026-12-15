@@ -1,8 +1,0 @@
-.lineup {
-  width: min(60rem, 100dvw - 3rem);
-  height: 15rem;
-  margin-inline: auto;
-  border-radius: var(--radius-md);
-  background: radial-gradient(ellipse at 50% 30%, var(--color-input-bg), var(--color-bg) 75%);
-  cursor: grab;
-}

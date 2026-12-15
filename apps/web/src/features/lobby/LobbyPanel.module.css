@@ -1,0 +1,68 @@
+.panel {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-8) var(--space-4) var(--space-4);
+  border: 2px solid color-mix(in srgb, var(--color-neon-pink) 45%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--color-overlay);
+  box-shadow: inset 0 0 2rem color-mix(in srgb, var(--color-neon-pink) 10%, transparent);
+}
+
+/* A plaquinha do título fica "pendurada" na borda de cima do painel. */
+.plate {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-6);
+  border: 2px solid;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  white-space: nowrap;
+}
+
+.accent {
+  border-color: var(--color-accent);
+  box-shadow: var(--glow-accent);
+}
+
+.pink {
+  border-color: var(--color-neon-pink);
+  box-shadow: var(--glow-pink);
+}
+
+.icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.titles {
+  display: grid;
+  line-height: 1.15;
+}
+
+.title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
