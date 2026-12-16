@@ -51,6 +51,8 @@ export const unoSettingsSchema = z.object({
     jumpIn: z.boolean(),
     sevenZero: z.boolean(),
     wildDrawFourChallenge: z.boolean(),
+    mirror: z.boolean(),
+    drawSequence: z.boolean(),
   }),
 }) satisfies z.ZodType<UnoSettings>;
 
@@ -64,13 +66,15 @@ const unoIntent = <Shape extends z.ZodRawShape>(shape: Shape) =>
 export const unoIntentSchema = z.discriminatedUnion('type', [
   /**
    * Descarta uma carta (também fora da vez, no Corte). `color` só nos coringas e `targetId`
-   * só no 7 com a regra 7 e 0: o motor confere.
+   * só no 7 com a regra 7 e 0; `chainIds` são as cartas que vão junto (Espelho e Sequência):
+   * o motor confere.
    */
   unoIntent({
     type: z.literal('playCard'),
     cardId: idSchema,
     color: unoColorSchema.optional(),
     targetId: idSchema.optional(),
+    chainIds: z.array(idSchema).max(UNO_DECK_SIZE).optional(),
   }),
   unoIntent({ type: z.literal('drawCard') }),
   unoIntent({ type: z.literal('passTurn') }),
@@ -105,6 +109,7 @@ const unoPhaseViewSchema = z.discriminatedUnion('kind', [
     lastCardRisk: idSchema.nullable(),
     drawFourBy: idSchema.nullable(),
     drawnCardId: idSchema.nullable(),
+    lastPlay: z.object({ playedBy: idSchema, cards: unoCards.min(1) }).nullable(),
   }),
   z.object({
     kind: z.enum(['handOver', 'gameOver']),

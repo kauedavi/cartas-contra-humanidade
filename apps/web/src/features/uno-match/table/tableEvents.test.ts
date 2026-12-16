@@ -33,6 +33,7 @@ interface ViewOptions {
   lastCardRisk?: string | null;
   drawFourBy?: string | null;
   drawPenalty?: number;
+  lastPlay?: { playedBy: string; cards: UnoCard[] } | null;
 }
 
 /** Visão da Ana numa mesa com Ana, Bia e Caio. */
@@ -45,6 +46,7 @@ function view({
   lastCardRisk = null,
   drawFourBy = null,
   drawPenalty = 0,
+  lastPlay = null,
 }: ViewOptions = {}): UnoView {
   return {
     game: 'uno',
@@ -65,6 +67,7 @@ function view({
       lastCardRisk,
       drawFourBy,
       drawnCardId: null,
+      lastPlay,
     },
   };
 }
@@ -79,6 +82,22 @@ describe('descarte na mesa', () => {
     const after = view({ top: card('pink-3-a', 3), currentId: 'caio' });
     const history = nextDiscard(nextDiscard([], null, before), before, after);
     expect(history.map((entry) => entry.playedBy)).toEqual([null, 'bia']);
+  });
+
+  it('a última jogada diz quem jogou (no Corte, não é quem estava na vez)', () => {
+    const before = view({ currentId: 'bia' });
+    const top = card('pink-7-b');
+    const after = view({ top, currentId: 'ana', lastPlay: { playedBy: 'caio', cards: [top] } });
+    const history = nextDiscard(nextDiscard([], null, before), before, after);
+    expect(history.at(-1)).toEqual({ card: top, playedBy: 'caio' });
+  });
+
+  it('uma jogada com várias cartas põe todas no descarte, na ordem', () => {
+    const before = view({ currentId: 'bia' });
+    const cards = [card('pink-9-a', 9), card('pink-9-b', 9)];
+    const after = view({ top: cards[1], lastPlay: { playedBy: 'bia', cards } });
+    const history = nextDiscard(nextDiscard([], null, before), before, after);
+    expect(history.map((entry) => entry.card.id)).toEqual(['pink-7-a', 'pink-9-a', 'pink-9-b']);
   });
 
   it('o mesmo topo não repete a carta', () => {

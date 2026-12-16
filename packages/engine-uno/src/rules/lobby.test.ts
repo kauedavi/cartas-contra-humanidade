@@ -110,6 +110,8 @@ describe('configurações', () => {
       jumpIn: false,
       sevenZero: false,
       wildDrawFourChallenge: false,
+      mirror: false,
+      drawSequence: false,
     });
   });
 });

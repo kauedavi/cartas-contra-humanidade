@@ -9,8 +9,11 @@ export type UnoCardId = string;
 export const UNO_ACTION_KINDS = ['skip', 'reverse', 'drawTwo'] as const;
 export type UnoActionKind = (typeof UNO_ACTION_KINDS)[number];
 
-/** Cartas sem cor: Coringa e Coringa +4. */
-export const UNO_WILD_KINDS = ['wild', 'wildDrawFour'] as const;
+/**
+ * Cartas sem cor: Coringa, Coringa +4 e Troca de Deck (quem joga troca a mão inteira com outro
+ * jogador, à escolha dele).
+ */
+export const UNO_WILD_KINDS = ['wild', 'wildDrawFour', 'deckSwap'] as const;
 export type UnoWildKind = (typeof UNO_WILD_KINDS)[number];
 
 export interface UnoNumberCard {
@@ -35,7 +38,7 @@ export interface UnoWildCard {
 export type UnoCard = UnoNumberCard | UnoActionCard | UnoWildCard;
 export type UnoCardKind = UnoCard['kind'];
 
-export const UNO_DECK_SIZE = 108;
+export const UNO_DECK_SIZE = 110;
 export const MAX_CARD_VALUE = 9;
 
 /** Pontos de Pular, Inverter e +2 na contagem do fim da mão (RU-12). */
@@ -50,9 +53,17 @@ export const DRAW_FOUR_AMOUNT = 4;
 export const SWAP_HANDS_VALUE = 7;
 export const ROTATE_HANDS_VALUE = 0;
 
-/** Sufixos das cópias: 2 de cada carta colorida (exceto o 0) e 4 de cada coringa. */
+/** Sufixos das cópias: 2 de cada carta colorida (exceto o 0). */
 const COLORED_COPIES = ['a', 'b'] as const;
-const WILD_COPIES = ['a', 'b', 'c', 'd'] as const;
+/**
+ * Cópias de cada carta sem cor. A Troca de Deck tem duas: trocar a mão inteira pode virar a
+ * partida, então ela continua mais rara que os outros coringas (2 em 110).
+ */
+const WILD_COPIES: Readonly<Record<UnoWildKind, readonly string[]>> = {
+  wild: ['a', 'b', 'c', 'd'],
+  wildDrawFour: ['a', 'b', 'c', 'd'],
+  deckSwap: ['a', 'b'],
+};
 
 const numberCard = (color: UnoColor, value: number, copy: string): UnoNumberCard => ({
   id: `${color}-${value}-${copy}`,
@@ -85,18 +96,19 @@ function colorSet(color: UnoColor): UnoCard[] {
 }
 
 /**
- * O baralho completo de 108 cartas (seção 2.1), sempre na mesma ordem.
+ * O baralho completo de 110 cartas (seção 2.1, mais as duas Troca de Deck), sempre na mesma ordem.
  * É gerado em código: não há arquivo de dados nem licença de terceiros.
  */
 export function createUnoDeck(): readonly UnoCard[] {
   return [
     ...UNO_COLORS.flatMap(colorSet),
-    ...UNO_WILD_KINDS.flatMap((kind) => WILD_COPIES.map((copy) => wildCard(kind, copy))),
+    ...UNO_WILD_KINDS.flatMap((kind) => WILD_COPIES[kind].map((copy) => wildCard(kind, copy))),
   ];
 }
 
+/** Carta sem cor (Coringa, +4 ou Troca de Deck): quem joga escolhe a cor que vale depois dela. */
 export function isWild(card: UnoCard): card is UnoWildCard {
-  return card.kind === 'wild' || card.kind === 'wildDrawFour';
+  return card.kind === 'wild' || card.kind === 'wildDrawFour' || card.kind === 'deckSwap';
 }
 
 /** Quanto a carta vale na contagem do fim da mão (RU-12). */
@@ -110,6 +122,7 @@ export function cardPoints(card: UnoCard): number {
       return ACTION_CARD_POINTS;
     case 'wild':
     case 'wildDrawFour':
+    case 'deckSwap':
       return WILD_CARD_POINTS;
   }
 }

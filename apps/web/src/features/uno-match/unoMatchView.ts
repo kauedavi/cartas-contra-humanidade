@@ -2,6 +2,7 @@ import {
   isIdenticalCard,
   isPlayable,
   isWild,
+  stackRuleOf,
   type UnoCard,
   type UnoColor,
   type UnoDirection,
@@ -44,10 +45,10 @@ export function playableCardIds(view: UnoView): ReadonlySet<string> {
   const options = turn.drawnCardId
     ? view.hand.filter((card) => card.id === turn.drawnCardId)
     : view.hand;
-  const { stacking } = view.settings.houseRules;
+  const stack = stackRuleOf(view.settings.houseRules);
   return new Set(
     options
-      .filter((card) => isPlayable(card, turn.topCard, turn.color, turn.drawPenalty, stacking))
+      .filter((card) => isPlayable(card, turn.topCard, turn.color, turn.drawPenalty, stack))
       .map((card) => card.id),
   );
 }
@@ -82,11 +83,14 @@ export function turnActions(view: UnoView): { canDraw: boolean; canPass: boolean
   };
 }
 
-/** Dá para gritar "SUN!"? Com 1 carta, ou com 2 na própria vez (antes de jogar a penúltima). */
-export function canCallSun(view: UnoView): boolean {
+/**
+ * Dá para gritar "SUN!"? Com 1 carta, ou na própria vez antes de uma jogada que deixa 1 carta:
+ * com 2 na mão ou, montando uma jogada de várias cartas (Espelho/Sequência), quando sobrar 1.
+ */
+export function canCallSun(view: UnoView, playing = 1): boolean {
   const me = findMe(view);
   if (!turnOf(view) || !me || me.calledLastCard) return false;
-  return view.hand.length === 1 || (view.hand.length === 2 && isMyTurn(view));
+  return view.hand.length === 1 || (view.hand.length - playing === 1 && isMyTurn(view));
 }
 
 /** Quem ficou com 1 carta sem avisar e ainda pode ser pego com "Pegou!" (nunca você mesmo). */
@@ -103,24 +107,37 @@ export const COLOR_INFO: Readonly<Record<UnoColor, { label: string; icon: string
   purple: { label: 'Roxo', icon: '★' },
 };
 
-const KIND_TEXT = {
-  skip: { symbol: '⊘', name: 'Pular' },
-  reverse: { symbol: '⇄', name: 'Inverter' },
-  drawTwo: { symbol: '+2', name: '+2' },
-  wild: { symbol: '☀', name: 'Coringa' },
-  wildDrawFour: { symbol: '+4', name: 'Coringa +4' },
+const KIND_NAME = {
+  skip: 'Pular',
+  reverse: 'Inverter',
+  drawTwo: '+2',
+  wild: 'Coringa',
+  wildDrawFour: 'Coringa +4',
+  deckSwap: 'Troca de Deck',
 } as const;
-
-/** O desenho do meio da carta: o número ou o símbolo do efeito. */
-export function cardSymbol(card: UnoCard): string {
-  return card.kind === 'number' ? String(card.value) : KIND_TEXT[card.kind].symbol;
-}
 
 /** Nome da carta para leitores de tela e dicas (ex.: "7 Rosa", "Pular Ciano", "Coringa +4"). */
 export function cardLabel(card: UnoCard): string {
-  if (isWild(card)) return KIND_TEXT[card.kind].name;
-  const name = card.kind === 'number' ? String(card.value) : KIND_TEXT[card.kind].name;
+  if (isWild(card)) return KIND_NAME[card.kind];
+  const name = card.kind === 'number' ? String(card.value) : KIND_NAME[card.kind];
   return `${name} ${COLOR_INFO[card.color].label}`;
+}
+
+/** Como uma carta está na mão agora (para o nome do botão, lido por leitores de tela). */
+export interface HandCardState {
+  readonly isPlayable: boolean;
+  /** Posição na jogada de várias cartas em montagem (1, 2...), ou `null`. */
+  readonly order: number | null;
+  /** Montando uma jogada de várias cartas (Espelho/Sequência). */
+  readonly isChaining: boolean;
+}
+
+/** Nome do botão de uma carta da mão: diz o que acontece ao clicar. */
+export function handCardLabel(card: UnoCard, state: HandCardState): string {
+  const label = cardLabel(card);
+  if (state.order !== null) return `${label}: ${state.order}ª carta da jogada (clique para tirar)`;
+  if (!state.isPlayable) return label;
+  return state.isChaining ? `Juntar ${label} à jogada` : `Jogar ${label}`;
 }
 
 export function directionLabel(direction: UnoDirection): string {

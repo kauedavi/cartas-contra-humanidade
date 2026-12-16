@@ -5,6 +5,7 @@ import {
   UNO_HAND_SIZE,
   isPlayable,
   isWild,
+  needsSwapTarget,
   type UnoSettings,
 } from '@cah/engine-uno';
 import { createSeededRandom } from '@cah/game-kit';
@@ -23,6 +24,11 @@ const RESULT_MS = 7_000;
 const MARGIN_MS = 100;
 /** Bem mais jogadas do que uma mão precisa: se passar disso, o teste falha em vez de travar. */
 const MAX_PLAYS = 2_000;
+/**
+ * Tempo entre uma jogada e outra. Ninguém joga dezenas de vezes no mesmo instante: com o relógio
+ * parado, o limite de mensagens do anfitrião passaria a recusar as jogadas de uma mão longa.
+ */
+const THINK_MS = 100;
 
 function unoView(session: GameSession): UnoView {
   const view = viewOf(session);
@@ -40,8 +46,9 @@ const handSizeOf = (session: GameSession, playerId: string) =>
   unoView(session).players.find((p) => p.id === playerId)?.handSize;
 
 /**
- * Jogada simples do jogador da vez: a primeira carta que serve (coringa vira ciano), sem gritar
- * "SUN!"; sem carta que sirva, compra (ou passa, se já comprou).
+ * Jogada simples do jogador da vez: a primeira carta que serve (coringa vira ciano; a troca de
+ * mão vai com o primeiro outro jogador ativo), sem gritar "SUN!"; sem carta que sirva, compra
+ * (ou passa, se já comprou).
  */
 function playSimpleTurn(session: GameSession): void {
   const view = unoView(session);
@@ -51,11 +58,14 @@ function playSimpleTurn(session: GameSession): void {
     : view.hand;
   const card = options.find((c) => isPlayable(c, turn.topCard, turn.color, turn.drawPenalty));
   if (card) {
+    const needsTarget = needsSwapTarget(view.settings.houseRules, card);
+    const target = view.players.find((p) => p.id !== view.playerId && p.status === 'active');
     session.send({
       game: 'uno',
       type: 'playCard',
       cardId: card.id,
       color: isWild(card) ? 'cyan' : undefined,
+      targetId: needsTarget ? target?.id : undefined,
     });
   } else {
     session.send({ game: 'uno', type: turn.drawnCardId ? 'passTurn' : 'drawCard' });
@@ -81,6 +91,7 @@ function unoRoom(names = ['Ana', 'Bia'], settings: Partial<UnoSettings> = {}) {
     for (let plays = 0; !done(); plays++) {
       if (plays > MAX_PLAYS) throw new Error('A condição esperada nunca aconteceu');
       playSimpleTurn(current());
+      vi.advanceTimersByTime(THINK_MS);
     }
   };
   return { ...room, players, sessions, sessionOf, current, playUntil };
@@ -182,8 +193,10 @@ describe('conexão no SUN', () => {
     const visited = new Set<string>();
     let plays = 0;
     playUntil(() => {
-      visited.add(turnOf(host).currentId);
-      return ++plays > 30 || unoView(host).phase.kind !== 'turn';
+      const { phase } = unoView(host);
+      if (phase.kind !== 'turn') return true;
+      visited.add(phase.currentId);
+      return ++plays > 30;
     });
     expect(visited.size).toBeGreaterThan(1);
     expect(visited).not.toContain(droppedId);
@@ -192,7 +205,8 @@ describe('conexão no SUN', () => {
   it('quem cai na própria vez tem 10 s para voltar; depois a vez é pulada sem comprar (RU-22)', () => {
     const { host, players, playUntil } = unoRoom(['Ana', 'Bia'], { turnSeconds: null });
     const ana = players[0]!;
-    playUntil(() => turnOf(host).currentId === 'id-Ana');
+    // Sem acúmulo pendente: quem perde a vez com +2/+4 pendente paga a compra.
+    playUntil(() => turnOf(host).currentId === 'id-Ana' && turnOf(host).drawPenalty === 0);
     const cards = handSizeOf(host, 'id-Ana');
 
     ana.transport.simulateDrop();

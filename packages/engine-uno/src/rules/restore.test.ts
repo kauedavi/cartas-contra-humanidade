@@ -37,6 +37,28 @@ describe('migração de anfitrião no SUN (seção 4.4)', () => {
     expect(countCards(state)).toBe(UNO_DECK_SIZE);
   });
 
+  it('a última jogada continua conhecida, mas só com o topo (o descarte antigo se perde)', () => {
+    const state = rigged({
+      hands: [
+        ['pink-9-a', 'pink-9-b', 'cyan-1-a'],
+        ['yellow-1-a', 'yellow-2-a'],
+      ],
+      top: 'pink-5-a',
+      settings: { houseRules: { mirror: true } },
+    });
+    const played = act(state, {
+      type: 'playCard',
+      playerId: 'p1',
+      cardId: 'pink-9-a',
+      chainIds: ['pink-9-b'],
+    });
+    const restored = restoreUnoGame(getUnoPlayerView(played, 'p2'), random());
+    expect(restored.phase).toMatchObject({
+      paused: { lastPlay: { playedBy: 'p1', cards: [{ id: 'pink-9-b' }] } },
+    });
+    expect(countCards(restored)).toBe(UNO_DECK_SIZE);
+  });
+
   it('quem não voltou fica com a mesma quantidade de cartas que tinha', () => {
     const state = restoredByP1();
     expect(handOf(state, 'p2')).toHaveLength(2);
@@ -69,6 +91,34 @@ describe('migração de anfitrião no SUN (seção 4.4)', () => {
     expect(hand).not.toContain('cyan-2-a');
     expect(handIds(state, 'p1')).toEqual(['pink-1-a', 'cyan-2-a', 'yellow-3-a']);
     expect(countCards(state)).toBe(UNO_DECK_SIZE);
+  });
+
+  it('recupera até a carta que caiu na mão provisória de quem ainda não voltou', () => {
+    const state = restoredByP1();
+    const [taken] = handIds(state, 'p3');
+    expect(state.placeholderHands).toEqual(['p2', 'p3']);
+
+    const returned = act(state, { type: 'restoreHand', playerId: 'p2', cardIds: [taken!] });
+    expect(handIds(returned, 'p2')[0]).toBe(taken);
+    expect(handIds(returned, 'p3')).not.toContain(taken);
+    // A mão provisória do p3 ganha outra carta do monte no lugar e continua do mesmo tamanho.
+    expect(handOf(returned, 'p3')).toHaveLength(4);
+    expect(returned.placeholderHands).toEqual(['p3']);
+    expect(countCards(returned)).toBe(UNO_DECK_SIZE);
+  });
+
+  it('a mão só é recuperada uma vez (depois disso, ela é de verdade)', () => {
+    const returned = act(restoredByP1(), {
+      type: 'restoreHand',
+      playerId: 'p2',
+      cardIds: ['purple-4-a', 'pink-drawTwo-b'],
+    });
+    const again = act(returned, {
+      type: 'restoreHand',
+      playerId: 'p2',
+      cardIds: ['cyan-9-a', 'wild-a'],
+    });
+    expect(again).toBe(returned);
   });
 
   it('mão menor que a verdadeira é completada com cartas do monte', () => {

@@ -27,6 +27,40 @@
   );
 }
 
+/* Acúmulo de +2/+4 no roxo e no vermelho: o centro da mesa treme (no 3D, treme o quarto). */
+.quakeLight {
+  --quake: 1px;
+
+  animation: quake 0.4s linear infinite;
+}
+
+.quakeStrong {
+  --quake: 3px;
+
+  animation: quake 0.25s linear infinite;
+}
+
+@keyframes quake {
+  25% {
+    translate: var(--quake) calc(var(--quake) * -0.5);
+  }
+
+  50% {
+    translate: calc(var(--quake) * -1) 0;
+  }
+
+  75% {
+    translate: calc(var(--quake) * 0.5) var(--quake);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quakeLight,
+  .quakeStrong {
+    animation: none;
+  }
+}
+
 .layout > aside {
   grid-area: board;
   margin: var(--space-6) var(--space-6) var(--space-6) 0;
@@ -90,6 +124,14 @@
 
 .panel:empty {
   display: none;
+}
+
+/* Mini visor da última jogada ao lado da cor, do sentido e do acúmulo. */
+.panelTurn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
 }
 
 /* Botões da vez e leque, colados na borda de baixo; só os botões e as cartas recebem cliques. */

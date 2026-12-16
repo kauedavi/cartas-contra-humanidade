@@ -23,7 +23,8 @@ export interface DiscardEntry {
 
 /**
  * Descarte visível depois da visão `next`, com a carta mais nova no fim.
- * A visão só mostra o topo: as de baixo vêm da memória das visões anteriores.
+ * A visão só mostra o topo e a última jogada (que pode ter várias cartas, com o Espelho e a
+ * Sequência): as de baixo vêm da memória das visões anteriores.
  */
 export function nextDiscard(
   history: readonly DiscardEntry[],
@@ -35,8 +36,20 @@ export function nextDiscard(
   const isNewHand = previous?.handNumber !== next.handNumber;
   if (!previous || isNewHand || history.length === 0) return [{ card: top, playedBy: null }];
   if (history.at(-1)?.card.id === top.id) return history;
+  const seen = new Set(history.map((entry) => entry.card.id));
+  const played = playedEntries(previous, next, top).filter((entry) => !seen.has(entry.card.id));
+  return [...history, ...played].slice(-VISIBLE_DISCARDS);
+}
+
+/** As cartas que entraram no descarte: a última jogada inteira ou, sem ela, só o topo. */
+function playedEntries(previous: UnoView, next: UnoView, top: UnoCard): readonly DiscardEntry[] {
+  const lastPlay = next.phase.kind === 'turn' ? next.phase.lastPlay : null;
+  if (lastPlay?.cards.at(-1)?.id === top.id) {
+    return lastPlay.cards.map((card) => ({ card, playedBy: lastPlay.playedBy }));
+  }
+  // Fim de mão: a visão não traz a jogada; quem jogou foi quem estava na vez.
   const playedBy = previous.phase.kind === 'turn' ? previous.phase.currentId : null;
-  return [...history, { card: top, playedBy }].slice(-VISIBLE_DISCARDS);
+  return [{ card: top, playedBy }];
 }
 
 /** Cartas voando do monte para a mão de alguém. */

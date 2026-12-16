@@ -68,4 +68,11 @@ describe('efeitos das cartas especiais', () => {
     expect(drawFour?.size).toBeGreaterThan(skip?.size ?? Infinity);
     expect(skip?.color).toBe('cyan');
   });
+
+  it('a Troca de Deck tem a onda grande e roxa, como a arte dela', () => {
+    expect(burstFor({ id: 'deckSwap-a', kind: 'deckSwap' })).toEqual({
+      color: 'purple',
+      size: 1.4,
+    });
+  });
 });

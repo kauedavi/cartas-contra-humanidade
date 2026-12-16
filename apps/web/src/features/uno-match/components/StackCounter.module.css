@@ -1,0 +1,139 @@
+/*
+ * Número com "defeito": duas cópias (ciano e rosa) recortadas em fatias que pulam de lugar,
+ * por cima do número em neon. A chama é um brilho que tremula atrás.
+ */
+.counter {
+  --heat-color: var(--color-heat-ember);
+  --glitch-speed: 1.6s;
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--space-2) var(--space-4);
+  pointer-events: none;
+}
+
+.ember {
+  --heat-color: var(--color-heat-ember);
+}
+
+.cyan {
+  --heat-color: var(--color-sun-cyan);
+  --glitch-speed: 1.2s;
+}
+
+.purple {
+  --heat-color: var(--color-sun-purple);
+  --glitch-speed: 0.9s;
+}
+
+.red {
+  --heat-color: var(--color-heat-red);
+  --glitch-speed: 0.5s;
+}
+
+.flame {
+  position: absolute;
+  inset: -40% -20% -10%;
+  background: radial-gradient(
+    ellipse 50% 60% at 50% 75%,
+    color-mix(in srgb, var(--heat-color) 75%, transparent),
+    transparent 70%
+  );
+  filter: blur(0.5rem);
+  animation: flicker 0.35s ease-in-out infinite alternate;
+}
+
+.number {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--color-text);
+  text-shadow:
+    0 0 0.5rem var(--heat-color),
+    0 0 1.25rem var(--heat-color);
+}
+
+.number::before,
+.number::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  text-shadow: none;
+  mix-blend-mode: screen;
+}
+
+.number::before {
+  color: var(--color-sun-cyan);
+  clip-path: inset(0 0 60% 0);
+  transform: translateX(-0.06em);
+  animation: slice-top var(--glitch-speed) steps(1) infinite;
+}
+
+.number::after {
+  color: var(--color-sun-pink);
+  clip-path: inset(55% 0 0 0);
+  transform: translateX(0.06em);
+  animation: slice-bottom calc(var(--glitch-speed) * 0.8) steps(1) infinite;
+}
+
+@keyframes flicker {
+  from {
+    opacity: 0.7;
+    transform: scaleY(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleY(1.08);
+  }
+}
+
+@keyframes slice-top {
+  20% {
+    clip-path: inset(30% 0 45% 0);
+    transform: translateX(0.1em);
+  }
+
+  40% {
+    clip-path: inset(10% 0 80% 0);
+    transform: translateX(-0.12em);
+  }
+
+  60% {
+    clip-path: inset(50% 0 25% 0);
+    transform: translateX(0.05em);
+  }
+
+  80% {
+    clip-path: inset(0 0 90% 0);
+    transform: translateX(-0.03em);
+  }
+}
+
+@keyframes slice-bottom {
+  25% {
+    clip-path: inset(70% 0 5% 0);
+    transform: translateX(-0.08em);
+  }
+
+  50% {
+    clip-path: inset(40% 0 40% 0);
+    transform: translateX(0.12em);
+  }
+
+  75% {
+    clip-path: inset(85% 0 0 0);
+    transform: translateX(-0.05em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flame,
+  .number::before,
+  .number::after {
+    animation: none;
+  }
+}

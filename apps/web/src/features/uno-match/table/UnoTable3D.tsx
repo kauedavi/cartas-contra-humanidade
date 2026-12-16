@@ -1,5 +1,4 @@
 import type { Skin } from '@cah/customization';
-import type { UnoPublicPlayer } from '@cah/engine-uno';
 import type { UnoView } from '@cah/protocol';
 import { Canvas } from '@react-three/fiber';
 import {
@@ -9,22 +8,21 @@ import {
   DirectionRing3D,
   FIRST_PERSON_FOV,
   ImpactBurst3D,
-  Pawn,
   Room,
-  SEAT_GAP,
+  ShakeGroup,
   SunCard3D,
   Table,
   TurnMarker3D,
-  facingCenter,
-  pointOnCircle,
   seatHandsPoint,
   sunColorHex,
   type AvatarLive,
 } from '@/scene';
 import { graphicsProfile, useGraphicsQuality } from '@/shared/graphics';
-import { playerSkin } from '@/shared/skin';
-import { expressionWith, handEmoteOf, type SocialActivity } from '@/shared/social';
+import type { SocialActivity } from '@/shared/social';
+import { desperateIdOf, stackHeatOf } from '../stackHeat';
 import { DrawFlights } from './DrawFlights';
+import { QUAKE_AMPLITUDE, StackHeat3D } from './StackHeat3D';
+import { UnoSeats3D } from './UnoSeats3D';
 import { burstFor, showsOwnPawn, unoShotFor, type Burst } from './unoShots';
 import {
   COLOR_BADGE_POINT,
@@ -65,8 +63,10 @@ interface UnoTable3DProps {
 
 /**
  * Mesa 3D do SUN (etapa U5), no mesmo quarto e com os mesmos bonecos do CAH: monte de compra,
- * descarte com as últimas cartas, setas do sentido, luz na vez, selo da cor atual e as cartas
- * voando. Só desenha: as regras continuam no anfitrião.
+ * descarte com as últimas cartas, setas do sentido, luz e aura (na cor da mesa) em quem está
+ * na vez, selo da cor atual e as cartas voando. No acúmulo de +2/+4, uma chama cresce no
+ * descarte com o total por cima; no roxo a casa treme, e no vermelho treme mais e quem vai
+ * receber fica desesperado. Só desenha: as regras continuam no anfitrião.
  */
 export function UnoTable3D({
   view,
@@ -90,6 +90,8 @@ export function UnoTable3D({
   const accent = turn ? sunColorHex(turn.color) : GOLD;
   const lastPlayed = discard.at(-1);
   const burst = lastPlayed?.playedBy && !isMotionReduced ? burstFor(lastPlayed.card) : null;
+  const heat = stackHeatOf(view);
+  const quake = isMotionReduced ? 0 : QUAKE_AMPLITUDE[heat?.quake ?? 'none'];
 
   return (
     <div className={styles.scene} role="img" aria-label="Mesa 3D do SUN">
@@ -100,74 +102,65 @@ export function UnoTable3D({
         dpr={[1, profile.maxDpr]}
         shadows={profile.shadowMapSize !== null && 'percentage'}
       >
-        <Room profile={profile} rotationY={unoRoomRotationOf(view)} />
-        <Table radius={radius} feltColor={SUN_FELT} />
-        {view.phase.kind !== 'lobby' && (
-          <CardDeck3D
-            color="sun"
-            position={DECK_POINT}
-            rotationY={0.1}
-            scale={DECK_SCALE}
-            fill={deckFill(view.drawPileSize)}
-            onSelect={onDraw}
-            glowColor={onDraw ? accent : undefined}
-          />
-        )}
-        {discard.map((entry, index) => {
-          const seat = seats.find((s) => s.player.id === entry.playedBy);
-          return (
-            <SunCard3D
-              key={entry.card.id}
-              card={entry.card}
-              {...discardPose(entry.card.id, discard.length - 1 - index)}
-              width={TABLE_CARD_WIDTH}
-              isFaceUp
-              from={seat ? seatHandsPoint(seat.angle, radius) : undefined}
+        <ShakeGroup amplitude={quake}>
+          <Room profile={profile} rotationY={unoRoomRotationOf(view)} />
+          <Table radius={radius} feltColor={SUN_FELT} />
+          {view.phase.kind !== 'lobby' && (
+            <CardDeck3D
+              color="sun"
+              position={DECK_POINT}
+              rotationY={0.1}
+              scale={DECK_SCALE}
+              fill={deckFill(view.drawPileSize)}
+              onSelect={onDraw}
+              glowColor={onDraw ? accent : undefined}
             />
-          );
-        })}
-        {burst && lastPlayed && (
-          <ImpactBurst3D
-            key={lastPlayed.card.id}
-            position={discardPose(lastPlayed.card.id, 0).position}
-            color={burstHex(burst)}
-            size={burst.size}
-          />
-        )}
-        {turn && (
-          <>
-            <ColorBadge3D color={turn.color} position={COLOR_BADGE_POINT} />
-            <DirectionRing3D radius={radius} direction={turn.direction} color={accent} />
-          </>
-        )}
-        {currentSeat && <TurnMarker3D angle={currentSeat.angle} radius={radius} color={accent} />}
-        {visibleSeats.map((seat) => {
-          const skin = playerSkin(skins, seat.player.id, seat.index);
-          const emote = activity.emotes[seat.player.id];
-          return (
-            <group
-              key={seat.player.id}
-              position={pointOnCircle(seat.angle, radius + SEAT_GAP, 0)}
-              rotation-y={facingCenter(seat.angle)}
-            >
-              <Pawn
-                skin={skin}
-                expression={expressionWith(emote, skin.face.defaultExpression)}
-                label={pawnLabel(seat.player, view)}
-                isCzar={false}
-                isCelebrating={seat.player.id === winnerId}
-                isDimmed={!seat.player.connected}
-                cardCount={seat.player.handSize}
-                cardBack="sun"
-                readLive={() => readPresence(seat.player.id)}
-                seed={seat.index + 1}
-                emote={handEmoteOf(emote)}
-                bubble={shouts[seat.player.id] ?? activity.bubbles[seat.player.id] ?? null}
+          )}
+          {discard.map((entry, index) => {
+            const seat = seats.find((s) => s.player.id === entry.playedBy);
+            return (
+              <SunCard3D
+                key={entry.card.id}
+                card={entry.card}
+                {...discardPose(entry.card.id, discard.length - 1 - index)}
+                width={TABLE_CARD_WIDTH}
+                isFaceUp
+                from={seat ? seatHandsPoint(seat.angle, radius) : undefined}
               />
-            </group>
-          );
-        })}
-        <DrawFlights batch={draws} seats={seats} radius={radius} />
+            );
+          })}
+          {burst && lastPlayed && (
+            <ImpactBurst3D
+              key={lastPlayed.card.id}
+              position={discardPose(lastPlayed.card.id, 0).position}
+              color={burstHex(burst)}
+              size={burst.size}
+            />
+          )}
+          {turn && (
+            <>
+              <ColorBadge3D color={turn.color} position={COLOR_BADGE_POINT} />
+              <DirectionRing3D radius={radius} direction={turn.direction} color={accent} />
+            </>
+          )}
+          {currentSeat && <TurnMarker3D angle={currentSeat.angle} radius={radius} color={accent} />}
+          {view.phase.kind !== 'lobby' && <StackHeat3D heat={heat} isAnimated={!isMotionReduced} />}
+          <UnoSeats3D
+            seats={visibleSeats}
+            radius={radius}
+            view={view}
+            skins={skins}
+            readPresence={readPresence}
+            activity={activity}
+            shouts={shouts}
+            auraColor={accent}
+            currentId={turn?.currentId ?? null}
+            winnerId={winnerId}
+            desperateId={desperateIdOf(heat)}
+            isMotionReduced={isMotionReduced}
+          />
+          <DrawFlights batch={draws} seats={seats} radius={radius} />
+        </ShakeGroup>
         <CameraRig shot={shot} />
       </Canvas>
     </div>
@@ -178,11 +171,4 @@ function burstHex(burst: Burst): string {
   if (burst.color === 'gold') return GOLD;
   if (burst.color === 'white') return WHITE;
   return sunColorHex(burst.color);
-}
-
-/** Plaquinha: nome, cartas na mão e (no modo pontos) os pontos. */
-function pawnLabel(player: UnoPublicPlayer, view: UnoView): string {
-  const cards = `${player.handSize} ${player.handSize === 1 ? 'carta' : 'cartas'}`;
-  if (view.settings.scoring !== 'points') return `${player.name} · ${cards}`;
-  return `${player.name} · ${cards} · ${player.score} pts`;
 }

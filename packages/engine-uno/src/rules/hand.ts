@@ -1,5 +1,5 @@
 import { emptyPile, shuffle, type RandomSource } from '@cah/game-kit';
-import { cardPoints, createUnoDeck, drawAmount, type UnoCard, type UnoNumberCard } from '../cards';
+import { cardPoints, createUnoDeck, type UnoNumberCard } from '../cards';
 import { findPlayer, isInTurnOrder, updatePlayer, type PlayerId, type UnoPlayer } from '../players';
 import { fail, ok, type UnoActionResult } from '../result';
 import { UNO_HAND_SIZE, UNO_MIN_PLAYERS, deadlineFrom } from '../settings';
@@ -44,6 +44,7 @@ export function beginHand(state: UnoGameState, ctx: ActionContext): UnoGameState
     players: players.map((player) => ({ ...player, hand: hands.get(player.id) ?? [] })),
     pile: { drawPile: rest.filter((card) => card !== first), discardPile: [first] },
     handNumber: state.handNumber + 1,
+    placeholderHands: [],
   };
 
   return {
@@ -58,6 +59,7 @@ export function beginHand(state: UnoGameState, ctx: ActionContext): UnoGameState
       drawPenalty: 0,
       lastCardRisk: null,
       drawFourChallenge: null,
+      lastPlay: null,
     },
   };
 }
@@ -75,18 +77,18 @@ function chooseStarter(state: UnoGameState, random: RandomSource): PlayerId {
 }
 
 /**
- * O jogador da vez descartou a última carta (RU-11). Se ela era +2/+4, o próximo compra
- * mesmo assim (somando o acúmulo, sem poder responder). O vencedor soma os pontos das
- * cartas que sobraram com os outros (RU-12).
+ * O jogador da vez descartou a última carta (RU-11). Se a jogada tinha +2/+4 (`drawn` cartas),
+ * o próximo compra mesmo assim (somando o acúmulo, sem poder responder). O vencedor soma os
+ * pontos das cartas que sobraram com os outros (RU-12).
  */
 export function finishHand(
   state: UnoGameState,
   turn: UnoTurn,
-  lastCard: UnoCard,
+  drawn: number,
   ctx: ActionContext,
 ): UnoGameState {
   const winnerId = turn.currentId;
-  const penalty = turn.drawPenalty + drawAmount(lastCard);
+  const penalty = turn.drawPenalty + drawn;
   const charged =
     penalty > 0
       ? giveCards(state, playerAfter(state, winnerId, turn.direction), penalty, ctx.random).state

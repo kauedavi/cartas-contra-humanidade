@@ -18,6 +18,15 @@ export interface DrawFourChallenge {
   readonly wasLegal: boolean;
 }
 
+/**
+ * A última jogada da mão: quem jogou e as cartas, na ordem (a última é o topo). Com o Espelho
+ * (RUC-6) e a Sequência (RUC-7), uma jogada pode ter várias cartas.
+ */
+export interface LastPlay {
+  readonly playedBy: PlayerId;
+  readonly cards: readonly UnoCard[];
+}
+
 /** A vez de um jogador, durante uma mão. */
 export interface UnoTurn {
   readonly kind: 'turn';
@@ -37,6 +46,8 @@ export interface UnoTurn {
   readonly lastCardRisk: PlayerId | null;
   /** +4 recebido que o jogador da vez pode desafiar (RUC-5), ou `null`. */
   readonly drawFourChallenge: DrawFourChallenge | null;
+  /** A última jogada; `null` enquanto o topo for a carta virada do monte no começo da mão. */
+  readonly lastPlay: LastPlay | null;
 }
 
 /** Momento da partida. Cada fase carrega só os dados que fazem sentido nela. */
@@ -63,6 +74,11 @@ export interface UnoGameState {
   readonly handNumber: number;
   /** Quem venceu a mão anterior: a próxima começa pelo jogador depois dele (RU-03). */
   readonly lastHandWinnerId: PlayerId | null;
+  /**
+   * Migração (seção 4.4): quem ainda está com uma mão provisória (cartas do monte no lugar da
+   * mão verdadeira, que só o próprio jogador conhece) e ainda não voltou para contar qual era.
+   */
+  readonly placeholderHands: readonly PlayerId[];
 }
 
 /** Relógio e aleatoriedade de uma ação (vem do `@cah/game-kit`, comum aos motores). */
@@ -76,6 +92,7 @@ export function createUnoGame(settings: UnoSettings = DEFAULT_UNO_SETTINGS): Uno
     pile: emptyPile(),
     handNumber: 0,
     lastHandWinnerId: null,
+    placeholderHands: [],
   };
 }
 

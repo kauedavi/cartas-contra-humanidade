@@ -2,7 +2,7 @@
 type FaceLike =
   | { readonly kind: 'number'; readonly color: string; readonly value: number }
   | { readonly kind: 'skip' | 'reverse' | 'drawTwo'; readonly color: string }
-  | { readonly kind: 'wild' | 'wildDrawFour' };
+  | { readonly kind: 'wild' | 'wildDrawFour' | 'deckSwap' };
 
 /**
  * Chave da face (ex.: "pink-7", "cyan-skip", "wild"): cópias iguais do baralho têm a mesma
@@ -18,6 +18,7 @@ export function faceKey(face: FaceLike): string {
       return `${face.color}-${face.kind}`;
     case 'wild':
     case 'wildDrawFour':
+    case 'deckSwap':
       return face.kind;
   }
 }

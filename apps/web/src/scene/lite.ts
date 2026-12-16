@@ -1,5 +1,5 @@
 /**
- * Parte "leve" da cena: cálculos e tipos, sem Three.js nem React.
+ * Parte "leve" da cena: cálculos, tipos e as imagens 2D das cartas, sem Three.js nem React.
  * A lógica da partida e os testes importam daqui; assim o Three.js (pesado) só é baixado
  * quando a mesa 3D aparece de fato.
  */
@@ -13,7 +13,10 @@ export {
   type CameraShot,
 } from './cameraShot';
 export type { CardBack, CardColor } from './cardTexture';
-export type { SunCardFace, SunColor } from './sunCard';
+export type { SunCardFace } from './sunCard/paint';
+export type { SunColor } from './sunCard/palette';
+export { GHOST_GRIN_TOP } from './sunCard/deck-swap/portrait';
+export { ghostPortraitUrls, sunCardBackImageUrl, sunCardImageUrl } from './sunCard/image';
 export {
   EYE_HEIGHT,
   SEAT_GAP,

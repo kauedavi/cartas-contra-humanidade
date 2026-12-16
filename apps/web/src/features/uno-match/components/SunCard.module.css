@@ -1,167 +1,52 @@
-/* Carta do SUN em CSS (docs/rascunho-cartas.html tem o desenho de referência). */
+/*
+ * Carta do SUN nas telas 2D: a imagem pintada em canvas (o mesmo desenho da mesa 3D,
+ * `scene/sunCard`). A curva dos cantos acompanha a moldura pintada (raio 40 em 500 × 700).
+ */
 .card {
-  --card-color: var(--color-text-muted);
-  position: relative;
-  display: grid;
-  place-items: center;
+  display: block;
   width: var(--card-width);
   aspect-ratio: 5 / 7;
-  border: 0.18em solid var(--card-color);
-  border-radius: var(--radius-sm);
-  background:
-    radial-gradient(
-      circle at 50% 50%,
-      color-mix(in srgb, var(--card-color) 40%, transparent),
-      transparent 70%
-    ),
-    var(--color-bg);
-  box-shadow:
-    0 0 0.6em color-mix(in srgb, var(--card-color) 55%, transparent),
-    var(--shadow-card);
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: var(--card-font);
-  font-weight: 800;
-  line-height: 1;
+  border-radius: 8% / 5.7%;
+  box-shadow: var(--shadow-card);
   user-select: none;
-  overflow: hidden;
 }
 
 .small {
   --card-width: 3.25rem;
-  --card-font: 0.6rem;
 }
 
 .normal {
   --card-width: 5.25rem;
-  --card-font: 0.95rem;
 }
 
 .large {
   --card-width: 7.5rem;
-  --card-font: 1.35rem;
 }
 
-.cyan {
-  --card-color: var(--color-sun-cyan);
+.fill {
+  --card-width: 100%;
 }
 
-.pink {
-  --card-color: var(--color-sun-pink);
+/*
+ * Aura da Troca de Deck na mão: um brilho curto colado na borda (drop-shadow segue o contorno),
+ * pequeno para não cobrir as cartas vizinhas.
+ */
+.aura {
+  --aura-purple: color-mix(in srgb, var(--color-sun-purple) 90%, transparent);
+  --aura-cyan: color-mix(in srgb, var(--color-sun-cyan) 70%, transparent);
+
+  filter: drop-shadow(0 0 0.2rem var(--aura-purple)) drop-shadow(0 0 0.08rem var(--aura-cyan));
+  animation: aura 2.4s ease-in-out infinite;
 }
 
-.yellow {
-  --card-color: var(--color-sun-yellow);
+@keyframes aura {
+  50% {
+    filter: drop-shadow(0 0 0.35rem var(--aura-purple)) drop-shadow(0 0 0.12rem var(--aura-cyan));
+  }
 }
 
-.purple {
-  --card-color: var(--color-sun-purple);
-}
-
-/* Lente diagonal no meio, com o número por cima. */
-.lens {
-  width: 80%;
-  height: 56%;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  rotate: -28deg;
-  background: linear-gradient(
-    135deg,
-    var(--card-color),
-    color-mix(in srgb, var(--card-color) 45%, var(--color-bg))
-  );
-  box-shadow: 0 0 0.8em color-mix(in srgb, var(--card-color) 70%, transparent);
-}
-
-.symbol {
-  rotate: 28deg;
-  font-size: 2.6em;
-  text-shadow:
-    0 0.06em 0 var(--color-bg),
-    0 0 0.3em var(--color-bg);
-}
-
-.underline {
-  text-decoration: underline;
-  text-decoration-thickness: 0.08em;
-  text-underline-offset: 0.12em;
-}
-
-.corner {
-  position: absolute;
-  top: 0.35em;
-  left: 0.4em;
-  display: grid;
-  justify-items: center;
-  gap: 0.1em;
-  font-size: 0.85em;
-  color: var(--card-color);
-}
-
-.cornerEnd {
-  top: auto;
-  left: auto;
-  bottom: 0.35em;
-  right: 0.4em;
-  rotate: 180deg;
-}
-
-/* Coringa: a lente dividida nas quatro cores. */
-.wild {
-  --card-color: var(--color-text);
-}
-
-.wild .lens {
-  background: conic-gradient(
-    var(--color-sun-cyan) 0 25%,
-    var(--color-sun-pink) 0 50%,
-    var(--color-sun-yellow) 0 75%,
-    var(--color-sun-purple) 0
-  );
-}
-
-/* Coringa +4: céu estrelado e borda dourada. */
-.wildDrawFour {
-  --card-color: var(--color-neon-yellow);
-  background:
-    radial-gradient(0.08em 0.08em at 20% 25%, var(--color-text), transparent),
-    radial-gradient(0.06em 0.06em at 70% 18%, var(--color-text), transparent),
-    radial-gradient(0.08em 0.08em at 82% 70%, var(--color-text), transparent),
-    radial-gradient(0.06em 0.06em at 30% 80%, var(--color-text), transparent),
-    radial-gradient(
-      circle at 50% 50%,
-      color-mix(in srgb, var(--color-sun-purple) 55%, transparent),
-      transparent 75%
-    ),
-    var(--color-bg);
-}
-
-.wildDrawFour .lens {
-  background: conic-gradient(
-    var(--color-sun-cyan) 0 25%,
-    var(--color-sun-pink) 0 50%,
-    var(--color-sun-yellow) 0 75%,
-    var(--color-sun-purple) 0
-  );
-}
-
-/* Verso: o sol amarelo com o nome do jogo. */
-.back {
-  --card-color: var(--color-neon-yellow);
-}
-
-.back .lens {
-  rotate: 0deg;
-  background: radial-gradient(
-    circle,
-    var(--color-sun-yellow),
-    color-mix(in srgb, var(--color-sun-pink) 60%, var(--color-bg))
-  );
-}
-
-.logo {
-  font-size: 1.3em;
-  letter-spacing: 0.08em;
-  color: var(--color-bg);
+@media (prefers-reduced-motion: reduce) {
+  .aura {
+    animation: none;
+  }
 }

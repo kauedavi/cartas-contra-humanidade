@@ -21,6 +21,7 @@ export const EXPRESSIONS = [
   { id: 'angry', label: 'Bravo' },
   { id: 'furious', label: 'Furioso' },
   { id: 'shocked', label: 'Chocado' },
+  { id: 'desperate', label: 'Desesperado' },
   { id: 'disgusted', label: 'Enojado' },
   { id: 'sad', label: 'Triste' },
   { id: 'crying', label: 'Chorando' },

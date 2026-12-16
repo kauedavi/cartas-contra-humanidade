@@ -2,7 +2,14 @@ import { lazy, Suspense, useState } from 'react';
 import type { Skin } from '@cah/customization';
 import type { GameError, PlayerId, PlayerView, WhiteCard } from '@cah/engine';
 import { isHostSession, type GameSession } from '@cah/protocol';
-import { ErrorToast, Scoreboard, TopBar, usePresence, useViewMode } from '@/shared/match';
+import {
+  ErrorToast,
+  Scoreboard,
+  TopBar,
+  useLoweredHand,
+  usePresence,
+  useViewMode,
+} from '@/shared/match';
 import { useSessionControl } from '@/shared/session';
 import { useSocialActivity } from '@/shared/social';
 import { GAME_ERROR_TEXT } from '@/shared/text/messages';
@@ -24,7 +31,6 @@ import { useCinematic } from './table/useCinematic';
 import { useAnswerChoice } from './useAnswerChoice';
 import { useCardSelection } from './useCardSelection';
 import { useHandSwap } from './useHandSwap';
-import { useLoweredHand } from './useLoweredHand';
 import { useMatchSounds } from './useMatchSounds';
 import { useReboot } from './useReboot';
 import styles from './MatchScreen.module.css';
@@ -33,6 +39,9 @@ import styles from './MatchScreen.module.css';
 const MatchTable3D = lazy(() =>
   import('./table/MatchTable3D').then((module) => ({ default: module.MatchTable3D })),
 );
+
+/** Tecla que larga as cartas na mesa ou pega de volta (RE-07); o botão do leque mostra a mesma. */
+const HAND_KEY = 'c';
 
 interface MatchScreenProps {
   session: GameSession;
@@ -69,7 +78,10 @@ export function MatchScreen({
 
   const role = roundRole(view);
   // Fica aqui (e não no leque) para ser lembrado quando a mão some durante as cenas.
-  const hand3D = useLoweredHand(session, view.playerId, is3D && role !== 'czar');
+  const hand3D = useLoweredHand(session, view.playerId, {
+    key: HAND_KEY,
+    isEnabled: is3D && role !== 'czar',
+  });
   const isHandLowered = hand3D.isLowered;
   const round = roundNumberOf(phase) ?? 0;
   const pick = phase.kind === 'playing' ? phase.blackCard.pick : 1;

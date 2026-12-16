@@ -9,7 +9,9 @@ const CALL_ON_TURN_HAND_SIZE = 2;
 
 /**
  * Grita "SUN!" (RU-08): com 2 cartas na própria vez (vai jogar a penúltima) ou com 1 carta
- * a qualquer momento (inclusive para se salvar antes que alguém aperte "Pegou!").
+ * a qualquer momento (inclusive para se salvar antes que alguém aperte "Pegou!"). Com o
+ * Espelho ou a Sequência (RUC-6, RUC-7), uma jogada pode levar várias cartas: na própria vez
+ * vale gritar com mais de 2, mas o grito só fica se a jogada deixar 1 carta (ver `playCard`).
  */
 export function callLastCard(state: UnoGameState, playerId: PlayerId): UnoActionResult {
   const { phase } = state;
@@ -19,7 +21,7 @@ export function callLastCard(state: UnoGameState, playerId: PlayerId): UnoAction
 
   const handSize = player.hand.length;
   const isOwnTurn = phase.currentId === playerId;
-  if (handSize !== 1 && !(isOwnTurn && handSize === CALL_ON_TURN_HAND_SIZE)) {
+  if (handSize !== 1 && !(isOwnTurn && canCallOnTurn(state, handSize))) {
     return fail('cannot-call-yet');
   }
 
@@ -31,6 +33,12 @@ export function callLastCard(state: UnoGameState, playerId: PlayerId): UnoAction
       lastCardRisk: phase.lastCardRisk === playerId ? null : phase.lastCardRisk,
     },
   });
+}
+
+function canCallOnTurn(state: UnoGameState, handSize: number): boolean {
+  if (handSize === CALL_ON_TURN_HAND_SIZE) return true;
+  const { mirror, drawSequence } = state.settings.houseRules;
+  return (mirror || drawSequence) && handSize > CALL_ON_TURN_HAND_SIZE;
 }
 
 /**

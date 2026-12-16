@@ -95,6 +95,18 @@ export function UnoSettingsPanel({ settings, onChange }: UnoSettingsPanelProps) 
             update({ houseRules: { ...houseRules, wildDrawFourChallenge } })
           }
         />
+        <RuleToggle
+          label="Espelho"
+          hint="Na sua jogada, dá para descartar junto cartas que combinam com a anterior: mesma cor, mesmo número ou mesmo símbolo (coringas não). Cada efeito conta: dois Pular pulam dois, dois +2 dão +4."
+          checked={houseRules.mirror}
+          onChange={(mirror) => update({ houseRules: { ...houseRules, mirror } })}
+        />
+        <RuleToggle
+          label="Sequência"
+          hint="+2 e +4 de qualquer cor se combinam: dá para jogar vários de uma vez (somando tudo) e, com Acumular, responder um +4 com +2."
+          checked={houseRules.drawSequence}
+          onChange={(drawSequence) => update({ houseRules: { ...houseRules, drawSequence } })}
+        />
       </fieldset>
     </LobbyPanel>
   );

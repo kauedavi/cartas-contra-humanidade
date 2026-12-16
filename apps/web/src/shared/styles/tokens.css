@@ -36,6 +36,9 @@
   --color-sun-pink: #ff2e88;
   --color-sun-yellow: #ffc300;
   --color-sun-purple: #9b5de5;
+  /* Chama do acúmulo de +2/+4 no SUN: o fogo comum e o vermelho do desespero. */
+  --color-heat-ember: #ff6a00;
+  --color-heat-red: #ff1e1e;
   /* Fundo escurecido atrás de janelas (editor de skin) e fora do recorte da foto. */
   --color-backdrop: rgb(6 5 16 / 0.72);
 
@@ -63,7 +66,9 @@
 
   --shadow-card: 0 10px 25px rgb(0 0 0 / 0.35);
 
-  /* Camadas por cima da tela: o dock social (chat, som) e a roda de emotes. */
+  /* Camadas por cima da tela: aparições rápidas (fantasma do SUN), o dock social (chat, som) e
+     a roda de emotes. */
+  --z-cutscene: 4;
   --z-dock: 5;
   --z-wheel: 6;
   /* Tamanho da roda de emotes e das opções dela. */

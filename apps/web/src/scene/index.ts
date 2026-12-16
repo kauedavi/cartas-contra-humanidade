@@ -21,6 +21,7 @@ export { CardDeck3D } from './CardDeck3D';
 export { FlyingCard3D, type FlyingCard3DProps } from './FlyingCard3D';
 export { ColorBadge3D } from './ColorBadge3D';
 export { DirectionRing3D } from './DirectionRing3D';
+export { GlitchCount3D, ShakeGroup, StackFlame3D, TurnAura3D } from './effects';
 export { ImpactBurst3D } from './ImpactBurst3D';
 export { SunCard3D, type SunCard3DProps } from './SunCard3D';
 export { sunColorHex } from './sunCard';

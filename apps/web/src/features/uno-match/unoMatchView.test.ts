@@ -5,8 +5,8 @@ import {
   canCallSun,
   canChallenge,
   cardLabel,
-  cardSymbol,
   catchTargetId,
+  handCardLabel,
   playableCardIds,
   swapTargets,
   turnActions,
@@ -53,6 +53,7 @@ function view(
       lastCardRisk: null,
       drawFourBy: null,
       drawnCardId: null,
+      lastPlay: null,
       ...turn,
     },
   };
@@ -142,6 +143,8 @@ describe('botões da vez', () => {
     expect(canCallSun(view([cyan2, cyan7], { currentId: 'bia' }))).toBe(false);
     expect(canCallSun(view([cyan2], { currentId: 'bia' }))).toBe(true);
     expect(canCallSun(view([cyan2, cyan7, wild]))).toBe(false);
+    // Montando uma jogada de 2 cartas (Espelho/Sequência) que deixa 1 na mão.
+    expect(canCallSun(view([cyan2, cyan7, wild]), 2)).toBe(true);
 
     const called = { ...view([cyan2]), players: [player('ana', 1, true), player('bia', 5)] };
     expect(canCallSun(called)).toBe(false);
@@ -155,14 +158,28 @@ describe('botões da vez', () => {
 });
 
 describe('textos das cartas', () => {
-  it.each<[UnoCard, string, string]>([
-    [pink7, '7', '7 Rosa'],
-    [pinkDrawTwo, '+2', '+2 Rosa'],
-    [{ id: 'x', kind: 'skip', color: 'cyan' }, '⊘', 'Pular Ciano'],
-    [wild, '☀', 'Coringa'],
-    [drawFour, '+4', 'Coringa +4'],
-  ])('%o', (card, symbol, label) => {
-    expect(cardSymbol(card)).toBe(symbol);
+  it.each<[UnoCard, string]>([
+    [pink7, '7 Rosa'],
+    [pinkDrawTwo, '+2 Rosa'],
+    [{ id: 'x', kind: 'skip', color: 'cyan' }, 'Pular Ciano'],
+    [wild, 'Coringa'],
+    [drawFour, 'Coringa +4'],
+    [{ id: 'deckSwap-a', kind: 'deckSwap' }, 'Troca de Deck'],
+  ])('%o', (card, label) => {
     expect(cardLabel(card)).toBe(label);
+  });
+});
+
+describe('nome das cartas da mão', () => {
+  it('diz o que o clique faz', () => {
+    const idle = { isPlayable: false, order: null, isChaining: false };
+    expect(handCardLabel(pink7, idle)).toBe('7 Rosa');
+    expect(handCardLabel(pink7, { ...idle, isPlayable: true })).toBe('Jogar 7 Rosa');
+    expect(handCardLabel(pink7, { ...idle, isPlayable: true, isChaining: true })).toBe(
+      'Juntar 7 Rosa à jogada',
+    );
+    expect(handCardLabel(pink7, { isPlayable: true, order: 2, isChaining: true })).toBe(
+      '7 Rosa: 2ª carta da jogada (clique para tirar)',
+    );
   });
 });

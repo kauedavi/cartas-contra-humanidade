@@ -5,7 +5,7 @@ import { SunCard } from './SunCard';
 import styles from './TargetPicker.module.css';
 
 interface TargetPickerProps {
-  /** O 7 que vai ser jogado. */
+  /** A carta que troca de mão (7 ou Troca de Deck). */
   card: UnoCard;
   /** Com quem dá para trocar de mão. */
   targets: readonly UnoPublicPlayer[];
@@ -14,7 +14,8 @@ interface TargetPickerProps {
 }
 
 /**
- * Escolha de com quem trocar de mão ao jogar um 7 (regra 7 e 0), antes de enviar a jogada.
+ * Escolha de com quem trocar de mão ao jogar um 7 (regra 7 e 0) ou a Troca de Deck, antes de
+ * enviar a jogada.
  * Mostra quantas cartas cada um tem. Esc cancela.
  */
 export function TargetPicker({ card, targets, onChoose, onCancel }: TargetPickerProps) {

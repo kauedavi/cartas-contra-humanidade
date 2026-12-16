@@ -1,18 +1,23 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
-import { paintColorCard, type ColorFace } from './colorFaces';
 import { faceKey } from './faceKey';
-import { CARD_H, CARD_W, INK, glow } from './kit';
+import { INK, glow } from './kit';
 import { COLOR_PALETTES, colorIcon, drawIcon, type SunColor } from './palette';
-import { paintBackCard, paintWildCard, paintWildDrawFourCard } from './specialFaces';
+import {
+  CARD_SIZE,
+  paintCanvas,
+  paintSunCardBack,
+  paintSunCardFace,
+  type CanvasSize,
+  type SunCardFace,
+} from './paint';
 
 /**
  * Texturas das cartas do SUN para a mesa 3D, desenhadas em canvas com o visual próprio
  * (rascunho da etapa U0). Cada face é desenhada uma vez só e fica guardada: o baralho tem
- * cartas repetidas e todas as cópias usam a mesma textura.
- *
- * A face tem o mesmo formato da carta do motor (sem o id): a cena não conhece as regras.
+ * cartas repetidas e todas as cópias usam a mesma textura. As telas 2D usam o mesmo desenho
+ * como imagem (`image.ts`, sem Three.js).
  */
-export type SunCardFace = ColorFace | { readonly kind: 'wild' | 'wildDrawFour' };
+export type { SunCardFace } from './paint';
 export type { SunColor } from './palette';
 export { faceKey };
 
@@ -23,17 +28,11 @@ const cache = new Map<string, CanvasTexture>();
 function cached(
   key: string,
   paint: (ctx: CanvasRenderingContext2D) => void,
-  size = { w: CARD_W, h: CARD_H },
+  size: CanvasSize = CARD_SIZE,
 ) {
   const existing = cache.get(key);
   if (existing) return existing;
-  const canvas = document.createElement('canvas');
-  canvas.width = size.w;
-  canvas.height = size.h;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('O navegador não conseguiu desenhar a carta do SUN.');
-  paint(ctx);
-  const texture = new CanvasTexture(canvas);
+  const texture = new CanvasTexture(paintCanvas(paint, size));
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 4;
   cache.set(key, texture);
@@ -42,21 +41,12 @@ function cached(
 
 /** Frente da carta (compartilhada por todas as cópias iguais). */
 export function sunCardFaceTexture(face: SunCardFace): CanvasTexture {
-  return cached(faceKey(face), (ctx) => {
-    switch (face.kind) {
-      case 'wild':
-        return paintWildCard(ctx);
-      case 'wildDrawFour':
-        return paintWildDrawFourCard(ctx);
-      default:
-        return paintColorCard(ctx, face);
-    }
-  });
+  return cached(faceKey(face), (ctx) => paintSunCardFace(ctx, face));
 }
 
 /** Verso das cartas do SUN. */
 export function sunCardBackTexture(): CanvasTexture {
-  return cached('verso', paintBackCard);
+  return cached('verso', paintSunCardBack);
 }
 
 /** Selo redondo com o ícone da cor (gota, coração, sol, estrela), para mostrar a cor atual. */

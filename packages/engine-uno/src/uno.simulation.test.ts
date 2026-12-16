@@ -1,6 +1,7 @@
 /**
  * Simula partidas inteiras de SUN com eventos aleatórios (quedas, prazos, "SUN!", "Pegou!",
- * entradas e saídas, cortes, trocas de mão, desafios do +4 e migração de anfitrião) e confere,
+ * entradas e saídas, cortes, trocas de mão, desafios do +4, espelhos, sequências de +2/+4 e
+ * migração de anfitrião) e confere,
  * a cada passo, as regras que nunca podem ser quebradas.
  */
 import { createSeededRandom, type RandomSource } from '@cah/game-kit';
@@ -15,10 +16,10 @@ import {
   type UnoColor,
 } from './cards';
 import { applyUnoAction } from './game';
-import { isIdenticalCard, isPlayable } from './playable';
+import { canFollowInPlay, isIdenticalCard, isPlayable, stackRuleOf } from './playable';
 import { isInHand } from './players';
 import { restoreUnoGame } from './rules/restore';
-import { needsSwapTarget } from './rules/sevenZero';
+import { exchangeCardOf, needsSwapTarget } from './rules/sevenZero';
 import { UNO_MAX_PLAYERS } from './settings';
 import { topCard, type UnoGameState, type UnoTurn } from './state';
 import { countCards, lobbyWith, type SettingsOverrides } from './testing/fixtures';
@@ -35,9 +36,13 @@ function playAction(
   playerId: string,
   card: UnoCard,
   random: RandomSource,
+  chain: readonly UnoCard[] = [],
 ): UnoAction {
-  const color: UnoColor | undefined = isWild(card) ? pick(UNO_COLORS, random) : undefined;
-  const needsTarget = needsSwapTarget(state.settings.houseRules, card);
+  const last = chain.at(-1) ?? card;
+  const color: UnoColor | undefined = isWild(last) ? pick(UNO_COLORS, random) : undefined;
+  const rules = state.settings.houseRules;
+  const exchange = exchangeCardOf(rules, [card, ...chain]);
+  const needsTarget = exchange !== null && needsSwapTarget(rules, exchange);
   const others = state.players.filter((p) => p.id !== playerId && isInHand(p));
   const targetId = needsTarget ? pick(others, random)?.id : undefined;
   return {
@@ -46,7 +51,30 @@ function playAction(
     cardId: card.id,
     ...(color ? { color } : {}),
     ...(targetId ? { targetId } : {}),
+    ...(chain.length > 0 ? { chainIds: chain.map((c) => c.id) } : {}),
   };
+}
+
+/** Espelho e Sequência (RUC-6, RUC-7): às vezes junta à jogada as cartas que podem ir junto. */
+function chainAfter(
+  state: UnoGameState,
+  hand: readonly UnoCard[],
+  lead: UnoCard,
+  random: RandomSource,
+): readonly UnoCard[] {
+  const chain: UnoCard[] = [];
+  for (;;) {
+    const previous = chain.at(-1) ?? lead;
+    const options = hand.filter(
+      (c) =>
+        c.id !== lead.id &&
+        !chain.includes(c) &&
+        canFollowInPlay(c, previous, state.settings.houseRules),
+    );
+    const next = pick(options, random);
+    if (!next || random() < 0.3) return chain;
+    chain.push(next);
+  }
 }
 
 /** Corte (RUC-3): alguém fora da vez com uma carta idêntica à do topo, se houver. */
@@ -76,16 +104,17 @@ function turnAction(state: UnoGameState, turn: UnoTurn, random: RandomSource): U
   }
 
   const top = topCard(state);
-  const { stacking } = state.settings.houseRules;
+  const stack = stackRuleOf(state.settings.houseRules);
   const playable = player.hand.filter((c) =>
-    isPlayable(c, top, turn.color, turn.drawPenalty, stacking),
+    isPlayable(c, top, turn.color, turn.drawPenalty, stack),
   );
   const chosen = pick(playable, random);
   if (chosen && random() < 0.85) {
     if (player.hand.length === 2 && random() < 0.5) {
       return { type: 'callLastCard', playerId: player.id };
     }
-    return playAction(state, player.id, chosen, random);
+    const chain = chainAfter(state, player.hand, chosen, random);
+    return playAction(state, player.id, chosen, random, chain);
   }
   return { type: 'drawCard', playerId: player.id };
 }
@@ -155,9 +184,12 @@ function checkInvariants(state: UnoGameState): void {
   expect(phase.drawPenalty).toBeGreaterThanOrEqual(0);
   const { stacking, wildDrawFourChallenge } = state.settings.houseRules;
   // Sem acúmulo, só fica pendente o +4 à espera de desafio (RUC-5).
-  if (!stacking) {
-    expect([0, ...(wildDrawFourChallenge ? [DRAW_FOUR_AMOUNT] : [])]).toContain(phase.drawPenalty);
+  if (!stacking && !wildDrawFourChallenge) expect(phase.drawPenalty).toBe(0);
+  if (!stacking && phase.drawPenalty > 0) {
+    expect(phase.drawPenalty).toBeGreaterThanOrEqual(DRAW_FOUR_AMOUNT);
   }
+  // A última jogada termina na carta do topo.
+  if (phase.lastPlay !== null) expect(phase.lastPlay.cards.at(-1)).toEqual(topCard(state));
   if (phase.drawFourChallenge !== null) expect(phase.drawPenalty).toBeGreaterThan(0);
   if (phase.drawnCardId !== null) {
     expect(current?.hand.some((c) => c.id === phase.drawnCardId)).toBe(true);
@@ -178,6 +210,8 @@ function settingsFor(seed: number): SettingsOverrides {
       jumpIn: seed % 5 < 3,
       sevenZero: seed % 2 === 1 || seed % 7 === 0,
       wildDrawFourChallenge: seed % 3 !== 1,
+      mirror: seed % 4 !== 3,
+      drawSequence: seed % 5 !== 1,
     },
   };
 }

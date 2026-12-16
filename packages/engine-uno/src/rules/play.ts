@@ -1,28 +1,30 @@
 import { discardCards } from '@cah/game-kit';
-import { drawAmount, isWild, type UnoCard, type UnoCardId, type UnoColor } from '../cards';
-import { isPlayable } from '../playable';
+import { isWild, type UnoCard, type UnoCardId, type UnoColor } from '../cards';
+import { isPlayable, stackRuleOf } from '../playable';
 import { findPlayer, updatePlayer, type PlayerId } from '../players';
 import { fail, ok, type UnoActionResult, type UnoError } from '../result';
 import { topCard, type ActionContext, type UnoGameState, type UnoTurn } from '../state';
-import { isLegalDrawFour } from './challenge';
-import { giveCards } from './deck';
+import { isLegalDrawFourPlay, resolvePlayedCards } from './chain';
 import { finishHand } from './hand';
 import { turnForPlay } from './jumpIn';
-import { applyHandExchange, resolveSwapTarget } from './sevenZero';
-import { advanceTurn, closeLastCardWindow, playerAfter, turnOrder } from './turn';
+import { applyPlayEffect, directionAfter, totalDraw } from './playEffect';
+import { applyHandExchange, exchangeCardOf, resolveSwapTarget } from './sevenZero';
+import { closeLastCardWindow } from './turn';
 
-/** Com 2 jogadores, Inverter funciona como Pular (seção 2.1). */
-const HEADS_UP_PLAYERS = 2;
-
-/** O que vem junto com a carta: a cor do coringa (RU-05) e o alvo do 7 (RUC-4). */
+/**
+ * O que vem junto com a carta: a cor do coringa (RU-05), o alvo do 7 (RUC-4) e as cartas
+ * que seguem na mesma jogada (Espelho e Sequência, RUC-6 e RUC-7).
+ */
 export interface PlayChoices {
   readonly color?: UnoColor;
   readonly targetId?: PlayerId;
+  readonly chainIds?: readonly UnoCardId[];
 }
 
 /**
  * Descarta uma carta da mão (RU-04, RU-05) e aplica o efeito dela (RU-07). Com o Corte
- * (RUC-3), quem tem uma carta idêntica à do topo pode jogar fora da vez.
+ * (RUC-3), quem tem uma carta idêntica à do topo pode jogar fora da vez. Com o Espelho e a
+ * Sequência, outras cartas vão junto e os efeitos se somam.
  */
 export function playCard(
   state: UnoGameState,
@@ -38,22 +40,36 @@ export function playCard(
   const turn = turnForPlay(state, phase, playerId, card);
   if (typeof turn === 'string') return fail(turn);
   if (!player || !card) return fail('card-not-in-hand');
-  if (turn.drawnCardId !== null && turn.drawnCardId !== cardId) return fail('only-drawn-card');
+  const chainIds = choices.chainIds ?? [];
+  // Depois de comprar, só a carta comprada pode ir para a mesa, e sozinha.
+  if (turn.drawnCardId !== null && (turn.drawnCardId !== cardId || chainIds.length > 0)) {
+    return fail('only-drawn-card');
+  }
 
-  const resolved = resolveColor(card, choices.color);
+  const { houseRules } = state.settings;
+  const cards = resolvePlayedCards(houseRules, player.hand, card, chainIds);
+  if (typeof cards === 'string') return fail(cards);
+  const last = cards.at(-1) ?? card;
+  const resolved = resolveColor(last, choices.color);
   if ('error' in resolved) return fail(resolved.error);
-  const swap = resolveSwapTarget(state, card, playerId, choices.targetId);
+  const exchange = exchangeCardOf(houseRules, cards);
+  const swap = resolveSwapTarget(state, exchange, playerId, choices.targetId);
   if ('error' in swap) return fail(swap.error);
-  const { stacking } = state.settings.houseRules;
-  if (!isPlayable(card, topCard(state), turn.color, turn.drawPenalty, stacking)) {
+  if (!isPlayable(card, topCard(state), turn.color, turn.drawPenalty, stackRuleOf(houseRules))) {
     return fail(turn.drawPenalty > 0 ? 'penalty-pending' : 'card-not-playable');
   }
 
-  const hand = player.hand.filter((c) => c.id !== cardId);
+  const playedIds = new Set(cards.map((c) => c.id));
+  const hand = player.hand.filter((c) => !playedIds.has(c.id));
   const discarded: UnoGameState = {
     ...state,
-    pile: discardCards(state.pile, [card]),
-    players: updatePlayer(state.players, playerId, (p) => ({ ...p, hand })),
+    pile: discardCards(state.pile, cards),
+    // O "SUN!" gritado antes da jogada só vale se ela deixou 1 carta (ou nenhuma).
+    players: updatePlayer(state.players, playerId, (p) => ({
+      ...p,
+      hand,
+      calledLastCard: p.calledLastCard && hand.length <= 1,
+    })),
   };
   const played: UnoTurn = {
     ...closeLastCardWindow(turn),
@@ -62,15 +78,16 @@ export function playCard(
     drawFourChallenge: null,
     // Ficou com 1 carta sem ter avisado: os outros podem apertar "Pegou!" (RU-08).
     lastCardRisk: hand.length === 1 && !player.calledLastCard ? playerId : null,
+    lastPlay: { playedBy: playerId, cards },
   };
 
-  if (hand.length === 0) return ok(finishHand(discarded, played, card, ctx));
-  const exchanged = applyHandExchange(discarded, card, playerId, swap.targetId, turn.direction);
+  if (hand.length === 0) return ok(finishHand(discarded, played, totalDraw(cards), ctx));
+  const direction = directionAfter(turn.direction, cards);
+  const exchanged = applyHandExchange(discarded, exchange, playerId, swap.targetId, direction);
   // Depois de uma troca de mãos ninguém pode ser pego: as cartas não foram escolha dele.
   const afterExchange = exchanged === discarded ? played : { ...played, lastCardRisk: null };
-  return ok(
-    applyCardEffect(exchanged, afterExchange, card, ctx, isLegalDrawFour(hand, turn.color)),
-  );
+  const isLegal = isLegalDrawFourPlay(player.hand, cards, turn.color);
+  return ok(applyPlayEffect(exchanged, afterExchange, cards, ctx, isLegal));
 }
 
 /** Coringa exige a cor escolhida; as outras cartas ficam com a própria cor. */
@@ -80,56 +97,4 @@ function resolveColor(
 ): { readonly color: UnoColor } | { readonly error: UnoError } {
   if (isWild(card)) return chosen === undefined ? { error: 'color-required' } : { color: chosen };
   return chosen === undefined ? { color: card.color } : { error: 'color-not-allowed' };
-}
-
-function applyCardEffect(
-  state: UnoGameState,
-  turn: UnoTurn,
-  card: UnoCard,
-  ctx: ActionContext,
-  wasLegalDrawFour: boolean,
-): UnoGameState {
-  switch (card.kind) {
-    case 'number':
-    case 'wild':
-      return advanceTurn(state, turn, ctx);
-    case 'skip':
-      return advanceTurn(state, turn, ctx, 2);
-    case 'reverse': {
-      const reversed: UnoTurn = { ...turn, direction: turn.direction === 1 ? -1 : 1 };
-      const actsAsSkip = turnOrder(state).length === HEADS_UP_PLAYERS;
-      return advanceTurn(state, reversed, ctx, actsAsSkip ? 2 : 1);
-    }
-    case 'drawTwo':
-      return applyDrawPenalty(state, turn, turn.drawPenalty + drawAmount(card), ctx);
-    case 'wildDrawFour': {
-      const total = turn.drawPenalty + drawAmount(card);
-      if (!state.settings.houseRules.wildDrawFourChallenge) {
-        return applyDrawPenalty(state, turn, total, ctx);
-      }
-      // RUC-5: o alvo recebe o +4 pendente e decide entre pagar (ou responder) e desafiar.
-      const next = advanceTurn(state, { ...turn, drawPenalty: total }, ctx);
-      if (next.phase.kind !== 'turn') return next;
-      const challenge = { playedBy: turn.currentId, wasLegal: wasLegalDrawFour };
-      return { ...next, phase: { ...next.phase, drawFourChallenge: challenge } };
-    }
-  }
-}
-
-/**
- * +2 e +4. Com acúmulo (RUC-1), o total passa para o próximo, que pode responder.
- * Sem acúmulo, o próximo compra na hora e perde a vez.
- */
-function applyDrawPenalty(
-  state: UnoGameState,
-  turn: UnoTurn,
-  total: number,
-  ctx: ActionContext,
-): UnoGameState {
-  if (state.settings.houseRules.stacking) {
-    return advanceTurn(state, { ...turn, drawPenalty: total }, ctx);
-  }
-  const victimId = playerAfter(state, turn.currentId, turn.direction);
-  const drawn = giveCards(state, victimId, total, ctx.random);
-  return advanceTurn(drawn.state, { ...turn, drawPenalty: 0 }, ctx, 2);
 }

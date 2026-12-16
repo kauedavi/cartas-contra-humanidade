@@ -29,9 +29,16 @@ export {
   type UnoWildKind,
 } from './cards';
 export { applyUnoAction } from './game';
-export { isIdenticalCard, isPlayable } from './playable';
+export {
+  canFollowInPlay,
+  isDrawCard,
+  isIdenticalCard,
+  isPlayable,
+  stackRuleOf,
+  type StackRule,
+} from './playable';
 export { restoreUnoGame } from './rules/restore';
-export { needsSwapTarget } from './rules/sevenZero';
+export { exchangeCardOf, needsSwapTarget } from './rules/sevenZero';
 export type { UnoPlayer, UnoPlayerStatus } from './players';
 export { UNO_ERRORS, type UnoActionResult, type UnoError } from './result';
 export {
@@ -53,6 +60,7 @@ export {
 export {
   createUnoGame,
   type DrawFourChallenge,
+  type LastPlay,
   type UnoDirection,
   type UnoGameState,
   type UnoPhase,

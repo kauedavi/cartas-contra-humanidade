@@ -18,7 +18,8 @@ export type SoundId =
   | 'drawPenalty'
   | 'sunCall'
   | 'caught'
-  | 'handWin';
+  | 'handWin'
+  | 'ghostLaugh';
 
 /** Toca uma sequência de notas (MIDI), uma depois da outra. */
 function arpeggio(slot: Slot, notes: readonly number[], step: number, gain: number): void {
@@ -148,6 +149,31 @@ const RECIPES: Readonly<Record<SoundId, (slot: Slot) => void>> = {
       { ...slot, at: slot.at + 0.02 },
       { wave: 'square', from: 170, duration: 0.3, gain: 0.06, lowpass: 1600 },
     );
+  },
+  // SUN: risada do fantasma da Troca de Deck ("rá-rá-rá" descendo, com um eco grave embaixo).
+  ghostLaugh(slot) {
+    playTone(slot, { from: 190, to: 85, duration: 1.3, gain: 0.07, attack: 0.15 });
+    for (let i = 0; i < 6; i += 1) {
+      const at = slot.at + 0.12 + i * 0.14;
+      const pitch = 560 - i * 34;
+      const voice = { from: pitch * 1.18, to: pitch * 0.82, duration: 0.11, attack: 0.01 };
+      playTone({ ...slot, at }, { ...voice, wave: 'sawtooth', gain: 0.09, lowpass: 1700 });
+      playTone(
+        { ...slot, at },
+        {
+          ...voice,
+          wave: 'square',
+          from: voice.from / 2,
+          to: voice.to / 2,
+          gain: 0.04,
+          lowpass: 900,
+        },
+      );
+      playNoise(
+        { ...slot, at },
+        { duration: 0.08, gain: 0.06, filter: 'bandpass', from: 1300, q: 1.2 },
+      );
+    }
   },
   // SUN: alguém zerou a mão.
   handWin(slot) {

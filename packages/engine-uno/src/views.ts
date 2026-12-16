@@ -1,7 +1,7 @@
 import type { UnoCard, UnoCardId, UnoColor } from './cards';
 import { findPlayer, type PlayerId, type UnoPlayerStatus } from './players';
 import type { UnoSettings } from './settings';
-import { topCard, type UnoDirection, type UnoGameState } from './state';
+import { topCard, type LastPlay, type UnoDirection, type UnoGameState } from './state';
 
 /**
  * "Visões": o que cada jogador pode ver da partida (seção 2.6).
@@ -41,6 +41,8 @@ export type UnoPhaseView =
       readonly drawFourBy: PlayerId | null;
       /** A carta que VOCÊ acabou de comprar e pode jogar; `null` para os outros jogadores. */
       readonly drawnCardId: UnoCardId | null;
+      /** Quem fez a última jogada e com que cartas (a última é o topo); `null` no começo da mão. */
+      readonly lastPlay: LastPlay | null;
     }
   | {
       readonly kind: 'handOver' | 'gameOver';
@@ -100,6 +102,7 @@ function viewPhase(state: UnoGameState, playerId: PlayerId): UnoPhaseView {
         lastCardRisk: phase.lastCardRisk,
         drawFourBy: phase.drawFourChallenge?.playedBy ?? null,
         drawnCardId: phase.currentId === playerId ? phase.drawnCardId : null,
+        lastPlay: phase.lastPlay,
       };
     case 'handOver':
     case 'gameOver':

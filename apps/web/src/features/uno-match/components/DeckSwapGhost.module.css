@@ -1,0 +1,212 @@
+/*
+ * Aparição do fantasma da Troca de Deck: surge de baixo, abre o sorriso, ri tremendo (com o
+ * "HAHAHAH" pulando em cima dele) e se desfaz subindo. Fica no alto da tela (longe da mão) e não recebe cliques.
+ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cutscene);
+  display: grid;
+  place-items: start center;
+  padding-top: 10dvh;
+  pointer-events: none;
+
+  --ghost-duration: 2.2s;
+}
+
+/* Aviso só para leitores de tela. */
+.announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ghost {
+  position: relative;
+  width: min(15rem, 42dvw);
+  aspect-ratio: 360 / 420;
+  animation: appear var(--ghost-duration) ease-in-out forwards;
+}
+
+/* Aura pequena, só em volta do fantasma. */
+.aura {
+  position: absolute;
+  inset: 12% 14% 30%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-sun-purple) 45%, transparent) 0%,
+    color-mix(in srgb, var(--color-sun-cyan) 18%, transparent) 55%,
+    transparent 72%
+  );
+  animation: pulse 0.45s ease-in-out infinite alternate;
+}
+
+.layer,
+.grin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.grin {
+  transform-origin: 50% var(--grin-top);
+  animation: grin var(--ghost-duration) ease-out forwards;
+}
+
+/* "HAHAHAH" logo acima da cabeça: aparece quando o sorriso abre e some antes do fantasma. */
+.laugh {
+  position: absolute;
+  bottom: 92%;
+  left: 50%;
+  display: flex;
+  gap: 0.05em;
+  font-family: var(--font-display);
+  font-size: min(2.4rem, 7dvw);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-text);
+  text-shadow:
+    0 0 0.4rem var(--color-sun-purple),
+    0 0 1rem var(--color-neon-pink);
+  transform: translateX(-50%);
+  animation: laugh var(--ghost-duration) ease-out forwards;
+}
+
+/* As letras pulam alternadas, no ritmo da risada. */
+.letter {
+  display: inline-block;
+  animation: bounce 0.22s ease-in-out infinite alternate;
+}
+
+.letter:nth-child(even) {
+  color: var(--color-sun-cyan);
+  animation-delay: -0.11s;
+}
+
+@keyframes appear {
+  0% {
+    opacity: 0;
+    transform: translateY(3rem) scale(0.6);
+    filter: blur(0.5rem);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1.05);
+    filter: blur(0);
+  }
+  /* Risada: treme e balança. */
+  30% {
+    transform: translateY(-0.25rem) rotate(-3deg) scale(1);
+  }
+  40% {
+    transform: translateY(0.15rem) rotate(3deg) scale(1.02);
+  }
+  50% {
+    transform: translateY(-0.25rem) rotate(-3deg) scale(1);
+  }
+  60% {
+    transform: translateY(0.15rem) rotate(2deg) scale(1.02);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-2.5rem) scale(1.25);
+    filter: blur(0.4rem);
+  }
+}
+
+/* O sorriso começa fechado e se abre logo depois que o fantasma aparece. */
+@keyframes grin {
+  0%,
+  14% {
+    transform: scaleY(0.15) scaleX(0.8);
+  }
+  26% {
+    transform: scaleY(1.12) scaleX(1.04);
+  }
+  32%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes laugh {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.4);
+  }
+  28% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.15);
+  }
+  34%,
+  64% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  74%,
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.1);
+  }
+}
+
+@keyframes bounce {
+  from {
+    transform: translateY(0.12em) rotate(-6deg);
+  }
+  to {
+    transform: translateY(-0.12em) rotate(6deg);
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* Sem movimento: o fantasma só acende e apaga, já sorrindo. */
+@media (prefers-reduced-motion: reduce) {
+  .ghost {
+    animation-name: fade;
+  }
+
+  .grin,
+  .aura,
+  .letter {
+    animation: none;
+  }
+
+  .laugh {
+    animation-name: fade;
+  }
+}
+
+@keyframes fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+}

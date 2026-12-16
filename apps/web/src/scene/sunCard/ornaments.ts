@@ -4,8 +4,13 @@ import type { Palette } from './palette';
 
 /** Enfeites das cartas: raios e brilhos espalhados e o céu estrelado. */
 
-/** Brilhinho de 4 pontas. */
-function paintSparkle(ctx: CanvasRenderingContext2D, [x, y]: Point, r: number, color: string) {
+/** Brilhinho de 4 pontas (estrela pequena com brilho). */
+export function paintSparkle(
+  ctx: CanvasRenderingContext2D,
+  [x, y]: Point,
+  r: number,
+  color: string,
+) {
   const thin = r * 0.2;
   const path = polyPath([
     [x, y - r],

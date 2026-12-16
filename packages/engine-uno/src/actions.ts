@@ -18,7 +18,8 @@ export type UnoAction =
   /**
    * Descarta uma carta. `color` é obrigatório nos coringas e proibido nas outras (RU-05);
    * `targetId` é obrigatório no 7 com a regra 7 e 0 (RUC-4) e proibido nas outras.
-   * Com o Corte (RUC-3), pode vir de quem não tem a vez.
+   * Com o Corte (RUC-3), pode vir de quem não tem a vez. `chainIds` são as cartas que vão
+   * junto, na ordem (Espelho e Sequência, RUC-6 e RUC-7); a cor vale para a última.
    */
   | {
       readonly type: 'playCard';
@@ -26,6 +27,7 @@ export type UnoAction =
       readonly cardId: UnoCardId;
       readonly color?: UnoColor;
       readonly targetId?: PlayerId;
+      readonly chainIds?: readonly UnoCardId[];
     }
   /** Compra 1 carta (ou até poder jogar, com RUC-2), ou paga o acúmulo de +2/+4 (RUC-1). */
   | { readonly type: 'drawCard'; readonly playerId: PlayerId }

@@ -1,6 +1,8 @@
 import type { UnoView } from '@cah/protocol';
-import { cardLabel, type TurnPhase } from '../unoMatchView';
-import { SunCard } from './SunCard';
+import { stackHeatOf } from '../stackHeat';
+import type { TurnPhase } from '../unoMatchView';
+import { LastPlay } from './LastPlay';
+import { StackCounter } from './StackCounter';
 import { SunCardBack } from './SunCardBack';
 import { TurnStatus } from './TurnStatus';
 import styles from './TableCenter.module.css';
@@ -13,10 +15,12 @@ interface TableCenterProps {
 }
 
 /**
- * Centro da mesa (RUV-4 a RUV-6): monte de compra, carta do topo, cor atual (com ícone e nome),
- * sentido da vez e o acúmulo de +2/+4, se houver.
+ * Centro da mesa no 2D (RUV-4 a RUV-6): monte de compra, a última jogada (com quem jogou),
+ * cor atual (com ícone e nome), sentido da vez e o acúmulo de +2/+4, se houver. No acúmulo,
+ * o total aparece em cima das cartas, com glitch e uma chama na cor do nível.
  */
 export function TableCenter({ view, turn, onDraw }: TableCenterProps) {
+  const heat = stackHeatOf(view);
   return (
     <div className={styles.table}>
       <button
@@ -26,14 +30,18 @@ export function TableCenter({ view, turn, onDraw }: TableCenterProps) {
         onClick={onDraw}
         aria-label={`Comprar do monte (${view.drawPileSize} cartas)`}
       >
-        <SunCardBack size="large" />
+        <SunCardBack size="fill" />
         <span className={styles.count}>{view.drawPileSize}</span>
       </button>
 
-      <figure className={styles.discard}>
-        <SunCard card={turn.topCard} size="large" />
-        <figcaption className={styles.caption}>{cardLabel(turn.topCard)}</figcaption>
-      </figure>
+      <div className={styles.discard}>
+        <LastPlay turn={turn} players={view.players} size="large" />
+        {heat && (
+          <div className={styles.stack}>
+            <StackCounter heat={heat} />
+          </div>
+        )}
+      </div>
 
       <TurnStatus turn={turn} />
     </div>

@@ -1,6 +1,6 @@
 import { shuffle, type RandomSource } from '@cah/game-kit';
 import { createUnoDeck, type UnoCard, type UnoCardId } from '../cards';
-import { findPlayer, isInHand, updatePlayer, type PlayerId, type UnoPlayer } from '../players';
+import { findPlayer, isInHand, type PlayerId, type UnoPlayer } from '../players';
 import { fail, ok, type UnoActionResult } from '../result';
 import { DEFAULT_UNO_SETTINGS, isValidUnoSettings } from '../settings';
 import { createUnoGame, type ActionContext, type UnoGameState, type UnoTurn } from '../state';
@@ -15,8 +15,8 @@ type TurnView = Extract<UnoPlayerView['phase'], { kind: 'turn' }>;
  *
  * - O baralho é refeito: sai a mão conhecida e o topo; o resto vira um monte provisório
  *   (o descarte antigo se perde).
- * - Quem não voltou ainda recebe do monte a mesma quantidade de cartas que tinha; quando
- *   voltar, troca pela mão verdadeira (`restoreHand`).
+ * - Quem não voltou ainda recebe do monte a mesma quantidade de cartas que tinha (uma mão
+ *   provisória); quando voltar, troca pela mão verdadeira (`restoreHand`).
  * - A mão fica pausada e a vez recomeça do zero quando houver 2 jogadores conectados.
  * - Fim de mão ou pausa: a próxima mão começa quando a turma voltar. Partida encerrada: lobby.
  */
@@ -89,19 +89,24 @@ function restoreTurn(
     lastCardRisk: null,
     // Ninguém sabe se o +4 era legal: o desafio pendente se perde.
     drawFourChallenge: null,
+    // O descarte antigo se perde: da última jogada, sobra só o topo.
+    lastPlay: phase.lastPlay ? { playedBy: phase.lastPlay.playedBy, cards: [top] } : null,
   };
   return {
     ...state,
     players,
     pile: { drawPile, discardPile: [top] },
     phase: { kind: 'waitingForPlayers', paused },
+    placeholderHands: players.filter((p) => p.id !== view.playerId && isInHand(p)).map((p) => p.id),
   };
 }
 
 /**
- * Quem volta depois da migração conta qual era a mão. Só valem cartas que estão no monte ou
- * na mão provisória dele (ninguém pega a carta de outro jogador) e no máximo a quantidade que
- * ele tinha; o que faltar é completado com cartas do monte.
+ * Quem volta depois da migração conta qual era a mão. Só vale uma vez, para quem ainda está
+ * com a mão provisória. Valem as cartas que estão no monte, na mão provisória dele ou na mão
+ * provisória de quem ainda não voltou (essa recebe outra carta do monte no lugar); nunca a
+ * de quem já está jogando de verdade. No máximo a quantidade que ele tinha; o que faltar é
+ * completado com cartas do monte.
  */
 export function restoreHand(
   state: UnoGameState,
@@ -111,25 +116,37 @@ export function restoreHand(
 ): UnoActionResult {
   const player = findPlayer(state.players, playerId);
   if (!player) return fail('player-not-found');
-  if (!hasHandInProgress(state) || !isInHand(player)) return ok(state);
+  const isPlaceholder = state.placeholderHands.includes(playerId);
+  if (!isPlaceholder || !hasHandInProgress(state) || !isInHand(player)) return ok(state);
 
+  const others = state.players.filter(
+    (p) => p.id !== playerId && state.placeholderHands.includes(p.id),
+  );
   const count = player.hand.length;
-  const pool = [...state.pile.drawPile, ...player.hand];
+  const pool = [...state.pile.drawPile, ...player.hand, ...others.flatMap((p) => p.hand)];
   const claimed = cardsFrom(pool, cardIds).slice(0, count);
   const claimedIds = new Set(claimed.map((card) => card.id));
-  const rest = shuffle(
-    pool.filter((card) => !claimedIds.has(card.id)),
-    ctx.random,
-  );
-  const missing = count - claimed.length;
+  const isFree = (card: UnoCard) => !claimedIds.has(card.id);
+  let rest = shuffle([...state.pile.drawPile, ...player.hand].filter(isFree), ctx.random);
+  const take = (amount: number) => {
+    const taken = rest.slice(0, amount);
+    rest = rest.slice(amount);
+    return taken;
+  };
+
+  const ownHand = [...claimed, ...take(count - claimed.length)];
+  const players = state.players.map((p): UnoPlayer => {
+    if (p.id === playerId) return { ...p, hand: ownHand };
+    if (!others.includes(p)) return p;
+    const kept = p.hand.filter(isFree);
+    return { ...p, hand: [...kept, ...take(p.hand.length - kept.length)] };
+  });
 
   return ok({
     ...state,
-    pile: { ...state.pile, drawPile: rest.slice(missing) },
-    players: updatePlayer(state.players, playerId, (p) => ({
-      ...p,
-      hand: [...claimed, ...rest.slice(0, missing)],
-    })),
+    players,
+    pile: { ...state.pile, drawPile: rest },
+    placeholderHands: state.placeholderHands.filter((id) => id !== playerId),
   });
 }
 

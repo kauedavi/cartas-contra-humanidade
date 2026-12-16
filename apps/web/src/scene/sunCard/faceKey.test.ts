@@ -10,6 +10,7 @@ describe('faceKey', () => {
   it('coringas não têm cor na chave', () => {
     expect(faceKey({ kind: 'wild' })).toBe('wild');
     expect(faceKey({ kind: 'wildDrawFour' })).toBe('wildDrawFour');
+    expect(faceKey({ kind: 'deckSwap' })).toBe('deckSwap');
   });
 
   it('cartas diferentes têm chaves diferentes', () => {

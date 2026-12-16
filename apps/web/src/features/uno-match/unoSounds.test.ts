@@ -36,12 +36,19 @@ function view(changes: Partial<UnoView> = {}, topCard = top): UnoView {
       lastCardRisk: null,
       drawFourBy: null,
       drawnCardId: null,
+      lastPlay: null,
     },
     ...changes,
   };
 }
 
 describe('sons do SUN', () => {
+  it('o fantasma ri só para quem tirou a Troca de Deck do monte', () => {
+    const swap: UnoCard = { id: 'deckSwap-a', kind: 'deckSwap' };
+    const drew = view({ hand: [card('pink-2-a', 2), swap] });
+    expect(unoSoundsBetween(view(), drew)).toEqual(['draw', 'ghostLaugh']);
+  });
+
   it('embaralha quando a mão começa', () => {
     expect(unoSoundsBetween(null, view())).toEqual(['shuffle']);
     expect(unoSoundsBetween(view(), view({ handNumber: 2 }))).toEqual(['shuffle']);
@@ -80,6 +87,7 @@ describe('sons do SUN', () => {
         lastCardRisk: 'ana',
         drawFourBy: null,
         drawnCardId: null,
+        lastPlay: null,
       },
     });
     const after = view({ players: [{ ...atRisk.players[0]!, handSize: 3 }] });

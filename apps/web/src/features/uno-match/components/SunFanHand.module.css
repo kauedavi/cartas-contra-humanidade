@@ -1,12 +1,18 @@
 /*
  * Leque do SUN (mesma geometria do leque do CAH): cada carta (.slot) gira em torno de um ponto
- * bem abaixo dela, e o conjunto vira um arco meio escondido na borda da tela.
+ * bem abaixo dela, e o conjunto vira um arco na borda da tela. Diferente do CAH, as cartas
+ * ficam quase inteiras à vista: o desenho é o que diz qual carta é.
  */
 .hand {
-  --fan-card-width: 7.5rem;
+  /* Cartas grandes: o desenho fala por si (sem texto), mas precisa ser visto de longe. */
+  --fan-card-width: clamp(7.5rem, 15dvh, 10.5rem);
   --fan-card-height: calc(var(--fan-card-width) * 1.4);
-  --fan-card-sink: 4.5rem;
+  /* Quanto de cada carta fica escondido abaixo da borda, em repouso. */
+  --fan-card-sink: calc(var(--fan-card-height) * 0.1);
   --fan-playable-lift: 1.25rem;
+  --fan-selected-lift: 3rem;
+  /* Com o mouse em cima, a carta sobe um pouco além da borda da tela. */
+  --fan-hover-lift: 1rem;
   --fan-pivot: 4;
   --fan-flatten: 0.5;
 
@@ -15,6 +21,45 @@
   /* O espaço entre as cartas continua clicável na mesa 3D. */
   pointer-events: none;
   animation: rise 400ms ease-out;
+  transition: height var(--transition-fast);
+}
+
+/* Cartas na mesa (RE-07): só uma faixa com o comecinho das cartas, para ver a mesa. */
+.lowered {
+  --fan-card-sink: calc(var(--fan-card-height) - 2.25rem);
+}
+
+.toggle {
+  position: absolute;
+  /* À esquerda: o canto direito é do chat e dos emotes. */
+  left: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 2;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-overlay);
+  color: var(--color-text);
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+.toggle:hover {
+  background: var(--color-input-bg);
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.key {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--space-1);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.75rem;
 }
 
 .fan {
@@ -37,6 +82,7 @@
     )
     rotate(var(--fan-angle));
   transform-origin: 50% 400%;
+  transition: bottom var(--transition-fast);
 }
 
 .slot:hover,
@@ -45,7 +91,8 @@
 }
 
 .card,
-.playable {
+.playable,
+.selected {
   position: relative;
   display: block;
   padding: 0;
@@ -69,26 +116,50 @@
   transform: translateY(calc(-1 * var(--fan-playable-lift)));
 }
 
+/* Escolhida para a jogada de várias cartas: fica erguida, com o contorno de destaque. */
+.selected {
+  transform: translateY(calc(-1 * var(--fan-selected-lift)));
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.order {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-2));
+  min-width: 1.75rem;
+  padding: var(--space-1);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 900;
+  line-height: 1;
+}
+
 .card:hover,
 .card:focus-visible,
 .playable:hover,
-.playable:focus-visible {
-  /* Sobe exatamente o quanto estava escondida: a base encosta na borda da tela. */
-  transform: translateY(calc(-1 * var(--fan-card-sink))) rotate(calc(-1 * var(--fan-angle)))
-    scale(1.15);
+.playable:focus-visible,
+.selected:hover,
+.selected:focus-visible {
+  /* Sobe o quanto estava escondida e mais um pouco: a carta inteira fica acima da borda. */
+  transform: translateY(calc(-1 * (var(--fan-card-sink) + var(--fan-hover-lift))))
+    rotate(calc(-1 * var(--fan-angle))) scale(1.15);
 }
 
 /* Área de toque invisível abaixo da carta: quando ela sobe, o mouse continua "em cima" dela. */
 .card::after,
-.playable::after {
+.playable::after,
+.selected::after {
   content: '';
   position: absolute;
   inset: 100% 0 auto;
-  height: var(--fan-card-sink);
+  height: calc(var(--fan-card-sink) + var(--fan-hover-lift));
 }
 
 .card:focus-visible,
-.playable:focus-visible {
+.playable:focus-visible,
+.selected:focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
@@ -103,10 +174,13 @@
 @media (prefers-reduced-motion: reduce) {
   .hand {
     animation: none;
+    transition: none;
   }
 
+  .slot,
   .card,
-  .playable {
+  .playable,
+  .selected {
     transition: none;
   }
 }

@@ -60,6 +60,8 @@ function drawShape(ctx: CanvasRenderingContext2D, style: MouthStyle): void {
       ctx.fill();
       ctx.stroke();
       return;
+    case 'scream':
+      return scream(ctx);
     case 'cat':
       ctx.beginPath();
       ctx.moveTo(X - W * 0.6, Y - 0.01);
@@ -121,6 +123,33 @@ function wave(ctx: CanvasRenderingContext2D) {
     else ctx.lineTo(x, y);
   }
   ctx.stroke();
+}
+
+/**
+ * Grito de desespero: boca aberta bem alta, mais larga embaixo, com a língua no fundo. Cresce
+ * mais para cima do que para baixo: muito embaixo, ela some onde a cabeça encontra o corpo.
+ */
+function scream(ctx: CanvasRenderingContext2D) {
+  const top = Y - 0.1;
+  const bottom = Y + 0.065;
+  const half = 0.058;
+  // O contorno fica guardado: depois do recorte, o caminho atual passa a ser o da língua.
+  const mouth = new Path2D();
+  mouth.moveTo(X, top);
+  mouth.bezierCurveTo(X + half * 1.1, top, X + half * 1.5, bottom, X, bottom);
+  mouth.bezierCurveTo(X - half * 1.5, bottom, X - half * 1.1, top, X, top);
+  mouth.closePath();
+  ctx.fillStyle = FACE_COLORS.mouth;
+  ctx.fill(mouth);
+
+  ctx.save();
+  ctx.clip(mouth);
+  ctx.beginPath();
+  ctx.ellipse(X, bottom, half * 0.9, 0.04, 0, 0, Math.PI * 2);
+  ctx.fillStyle = FACE_COLORS.tongue;
+  ctx.fill();
+  ctx.restore();
+  ctx.stroke(mouth);
 }
 
 /** Dentes cerrados (furioso). */

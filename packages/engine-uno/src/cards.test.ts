@@ -8,7 +8,7 @@ const countWhere = (predicate: (c: (typeof deck)[number]) => boolean) =>
   deck.filter(predicate).length;
 
 describe('baralho', () => {
-  it('tem 108 cartas com ids únicos', () => {
+  it('tem 110 cartas com ids únicos', () => {
     expect(deck).toHaveLength(UNO_DECK_SIZE);
     expect(new Set(deck.map((c) => c.id)).size).toBe(UNO_DECK_SIZE);
   });
@@ -21,6 +21,12 @@ describe('baralho', () => {
     expect(countWhere((c) => c.kind === 'drawTwo')).toBe(8);
     expect(countWhere((c) => c.kind === 'wild')).toBe(4);
     expect(countWhere((c) => c.kind === 'wildDrawFour')).toBe(4);
+  });
+
+  it('tem duas Troca de Deck, metade de cada um dos outros coringas', () => {
+    expect(countWhere((c) => c.kind === 'deckSwap')).toBe(2);
+    expect(isWild(card('deckSwap-a'))).toBe(true);
+    expect(isWild(card('deckSwap-b'))).toBe(true);
   });
 
   it('divide as cartas coloridas igualmente entre as 4 cores', () => {
@@ -41,12 +47,14 @@ describe('pontos e compras', () => {
     expect(cardPoints(card('yellow-drawTwo-b'))).toBe(20);
     expect(cardPoints(card('wild-c'))).toBe(50);
     expect(cardPoints(card('wildDrawFour-d'))).toBe(50);
+    expect(cardPoints(card('deckSwap-a'))).toBe(50);
   });
 
   it('+2 faz comprar 2, +4 faz comprar 4 e as outras nada', () => {
     expect(drawAmount(card('purple-drawTwo-a'))).toBe(2);
     expect(drawAmount(card('wildDrawFour-a'))).toBe(4);
     expect(drawAmount(card('wild-a'))).toBe(0);
+    expect(drawAmount(card('deckSwap-a'))).toBe(0);
     expect(drawAmount(card('purple-3-a'))).toBe(0);
   });
 });
@@ -86,5 +94,6 @@ describe('isPlayable', () => {
     expect(isPlayable(card('pink-drawTwo-b'), drawFour, 'pink', 4)).toBe(false);
     expect(isPlayable(card('pink-9-a'), drawTwo, 'pink', 2)).toBe(false);
     expect(isPlayable(card('wild-a'), drawTwo, 'pink', 2)).toBe(false);
+    expect(isPlayable(card('deckSwap-a'), drawFour, 'pink', 4)).toBe(false);
   });
 });

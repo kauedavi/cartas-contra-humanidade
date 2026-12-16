@@ -36,6 +36,9 @@ function drawEye(ctx: CanvasRenderingContext2D, style: EyeStyle, side: Side, ink
       return openEye(ctx, x, y, { width: 0.85, height: 1.1, pupil: 0.5, lookX: 0 }, ink);
     case 'wide':
       return openEye(ctx, x, y, { width: 1.1, height: 1.3, pupil: 0.28, lookX: 0 }, ink);
+    case 'terrified':
+      // Arregalado ao máximo, com a pupila pequenininha (pavor).
+      return openEye(ctx, x, y, { width: 1.15, height: 1.45, pupil: 0.16, lookX: 0 }, ink);
     case 'half':
       return lidded(ctx, x, y, 0, ink);
     case 'side':

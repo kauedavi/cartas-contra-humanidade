@@ -108,6 +108,7 @@ export const UNO_ERROR_TEXT: Record<UnoError, string> = {
   'target-not-allowed': 'Só o 7 troca de mão com alguém.',
   'invalid-target': 'Não dá para trocar de mão com esse jogador.',
   'nothing-to-challenge': 'Não há +4 para desafiar agora.',
+  'chain-not-allowed': 'Essas cartas não podem ir juntas na mesma jogada.',
   'no-deadline': 'Esta vez não tem prazo.',
   'deadline-not-reached': 'O prazo ainda não acabou.',
 };

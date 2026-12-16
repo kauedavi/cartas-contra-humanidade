@@ -1,6 +1,7 @@
 import type { UnoCard } from '@cah/engine-uno';
 import type { UnoView } from '@cah/protocol';
 import type { SoundId } from '@/shared/audio';
+import { gotDeckSwapFromPile } from './deckSwapLuck';
 import { SUN_SHOUT, shoutsBetween } from './table/tableEvents';
 import { topCardOf } from './table/unoTableLayout';
 
@@ -10,6 +11,7 @@ const CARD_SOUNDS: Partial<Readonly<Record<UnoCard['kind'], SoundId>>> = {
   reverse: 'reverse',
   drawTwo: 'drawPenalty',
   wildDrawFour: 'drawPenalty',
+  deckSwap: 'reverse',
 };
 
 /**
@@ -17,6 +19,12 @@ const CARD_SOUNDS: Partial<Readonly<Record<UnoCard['kind'], SoundId>>> = {
  * `previous` é `null` quando a partida acabou de aparecer na tela.
  */
 export function unoSoundsBetween(previous: UnoView | null, next: UnoView): SoundId[] {
+  const sounds = tableSoundsBetween(previous, next);
+  // A risada do fantasma só toca para quem tirou a Troca de Deck do monte.
+  return gotDeckSwapFromPile(previous, next) ? [...sounds, 'ghostLaugh'] : sounds;
+}
+
+function tableSoundsBetween(previous: UnoView | null, next: UnoView): SoundId[] {
   const sounds = new Set<SoundId>();
   const isNewHand = previous?.handNumber !== next.handNumber;
   if (isNewHand && next.phase.kind === 'turn') sounds.add('shuffle');

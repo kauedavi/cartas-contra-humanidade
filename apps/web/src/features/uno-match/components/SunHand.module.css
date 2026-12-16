@@ -1,4 +1,7 @@
 .hand {
+  /* Cartas grandes: o desenho fala por si (sem texto), mas precisa ser visto de longe. */
+  --hand-card-width: clamp(5.5rem, 13dvh, 8.5rem);
+
   padding: var(--space-4) var(--space-6) var(--space-4);
   background: var(--color-overlay);
   backdrop-filter: blur(6px);
@@ -17,14 +20,18 @@
   list-style: none;
   width: max-content;
   min-width: 100%;
-  padding: var(--space-4) 0 var(--space-1);
+  padding: var(--space-6) 0 var(--space-1);
   display: flex;
   justify-content: center;
   gap: var(--space-2);
 }
 
 .card,
-.playable {
+.playable,
+.selected {
+  position: relative;
+  display: block;
+  width: var(--hand-card-width);
   padding: 0;
   border: none;
   border-radius: var(--radius-sm);
@@ -48,15 +55,37 @@
   transform: translateY(calc(-1 * var(--space-4)));
 }
 
+/* Escolhida para a jogada de várias cartas: sobe mais e ganha o contorno de destaque. */
+.selected {
+  transform: translateY(calc(-1 * var(--space-6)));
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.order {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-2));
+  min-width: 1.75rem;
+  padding: var(--space-1);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 900;
+  line-height: 1;
+}
+
 .card:focus-visible,
-.playable:focus-visible {
+.playable:focus-visible,
+.selected:focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .playable {
+  .playable,
+  .selected {
     transition: none;
   }
 }

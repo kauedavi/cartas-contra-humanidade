@@ -1,0 +1,43 @@
+.lastPlay {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.compact {
+  --last-card-width: 6.5rem;
+}
+
+.large {
+  --last-card-width: 9rem;
+}
+
+/* Várias cartas da mesma jogada ficam sobrepostas, a última (o topo) por cima. */
+.cards {
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  width: var(--last-card-width);
+}
+
+.card + .card {
+  margin-left: calc(var(--last-card-width) * -0.6);
+}
+
+.caption {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  max-width: 20rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.who {
+  color: var(--color-text);
+  font-weight: 700;
+}

@@ -8,6 +8,7 @@ import type { ExpressionId } from '@cah/customization';
 export type EyeStyle =
   | 'round'
   | 'wide'
+  | 'terrified'
   | 'happy'
   | 'closed'
   | 'squint'
@@ -33,7 +34,8 @@ export type MouthStyle =
   | 'wavy'
   | 'teeth'
   | 'tongue'
-  | 'cat';
+  | 'cat'
+  | 'scream';
 
 export type FaceExtra = 'tears' | 'tear-streams' | 'blush' | 'vein' | 'sweat' | 'zzz' | 'sparkles';
 
@@ -61,6 +63,7 @@ export const EXPRESSION_FACES: Record<ExpressionId, ExpressionFace> = {
   angry: face('round', 'angry', 'frown'),
   furious: face('wide', 'angry', 'teeth', ['vein']),
   shocked: face('wide', 'raised', 'open'),
+  desperate: face('terrified', 'sad', 'scream', ['sweat', 'tear-streams']),
   disgusted: face('squint', 'angry', 'tongue'),
   sad: face('round', 'sad', 'frown'),
   crying: face('closed', 'sad', 'wavy', ['tear-streams']),

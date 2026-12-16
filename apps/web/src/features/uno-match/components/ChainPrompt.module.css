@@ -1,0 +1,34 @@
+/* Mesma faixa do aviso de escolha da mão do CAH, logo acima das cartas. */
+.prompt {
+  justify-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-overlay);
+  backdrop-filter: blur(6px);
+  /* O contêiner da mão deixa os cliques passarem para a mesa; a faixa, não. */
+  pointer-events: auto;
+  animation: appear 300ms ease-out;
+}
+
+.text {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+@keyframes appear {
+  from {
+    transform: translateY(var(--space-4));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt {
+    animation: none;
+  }
+}

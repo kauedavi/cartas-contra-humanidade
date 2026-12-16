@@ -28,6 +28,13 @@ export interface UnoHouseRules {
   readonly sevenZero: boolean;
   /** RUC-5: o +4 só é legal sem carta da cor atual, e o alvo pode desafiar. */
   readonly wildDrawFourChallenge: boolean;
+  /**
+   * RUC-6: na mesma jogada, dá para descartar junto as cartas que combinam com a anterior
+   * (mesma cor, mesmo número ou mesmo símbolo), como num "espelho".
+   */
+  readonly mirror: boolean;
+  /** RUC-7: +2 e +4 de qualquer cor se combinam: vários na mesma jogada e +2 sobre +4. */
+  readonly drawSequence: boolean;
 }
 
 /** Nomes das regras da casa, na ordem em que aparecem na tela. */
@@ -37,6 +44,8 @@ export const UNO_HOUSE_RULES = [
   'jumpIn',
   'sevenZero',
   'wildDrawFourChallenge',
+  'mirror',
+  'drawSequence',
 ] as const satisfies readonly (keyof UnoHouseRules)[];
 
 /** Configurações da partida, definidas pelo anfitrião no lobby (seção 2.3). */
@@ -66,6 +75,8 @@ export const DEFAULT_UNO_SETTINGS: UnoSettings = {
     jumpIn: false,
     sevenZero: false,
     wildDrawFourChallenge: false,
+    mirror: false,
+    drawSequence: false,
   },
 };
 

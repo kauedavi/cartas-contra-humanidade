@@ -1,6 +1,6 @@
 # SUN — Plano de implementação do segundo jogo
 
-> Versão 9 · 15/12/2026 (etapas U6 e U7 concluídas: regras da casa, migração e polimento; **plano completo**) · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
+> Versão 11 · 15/12/2026 (depois do plano: leque mais alto, cartas na mesa, aura da vez e a chama do acúmulo) · Segundo jogo da mesma sala 3D, **sem fins comerciais**.
 > Jogo de descarte no estilo do Uno, com **nome, cartas e visual próprios**. As regras vêm da família
 > de jogos tradicionais de descarte (Mau-Mau, Crazy Eights). Leia antes: [requisitos.md](requisitos.md) e [AGENTS.md](../AGENTS.md).
 
@@ -140,7 +140,7 @@ Decisões tomadas na implementação:
 | Sentido na mesa | Os lugares do SUN vão no sentido horário visto de cima: o próximo jogador fica à sua **esquerda**, e as setas giram no mesmo sentido que o jogo diz.                                                                                                        |
 | Descarte        | A visão só manda o topo: a mesa lembra as últimas cartas comparando as visões (some ao recarregar a página, sem problema). Quem jogou é quem estava na vez; a carta sai da mão dele.                                                                        |
 | Cenas (RUV-8)   | Sem cenas longas: carta especial gera uma onda de luz na mesa (maior e dourada no +4) e o Inverter gira as setas rápido e vira as pontas. Fim da mão: câmera em quem zerou; fim da partida: volta em torno do vencedor. Com movimento reduzido, nada disso. |
-| Mão no 3D       | Sem "abaixar as cartas" (a tecla C é de comprar no SUN): o leque fica sempre à vista, e as cartas que servem ficam mais altas e acesas.                                                                                                                     |
+| Mão no 3D       | Sem "abaixar as cartas" (a tecla C é de comprar no SUN): o leque fica sempre à vista, e as cartas que servem ficam mais altas e acesas. _Mudou depois: tecla M (seção 1.10)._                                                                               |
 
 ### 1.7 Etapa U6 concluída (15/12/2026) ✅
 
@@ -183,6 +183,52 @@ Decisões tomadas na implementação:
 Fica para depois, se o grupo quiser: testes de ponta a ponta em navegador de verdade (Playwright), que pediriam uma
 dependência nova e servidores PeerJS durante o teste.
 
+### 1.9 Depois do plano: pedidos do grupo (15/12/2026) ✅
+
+| Parte               | O que mudou                                                                                                                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cartas nas telas 2D | A mão, o monte, o painel e as janelas usam **o mesmo desenho da mesa 3D**: `scene/sunCard/paint.ts` pinta sem Three.js e `image.ts` guarda cada face como imagem (WebP). As cartas da mão ficaram maiores (crescem com a tela). |
+| Mini visor          | `LastPlay` mostra a última jogada (todas as cartas dela), **quem jogou** e o nome das cartas: no painel por cima da mesa 3D e no centro da mesa 2D. No começo da mão, "Virada do monte".                                        |
+| Regras novas        | **Espelho** (RUC-6) e **Sequência** (RUC-7), desligadas por padrão (seção 2.4). `rules/chain.ts` no motor; `chainIds` no `playCard`.                                                                                            |
+| Visão               | `lastPlay` na visão da vez (quem jogou e as cartas). A mesa 3D usa isso para pôr todas as cartas da jogada no descarte e para saber quem jogou no Corte.                                                                        |
+| Montar a jogada     | Clicar numa carta que tem par (ou outro +2/+4) abre a faixa "Jogada com N cartas": as cartas acesas entram na ordem do clique, clicar de novo tira, **Jogar** envia e **Esc** desiste. Sem par na mão, o clique joga na hora.   |
+| Migração (correção) | Quem volta também recupera cartas que caíram na **mão provisória** de quem ainda não voltou; essa mão ganha outra carta do monte. A recuperação vale **uma vez** por jogador (`placeholderHands` no estado).                    |
+| `protocol`          | Regras novas no schema, `chainIds` no `playCard` e `lastPlay` na visão. **`PROTOCOL_VERSION` 13**.                                                                                                                              |
+
+Decisões tomadas na implementação:
+
+| Assunto                     | Decisão                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Espelho: o que vale         | Cada carta precisa combinar com a **anterior** da jogada: **mesma cor, mesmo número ou mesmo símbolo** (Pular com Pular, +2 com +2, de qualquer cor); coringas não entram. Antes (até 15/12/2026) só valiam cartas idênticas.                                                                                                                                                                                                             |
+| Efeitos somados             | Cada carta conta: cada Pular pula mais um jogador (nunca dá a volta: pular todos os outros devolve a vez a quem jogou), cada Inverter vira o sentido (dois mantêm), os +2/+4 somam as compras, que vão para quem receberia a vez depois dos pulados (nunca para quem jogou). Só **uma** troca de mãos por jogada (7 e 0): vale a última carta que troca, mesmo no meio da jogada; o 0 passa as mãos no sentido que fica depois da jogada. |
+| Sequência: o que vale       | Depois de um +2 ou +4, qualquer outro +2 ou +4, de qualquer cor e em qualquer ordem; o total é somado. Com Acumular, também deixa responder um **+4 com +2**. A primeira carta precisa combinar com a mesa, como sempre.                                                                                                                                                                                                                  |
+| Cor no fim da jogada        | Vale a cor da **última** carta: se for +4, quem jogou escolhe; se for +2, é a cor dele. Um +4 no meio da jogada não escolhe cor.                                                                                                                                                                                                                                                                                                          |
+| Sequência e Desafio do +4   | Cada +4 da jogada confere a cor que valia logo antes dele, com as cartas que ainda estavam na mão (um +4 logo depois de outro não tem cor a conferir). Basta um ilegal para o desafio dar certo.                                                                                                                                                                                                                                          |
+| Depois de comprar           | A carta comprada vai sozinha (nada de juntar outras), como na regra base.                                                                                                                                                                                                                                                                                                                                                                 |
+| "SUN!" numa jogada múltipla | Com Espelho ou Sequência ligados, vale gritar na própria vez com mais de 2 cartas (a tela só oferece o botão quando a jogada montada deixa 1). Se a jogada não deixar 1 carta, o grito é descartado.                                                                                                                                                                                                                                      |
+
+### 1.10 Depois do plano: mesa mais viva (15/12/2026) ✅
+
+| Parte             | O que mudou                                                                                                                                                                                                                                                    |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Leque (3D)        | As cartas ficam quase inteiras à vista: só 10% de cada uma fica abaixo da borda (antes, 43%). Com o mouse em cima, a carta sobe inteira.                                                                                                                       |
+| Cartas na mesa    | O "Abaixar cartas" do CAH (RE-07) chegou ao SUN: botão **"Cartas na mesa"** / **"Pegar as cartas"** e tecla **M** (o C já compra). O boneco larga as cartas na mesa e o leque vira uma faixa. `useLoweredHand` foi para `shared/match` e serve aos dois jogos. |
+| Aura da vez       | `scene/effects/TurnAura3D`: uma casca de luz ondulando em volta do boneco de quem está na vez, **na cor da mesa**. Acende e apaga aos poucos. Na primeira pessoa você não vê o próprio boneco, então **na sua vez as bordas da tela brilham** (`TurnGlow`).    |
+| Chama do acúmulo  | `scene/effects/StackFlame3D`: chama em cima do descarte, com faíscas e uma luz que tinge o quarto; cresce com o total de +2/+4. Até 6: fogo laranja. **Passou de 6: ciano forte. 10: roxo e a casa treme de leve. 20: vermelho e a casa treme mais.**          |
+| Número com glitch | `scene/effects/GlitchCount3D`: o total ("+12") logo acima das cartas, piscando com separação de cores ciano/rosa, fatias escorregando e linhas de varredura. No 2D, `StackCounter` faz o mesmo em CSS em cima da última jogada.                                |
+| Casa tremendo     | `scene/effects/ShakeGroup` treme o quarto inteiro (não a câmera, para não brigar com o `CameraRig`). No 2D, treme o centro da mesa.                                                                                                                            |
+| Desespero         | Expressão nova **"Desesperado"** (`desperate`: olhos arregalados com pupila mínima, boca de grito, lágrimas e suor), também no editor de skin. No vermelho, quem vai receber as cartas fica com ela **até jogar ou comprar**; a sua borda pisca em vermelho.   |
+
+Decisões tomadas na implementação:
+
+| Assunto               | Decisão                                                                                                                                                                                                  |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| De onde vem o acúmulo | Do `drawPenalty` da visão (sem mudar o protocolo). `features/uno-match/stackHeat.ts` traduz o total em nível, força da chama, tremor e quem está desesperado (o jogador da vez).                         |
+| Onde fica o número    | Logo acima das cartas, com a chama subindo por trás. Mais alto, ele tapava o rosto de quem está do outro lado da mesa, justo quem pode estar desesperado. A chama cheia para em 45 cm pelo mesmo motivo. |
+| Cor da chama          | O fogo usa mistura normal (o brilho na mesa e as faíscas somam luz): somado ao feltro roxo, o vermelho viraria rosa. O roxo da chama é mais claro que o das cartas para aparecer no feltro.              |
+| Luz do fogo           | A chama fica sempre montada, apagada sem acúmulo: assim a luz dela não entra e sai da cena (o Three.js recompilaria todos os materiais a cada acúmulo).                                                  |
+| Movimento reduzido    | Sem tremor, sem glitch piscando e sem faíscas; a chama, a aura e o número continuam (parados).                                                                                                           |
+
 ### Glossário
 
 | Termo                | Significado                                                                                          |
@@ -200,17 +246,24 @@ dependência nova e servidores PeerJS durante o teste.
 
 ## 2. Regras do jogo
 
-### 2.1 O baralho (108 cartas)
+### 2.1 O baralho (110 cartas)
 
-| Tipo           | Quantidade por cor | Total | Efeito                                                               |
-| -------------- | ------------------ | ----- | -------------------------------------------------------------------- |
-| Número 0       | 1                  | 4     | —                                                                    |
-| Números 1 a 9  | 2 de cada          | 72    | —                                                                    |
-| **Pular**      | 2                  | 8     | O próximo jogador perde a vez.                                       |
-| **Inverter**   | 2                  | 8     | Inverte o sentido. Com 2 jogadores, funciona como Pular.             |
-| **+2**         | 2                  | 8     | O próximo compra 2 e perde a vez.                                    |
-| **Coringa**    | (sem cor)          | 4     | Quem joga escolhe a cor atual. Pode ser jogado sobre qualquer carta. |
-| **Coringa +4** | (sem cor)          | 4     | Escolhe a cor; o próximo compra 4 e perde a vez.                     |
+| Tipo              | Quantidade por cor | Total | Efeito                                                               |
+| ----------------- | ------------------ | ----- | -------------------------------------------------------------------- |
+| Número 0          | 1                  | 4     | —                                                                    |
+| Números 1 a 9     | 2 de cada          | 72    | —                                                                    |
+| **Pular**         | 2                  | 8     | O próximo jogador perde a vez.                                       |
+| **Inverter**      | 2                  | 8     | Inverte o sentido. Com 2 jogadores, funciona como Pular.             |
+| **+2**            | 2                  | 8     | O próximo compra 2 e perde a vez.                                    |
+| **Coringa**       | (sem cor)          | 4     | Quem joga escolhe a cor atual. Pode ser jogado sobre qualquer carta. |
+| **Coringa +4**    | (sem cor)          | 4     | Escolhe a cor; o próximo compra 4 e perde a vez.                     |
+| **Troca de Deck** | (sem cor)          | **2** | Escolhe a cor e um jogador: os dois trocam a mão inteira.            |
+
+A **Troca de Deck** é uma carta especial própria do SUN e a mais rara do baralho: tem **duas cópias** (as outras
+cartas especiais têm 4 ou 8; até 15/12/2026 era uma só), porque trocar a mão inteira pode virar a partida. Ela funciona sempre, com ou sem a
+regra 7 e 0: quem joga escolhe a cor e depois o alvo (outro jogador da mão). Vale 50 pontos como os coringas, não
+responde a um +2/+4 pendente, não entra no Corte nem no Espelho e, se for a última carta, a mão acaba sem troca.
+Depois da troca vale o mesmo do 7: ninguém pode ser pego sem ter gritado "SUN!".
 
 Quatro cores (decisão U0). O ícone aparece nos cantos da carta, para quem não distingue as cores:
 
@@ -221,7 +274,8 @@ Quatro cores (decisão U0). O ícone aparece nos cantos da carta, para quem não
 | `yellow`     | Amarelo      | `#FFC300` | sol     |
 | `purple`     | Roxo         | `#9B5DE5` | estrela |
 
-O coringa tem a lente dividida em fatias das 4 cores; o coringa +4 tem fundo de céu estrelado e borda dourada. Os
+O coringa tem a lente dividida em fatias das 4 cores; o coringa +4 tem fundo de céu estrelado e borda dourada; a
+Troca de Deck tem moldura roxa, um fantasma elétrico com garras segurando um leque de cartas e o índice "SWAP". Os
 números 6 e 9 têm um traço embaixo, para não serem confundidos quando a carta está de ponta-cabeça.
 
 Cada cópia física tem um **id único** (ex.: `pink-7-b`), porque o baralho tem cartas repetidas e o motor
@@ -258,7 +312,8 @@ O baralho é **gerado em código** pelo motor (não há arquivo de dados nem lic
 ### 2.4 Regras da casa
 
 As duas primeiras são o jogo do grupo (decisão U0): vêm **ligadas** e entraram no motor na etapa U2.
-As outras entraram na etapa U6, desligadas por padrão (detalhes das decisões na seção 1.7).
+As outras entraram na etapa U6 (RUC-3 a RUC-5) e depois do plano (RUC-6 e RUC-7), desligadas por padrão
+(detalhes das decisões nas seções 1.7 e 1.9).
 
 | ID    | Regra                 | Padrão    | Comportamento                                                                                                                                                                                                                                                                                                                                     |
 | ----- | --------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -267,6 +322,8 @@ As outras entraram na etapa U6, desligadas por padrão (detalhes das decisões n
 | RUC-3 | **Corte**             | Desligada | Quem tiver uma carta **idêntica** (cor e número ou símbolo, sem coringas) à do topo pode jogá-la fora da vez; a vez passa a seguir dele.                                                                                                                                                                                                          |
 | RUC-4 | **7 e 0**             | Desligada | Jogar um 7 troca de mão com um jogador escolhido; jogar um 0 passa todas as mãos no sentido do jogo.                                                                                                                                                                                                                                              |
 | RUC-5 | **Desafio do +4**     | Desligada | O +4 só é legal sem carta da cor atual. O alvo pode desafiar: se o +4 era ilegal, quem jogou compra 4; se era legal, o desafiante compra 6. Com acúmulo ligado, desafiar encerra o acúmulo.                                                                                                                                                       |
+| RUC-6 | **Espelho**           | Desligada | Na mesma jogada, dá para descartar junto cartas que combinam com a anterior: **mesma cor, mesmo número ou mesmo símbolo** (sem coringas). Cada efeito conta: dois Pular pulam dois, dois +2 dão +4, Pular e +2 pulam um e o seguinte compra 2.                                                                                                    |
+| RUC-7 | **Sequência**         | Desligada | **+2 e +4 de qualquer cor se combinam**: dá para jogar vários na mesma jogada (somando tudo) e, com Acumular, responder um +4 com +2.                                                                                                                                                                                                             |
 
 ### 2.5 Conexão (adaptando RF-05 a RF-07)
 
@@ -302,7 +359,7 @@ As outras entraram na etapa U6, desligadas por padrão (detalhes das decisões n
 | RUV-9  | **2 jogadores**: a mesa precisa de um arranjo de 2 lugares (hoje `scene/seating.ts` vai de 3 a 10).                                                                   |
 | RUV-10 | Sons novos: comprar, pular, inverter, +2/+4, "SUN!", "Pegou!" e vitória da mão. Música e volume reaproveitados.                                                       |
 
-Atalhos: **C** compra, **P** passa (depois de comprar), **S** grita "SUN!". O **E** continua sendo a roda de emotes.
+Atalhos: **C** compra, **P** passa (depois de comprar), **S** grita "SUN!", **M** larga as cartas na mesa ou pega de volta (no 3D). O **E** continua sendo a roda de emotes.
 
 ---
 
@@ -402,18 +459,19 @@ Erros esperados (lista `UNO_ERRORS`, como `GAME_ERRORS`): `not-your-turn`, `card
 
 Funções exportadas: `createUnoGame(settings)`, `applyUnoAction(state, action, ctx)`, `getUnoPlayerView(state, id)`,
 `restoreUnoGame(view, random)`, `isPlayable(card, top, color)` (a interface usa a mesma regra para destacar cartas),
-constantes `UNO_MIN_PLAYERS = 2`, `UNO_MAX_PLAYERS = 10`, `UNO_HAND_SIZE = 7`, `UNO_DECK_SIZE = 108`.
+constantes `UNO_MIN_PLAYERS = 2`, `UNO_MAX_PLAYERS = 10`, `UNO_HAND_SIZE = 7`, `UNO_DECK_SIZE = 110`.
 
 ### 4.4 Migração de anfitrião no SUN
 
 O novo anfitrião só sabe o que estava na **visão dele**: a própria mão, o topo, a cor, o sentido, de quem era a vez,
 os pontos e **quantas** cartas cada um tinha. Para reconstruir:
 
-1. Recria o baralho completo (108 ids conhecidos) e tira a própria mão e a carta do topo.
+1. Recria o baralho completo (110 ids conhecidos) e tira a própria mão e a carta do topo.
 2. Todas as outras cartas vão para um **monte provisório** embaralhado (o descarte antigo se perde, sem problema).
-3. Cada jogador que volta envia a mão no `hello` (como no CAH). O motor aceita **só cartas que ainda estão no monte**
-   e **no máximo a quantidade que a visão mostrava** para aquele jogador (impede alguém de "inventar" uma mão menor
-   ou trocar por cartas melhores além do que tinha). Faltando cartas, completa comprando do monte.
+3. Cada jogador que volta envia a mão no `hello` (como no CAH). O motor aceita **só cartas que ainda estão no monte
+   ou numa mão provisória** (a dele ou a de quem ainda não voltou, que recebe outra carta do monte no lugar) e **no
+   máximo a quantidade que a visão mostrava** para aquele jogador (impede alguém de "inventar" uma mão menor ou trocar
+   por cartas melhores além do que tinha). Faltando cartas, completa comprando do monte. Vale uma vez por jogador.
 4. Quem ainda não voltou fica com a contagem antiga; a mão é preenchida quando voltar. Se não voltar até a próxima
    mão, as cartas dele simplesmente não existem mais (ficam no monte).
 5. A vez de quem estava jogando recomeça do zero (sem carta comprada pendente, prazo novo).
@@ -451,11 +509,11 @@ as skins, a presença, o limite de frequência e a remoção no lobby ficam **ig
 - Intenções e visões ganham o campo `game` e viram uniões discriminadas:
   `intent: { game: 'cah', ... } | { game: 'uno', ... }` e `view: { game: 'cah', ... } | { game: 'uno', ... }`.
   O anfitrião recusa intenção de outro jogo (`intentRejected`).
-- `hello.hand` aceita até **108** ids (uma mão de Última Carta pode crescer muito); a validação por jogo fica no motor.
+- `hello.hand` aceita até **110** ids (`UNO_DECK_SIZE`) (uma mão de Última Carta pode crescer muito); a validação por jogo fica no motor.
 - Schemas do Uno em `protocol/src/schemas/uno.ts`, com `satisfies z.ZodType<...>` contra os tipos do motor, e testes
   do que é aceito e recusado (cor inválida, coringa sem cor, mão gigante, `value` fora de 0–9...).
 - `SessionSnapshot.view` e `lastError` passam a usar a união dos dois jogos.
-- **Aumentar `PROTOCOL_VERSION`**: foi para 9 na U1 (campo `game`), 10 com a regra "Trocar cartas" do CAH, 11 na U3 (mensagens do SUN) e **12 na U6** (regras da casa novas e desafio do +4). Todos precisam recarregar depois de publicar.
+- **Aumentar `PROTOCOL_VERSION`**: foi para 9 na U1 (campo `game`), 10 com a regra "Trocar cartas" do CAH, 11 na U3 (mensagens do SUN), 12 na U6 (regras da casa novas e desafio do +4) e **13** com o Espelho, a Sequência e a última jogada na visão. Todos precisam recarregar depois de publicar.
 
 ### 4.7 Interface (`apps/web`)
 
@@ -482,7 +540,7 @@ Peças da pasta `features/match` que as duas telas vão usar (leque, `useCountdo
   Inverter com 2 jogadores, compra e "jogar a comprada", janela do "SUN!", acúmulo de +2/+4, comprar até poder, prazo estourado, monte vazio,
   pontuação, entrada no meio, queda na própria vez, migração com mão inventada (recusada).
 - **Simulação** (`uno.simulation.test.ts`, como a do CAH): milhares de partidas aleatórias conferindo invariantes:
-  as **108 cartas sempre existem exatamente uma vez** (mãos + monte + descarte), há sempre um jogador da vez
+  as **110 cartas sempre existem exatamente uma vez** (mãos + monte + descarte), há sempre um jogador da vez
   ativo e conectado, o sentido é 1 ou −1, ninguém tem mão negativa, a partida sempre termina.
 - **protocol**: aceitos e recusados para cada mensagem nova.
 - **host**: os testes atuais do CAH continuam passando com o adaptador; novos testes do Uno com o transporte em
@@ -517,13 +575,13 @@ sessão, reconexão e lobby já existem. Não há equivalente às etapas 5 a 7 (
 
 ## 7. Riscos e cuidados
 
-| Risco                                                        | Cuidado                                                                                                           |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| A refatoração da U1 quebrar o CAH                            | Fazer a U1 sozinha, sem nada do Uno, e só seguir com todos os testes e fluxos E2E da etapa 9 passando.            |
-| Jogo de vez única trava se alguém some                       | RU-21/RU-22 (pular desconectado) + prazo por vez ligado por padrão.                                               |
-| Corrida no "Pegou!" e no "SUN!"                              | O anfitrião decide pela ordem de chegada; o motor fecha a janela na primeira ação válida.                         |
-| Mãos muito grandes (20+ cartas)                              | Leque comprimido, rolagem no 2D, `hello.hand` até 108, schemas sem limite de 10.                                  |
-| Mesa com 2 jogadores                                         | Arranjo próprio em `seating.ts` (frente a frente) e câmera ajustada.                                              |
-| Daltonismo                                                   | Cada cor com ícone/padrão próprio, não só a cor.                                                                  |
-| Versões diferentes do site entre amigos                      | `PROTOCOL_VERSION` (9 na U1, 11 na U3, 12 na U6) avisa "versão diferente"; pedir Ctrl + F5 a todos após publicar. |
-| Nome do repositório e da página ("cartas-contra-humanidade") | Pode continuar; se quiser, renomear depois para algo como "mesa-de-cartas" (muda a URL do Pages).                 |
+| Risco                                                        | Cuidado                                                                                                        |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| A refatoração da U1 quebrar o CAH                            | Fazer a U1 sozinha, sem nada do Uno, e só seguir com todos os testes e fluxos E2E da etapa 9 passando.         |
+| Jogo de vez única trava se alguém some                       | RU-21/RU-22 (pular desconectado) + prazo por vez ligado por padrão.                                            |
+| Corrida no "Pegou!" e no "SUN!"                              | O anfitrião decide pela ordem de chegada; o motor fecha a janela na primeira ação válida.                      |
+| Mãos muito grandes (20+ cartas)                              | Leque comprimido, rolagem no 2D, `hello.hand` até 110, schemas sem limite de 10.                               |
+| Mesa com 2 jogadores                                         | Arranjo próprio em `seating.ts` (frente a frente) e câmera ajustada.                                           |
+| Daltonismo                                                   | Cada cor com ícone/padrão próprio, não só a cor.                                                               |
+| Versões diferentes do site entre amigos                      | `PROTOCOL_VERSION` (9 na U1, 11 na U3, 12 na U6, 13 depois) avisa "versão diferente"; pedir Ctrl + F5 a todos. |
+| Nome do repositório e da página ("cartas-contra-humanidade") | Pode continuar; se quiser, renomear depois para algo como "mesa-de-cartas" (muda a URL do Pages).              |

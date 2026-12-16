@@ -85,6 +85,7 @@ function fromIntent(playerId: PlayerId, intent: PlayerIntent): UnoAction | null 
         cardId: intent.cardId,
         color: intent.color,
         targetId: intent.targetId,
+        chainIds: intent.chainIds,
       };
     case 'drawCard':
       return { type: 'drawCard', playerId };

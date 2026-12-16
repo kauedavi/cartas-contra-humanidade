@@ -26,6 +26,7 @@ export const UNO_ERRORS = [
   'target-not-allowed',
   'invalid-target',
   'nothing-to-challenge',
+  'chain-not-allowed',
   'no-deadline',
   'deadline-not-reached',
 ] as const;

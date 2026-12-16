@@ -100,7 +100,7 @@ export interface RigOptions {
 
 /**
  * Monta uma mão em andamento com as cartas escolhidas, para testar uma regra de forma
- * previsível. O resto do baralho vai para o fim do monte (as 108 cartas continuam lá).
+ * previsível. O resto do baralho vai para o fim do monte (as 110 cartas continuam lá).
  */
 export function rigged(options: RigOptions): UnoGameState {
   const drawPile = options.drawPile ?? [];
@@ -129,6 +129,7 @@ export function rigged(options: RigOptions): UnoGameState {
       drawPenalty: options.drawPenalty ?? 0,
       lastCardRisk: null,
       drawFourChallenge: null,
+      lastPlay: null,
     },
   };
 }

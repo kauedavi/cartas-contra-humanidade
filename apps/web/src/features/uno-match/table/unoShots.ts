@@ -72,5 +72,7 @@ export function burstFor(card: UnoCard): Burst | null {
       return { color: 'white', size: 0.9 };
     case 'wildDrawFour':
       return { color: 'gold', size: 1.4 };
+    case 'deckSwap':
+      return { color: 'purple', size: 1.4 };
   }
 }

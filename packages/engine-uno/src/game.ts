@@ -37,7 +37,7 @@ export function applyUnoAction(
         state,
         action.playerId,
         action.cardId,
-        { color: action.color, targetId: action.targetId },
+        { color: action.color, targetId: action.targetId, chainIds: action.chainIds },
         ctx,
       );
     case 'drawCard':

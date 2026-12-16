@@ -6,8 +6,23 @@
   gap: var(--space-8);
 }
 
+/* A última jogada, com o total do acúmulo flutuando em cima das cartas. */
+.discard {
+  position: relative;
+}
+
+.stack {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -60%;
+  z-index: 1;
+}
+
 .pile {
   position: relative;
+  /* Mesma largura da carta do topo (LastPlay, tamanho "large"). */
+  width: 9rem;
   padding: 0;
   border: none;
   border-radius: var(--radius-sm);
@@ -39,18 +54,6 @@
   background: var(--color-surface);
   color: var(--color-text);
   font-weight: 700;
-}
-
-.discard {
-  margin: 0;
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-}
-
-.caption {
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
