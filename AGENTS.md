@@ -22,7 +22,7 @@ Não desative regras do lint, não use `@ts-ignore` e não pule testes para "pas
 
 ```
 camada 3   apps/web                                (interface)
-camada 2   packages/host · packages/client         (anfitrião e jogador)
+camada 2   packages/host · client · bots           (anfitrião, jogador e bots)
 camada 1   protocol · net · cards · customization  (contratos, rede, dados)
 camada 0   packages/engine · engine-uno → game-kit  (núcleo)
 ```
@@ -45,6 +45,7 @@ camada 0   packages/engine · engine-uno → game-kit  (núcleo)
 | Mexer em conexão, reconexão, WebRTC                 | `packages/net`                                                              |
 | Ligar mensagens ao motor, filtrar o que cada um vê  | `packages/host`                                                             |
 | Lado do jogador (sessão remota, reconexão)          | `packages/client`                                                           |
+| Como os bots da sala de admin (`ADM23`) jogam       | `packages/bots` (a sala em si: `apps/web/src/shared/admin`)                 |
 | Sessão no React (criar/entrar/sair, F5, identidade) | `apps/web/src/shared/session`                                               |
 | Adicionar ou corrigir cartas                        | `packages/cards` (nunca edite `data/` à mão; rode o script)                 |
 | Adicionar chapéu, acessório, expressão ou cor       | `packages/customization` (dados) + `apps/web/src/scene/avatar` (desenho 3D) |

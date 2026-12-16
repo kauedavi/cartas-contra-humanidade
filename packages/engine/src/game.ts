@@ -1,5 +1,6 @@
 import type { GameAction } from './actions';
 import { fail, ok, type ActionResult } from './result';
+import { grantCard, stackBlackCard } from './rules/devTools';
 import { chooseWinner, revealNext } from './rules/judge';
 import { addPlayer, resetToLobby, startGame, updateSettings } from './rules/lobby';
 import { playCards } from './rules/play';
@@ -47,6 +48,10 @@ export function applyAction(
       return swapHand(state, action.playerId, action.cardIds, ctx);
     case 'restoreHand':
       return restoreHand(state, action.playerId, action.cardIds, ctx);
+    case 'grantCard':
+      return grantCard(state, action.playerId, action.cardId);
+    case 'stackBlackCard':
+      return stackBlackCard(state, action.cardId);
     case 'timeout':
       return timeout(state, ctx);
     case 'startNextRound':

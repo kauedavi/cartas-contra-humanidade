@@ -48,6 +48,11 @@ export type UnoAction =
       readonly playerId: PlayerId;
       readonly cardIds: readonly UnoCardId[];
     }
-  | { readonly type: 'resetToLobby' };
+  | { readonly type: 'resetToLobby' }
+  /**
+   * Sala de admin (ferramenta de teste): o jogador "compra" uma carta com a mesma face de
+   * `cardId` (qualquer cópia livre no monte ou no descarte).
+   */
+  | { readonly type: 'grantCard'; readonly playerId: PlayerId; readonly cardId: UnoCardId };
 
 export type UnoActionType = UnoAction['type'];

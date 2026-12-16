@@ -1,0 +1,26 @@
+{
+  "name": "@cah/bots",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Bots para a sala de testes: jogadores automáticos que só enviam jogadas, como qualquer jogador.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cah/engine": "*",
+    "@cah/engine-uno": "*",
+    "@cah/game-kit": "*",
+    "@cah/protocol": "*"
+  },
+  "devDependencies": {
+    "@cah/client": "*",
+    "@cah/host": "*",
+    "@cah/net": "*"
+  }
+}

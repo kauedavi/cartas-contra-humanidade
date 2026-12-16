@@ -31,6 +31,8 @@ export const GAME_ERRORS = [
   'not-enough-points',
   'must-play-first',
   'swap-on-cooldown',
+  /** Sala de admin: a carta não existe ou já está na mão de alguém ou na mesa. */
+  'card-unavailable',
 ] as const;
 
 export type GameError = (typeof GAME_ERRORS)[number];

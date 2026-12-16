@@ -81,6 +81,7 @@ export const GAME_ERROR_TEXT: Record<GameError, string> = {
   'not-enough-points': 'Você precisa de pelo menos 1 ponto para isso.',
   'must-play-first': 'Jogue suas cartas da rodada antes.',
   'swap-on-cooldown': 'Ainda não dá para trocar cartas de novo: espere mais rodadas.',
+  'card-unavailable': 'Essa carta já está na mão de alguém ou na mesa.',
 };
 
 /** Jogadas recusadas no SUN. */
@@ -111,4 +112,5 @@ export const UNO_ERROR_TEXT: Record<UnoError, string> = {
   'chain-not-allowed': 'Essas cartas não podem ir juntas na mesma jogada.',
   'no-deadline': 'Esta vez não tem prazo.',
   'deadline-not-reached': 'O prazo ainda não acabou.',
+  'card-unavailable': 'Todas as cópias dessa carta estão nas mãos ou no topo do descarte.',
 };

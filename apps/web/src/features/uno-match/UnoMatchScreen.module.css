@@ -70,7 +70,8 @@
   grid-area: hand;
   min-width: 0;
   display: grid;
-  gap: var(--space-2);
+  /* As cartas sobem até --space-6 ao passar o mouse: os botões ficam acima disso. */
+  gap: var(--space-6);
   /* O dock do chat fica no canto de baixo: a mão termina acima dele. */
   padding-bottom: var(--dock-clearance);
 }
@@ -138,7 +139,9 @@
 .fan {
   grid-area: hand;
   display: grid;
-  gap: var(--space-3);
+  /* A carta escolhida (sequência) e a carta sob o mouse sobem bastante: os botões da vez e a
+     faixa da sequência ficam mais altos, para as cartas não cobrirem. */
+  gap: var(--space-8);
   pointer-events: none;
   padding-bottom: 0;
 }
@@ -146,6 +149,13 @@
 .fan > :first-child {
   pointer-events: auto;
   justify-self: center;
+}
+
+/* Botões da vez e faixa da sequência sempre na frente das cartas que sobem. */
+.hand > :not(:last-child),
+.fan > :not(:last-child) {
+  position: relative;
+  z-index: 3;
 }
 
 .loading {

@@ -111,6 +111,17 @@ export function isWild(card: UnoCard): card is UnoWildCard {
   return card.kind === 'wild' || card.kind === 'wildDrawFour' || card.kind === 'deckSwap';
 }
 
+/**
+ * As duas cartas têm a mesma face (mesmo tipo, cor e número), mesmo sendo cópias diferentes
+ * do baralho (ex.: `pink-7-a` e `pink-7-b`)?
+ */
+export function isSameFace(card: UnoCard, other: UnoCard): boolean {
+  if (card.kind !== other.kind) return false;
+  if (isWild(card) || isWild(other)) return true;
+  if (card.color !== other.color) return false;
+  return card.kind !== 'number' || (other.kind === 'number' && other.value === card.value);
+}
+
 /** Quanto a carta vale na contagem do fim da mão (RU-12). */
 export function cardPoints(card: UnoCard): number {
   switch (card.kind) {

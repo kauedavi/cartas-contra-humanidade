@@ -42,6 +42,10 @@ export type GameAction =
       readonly playerId: PlayerId;
       readonly cardIds: readonly CardId[];
     }
+  /** Sala de admin (ferramenta de teste): põe esta carta branca na mão do jogador. */
+  | { readonly type: 'grantCard'; readonly playerId: PlayerId; readonly cardId: CardId }
+  /** Sala de admin (ferramenta de teste): esta carta preta é a pergunta da próxima rodada. */
+  | { readonly type: 'stackBlackCard'; readonly cardId: CardId }
   /** O anfitrião avisa que o prazo da fase atual acabou. */
   | { readonly type: 'timeout' }
   | { readonly type: 'startNextRound' }

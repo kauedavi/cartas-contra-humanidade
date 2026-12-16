@@ -105,8 +105,11 @@ function fromCommand(command: GameCommand): UnoAction | null {
     case 'updateSettings':
       return command.game === 'uno' ? { type: 'updateSettings', settings: command.settings } : null;
     case 'selectGame':
-      return null; // trocar de jogo é com o adaptador da sala (`roomGame`)
-    default:
+    case 'stackBlackCard':
+      return null; // trocar de jogo é com `roomGame`; o SUN não tem cartas pretas
+    case 'grantCard':
+    case 'startGame':
+    case 'resetToLobby':
       return command;
   }
 }

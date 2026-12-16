@@ -55,6 +55,7 @@ importados no mesmo arquivo (`protocol`, `host`).
 | `startNextHand`                        | anfitrião  | Sai do resultado da mão e começa a próxima.                                                              |
 | `restoreHand { cardIds }`              | anfitrião  | Migração: devolve a mão de quem voltou (cartas do monte ou de mãos provisórias, no máximo as que tinha). |
 | `resetToLobby`                         | anfitrião  | Nova partida com os mesmos jogadores e configurações.                                                    |
+| `grantCard { cardId }`                 | admin      | Só na sala de testes (`ADM23`): o jogador "compra" uma cópia livre da carta (do monte ou do descarte).   |
 
 ## Arquivos
 
@@ -75,7 +76,8 @@ src/
 │                    connection, pause, deck (compras),
 │                    jumpIn (Corte), sevenZero (7 e 0 e Troca de Deck), challenge (Desafio do +4),
 │                    chain (Espelho e Sequência: várias cartas na mesma jogada),
-│                    restore (migração de anfitrião: restoreUnoGame e restoreHand)
+│                    restore (migração de anfitrião: restoreUnoGame e restoreHand),
+│                    devTools (sala de admin: dar uma carta escolhida)
 └── testing/         utilitários de teste, como `rigged` (monta uma mão com cartas escolhidas)
 ```
 

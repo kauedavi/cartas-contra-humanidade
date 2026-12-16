@@ -44,6 +44,13 @@ Para testar em outros PCs da mesma rede, abra o endereço "Network" que o `npm r
   quem clicar primeiro vira o novo anfitrião (mãos e pontos continuam; a rodada recomeça). Quem recarregou volta
   como jogador: a aba dele mostra "Voltando para a sala…" até alguém assumir.
 - **Partida rápida para testar:** no lobby, o anfitrião pode baixar a meta para 3 pontos e desligar o tempo.
+- **Sala de admin (testar sozinho):** digite o código **`ADM23`** no campo "Entrar". A sala roda só no seu
+  navegador (sem internet e sem ninguém de fora), já com 3 bots, e a barra do topo ganha o menu **🛠 Admin**:
+  - **Cartas:** todas as cartas do jogo escolhido (CAH ou SUN). Clicar numa carta a dá para você ou para um bot,
+    como uma compra. No CAH, as pretas viram a próxima pergunta.
+  - **Bots:** velocidade (pausados, lentos, normal, rápidos), pôr e tirar bots e ver a mão de cada um.
+    No SUN eles jogam seguindo as regras (e às vezes esquecem o "SUN!", para testar o "Pegou!"); no CAH, aleatório.
+  - **Partida:** voltar ao lobby e copiar a visão da partida em JSON (para relatar um bug).
 - **Mesa 3D:** o mouse olha ao redor; `Esc` pula as cenas de cinema. PC fraco ou sem 3D? O botão **Ver em 2D**
   (no topo) troca para a interface 2D, e a escolha fica salva no navegador.
 - Problemas de conexão? Abra o console do navegador (F12): em desenvolvimento, o PeerJS mostra logs.
@@ -88,6 +95,7 @@ cartas-contra-humanidade/
 │   ├── net/                  ⚙️ BACK-END: transporte P2P (WebRTC/PeerJS)
 │   ├── host/                 ⚙️ BACK-END: o "servidor" que roda no navegador do anfitrião
 │   ├── client/               ⚙️ o lado do jogador: conecta ao anfitrião, envia jogadas, recebe a visão
+│   ├── bots/                 🤖 jogadores automáticos da sala de admin (ADM23), para testar sozinho
 │   ├── cards/                🗂️ DADOS: baralhos + script de importação dos CSVs
 │   └── customization/        👤 PERSONALIZAÇÃO: catálogo de chapéus, acessórios, expressões e formato da skin
 │
@@ -120,7 +128,7 @@ O ESLint bloqueia importações proibidas.
 ```
  camada 3   apps/web                                  (interface: React + 3D)
               │
- camada 2   host · client                             (anfitrião e jogador)
+ camada 2   host · client · bots                      (anfitrião, jogador e bots)
               │
  camada 1   protocol · net · cards · customization    (contratos, rede, dados)
               │
@@ -138,6 +146,7 @@ O ESLint bloqueia importações proibidas.
 | `@cah/cards`         | Baralhos em JSON e o script que os gera.                                                        | engine (tipos)        |
 | `@cah/customization` | Catálogo de itens e o formato (schema) da skin.                                                 | nada                  |
 | `@cah/client`        | Lado do jogador: conecta, se identifica a cada reconexão, envia jogadas, recebe a visão.        | camadas 0 e 1         |
+| `@cah/bots`          | Bots da sala de admin: decidem a jogada pela própria visão e a enviam pela sessão.              | camadas 0 e 1         |
 | `@cah/web`           | Interface React + cena 3D.                                                                      | todos acima           |
 
 ---

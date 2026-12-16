@@ -17,6 +17,7 @@ export {
   cardPoints,
   createUnoDeck,
   drawAmount,
+  isSameFace,
   isWild,
   type UnoActionCard,
   type UnoActionKind,

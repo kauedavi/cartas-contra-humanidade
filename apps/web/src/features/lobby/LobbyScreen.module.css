@@ -26,6 +26,13 @@
   display: grid;
 }
 
+.toolbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
 .connected {
   position: absolute;
   top: 0;
@@ -90,10 +97,15 @@
     grid-template-rows: auto auto auto;
   }
 
+  .toolbar,
   .connected {
     position: static;
     justify-self: center;
     margin-top: var(--space-4);
+  }
+
+  .toolbar {
+    order: 1;
   }
 
   .columns {

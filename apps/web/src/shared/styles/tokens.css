@@ -71,6 +71,10 @@
   --z-cutscene: 4;
   --z-dock: 5;
   --z-wheel: 6;
+  /* Painel lateral do menu de admin (sala de testes): por cima de tudo. */
+  --z-admin: 7;
+  /* Largura do painel de admin. */
+  --admin-panel-width: 28rem;
   /* Tamanho da roda de emotes e das opções dela. */
   --wheel-radius: 10rem;
   --wheel-slot: 4rem;

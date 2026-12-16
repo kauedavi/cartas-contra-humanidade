@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Skin } from '@cah/customization';
 import { isCahError, isUnoError, type GameSession } from '@cah/protocol';
+import { AdminTools } from '@/features/admin';
 import { CreditsDialog } from '@/features/credits';
 import { HomeScreen } from '@/features/home';
 import { HostLostOverlay } from '@/features/host-migration';
@@ -24,8 +25,15 @@ export function App({ initialSession }: { initialSession: GameSession | null }) 
 }
 
 function Router() {
-  const { session } = useSessionControl();
-  return session ? <ActiveSession session={session} /> : <Home />;
+  const { session, admin } = useSessionControl();
+  if (!session) return <Home />;
+  if (!admin) return <ActiveSession session={session} />;
+  // Na sala de admin (ADM23), a barra do topo ganha o menu "Admin".
+  return (
+    <AdminTools room={admin}>
+      <ActiveSession session={session} />
+    </AdminTools>
+  );
 }
 
 /** Tela inicial com o editor do boneco (dá para personalizar antes de entrar numa sala). */

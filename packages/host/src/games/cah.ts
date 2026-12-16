@@ -75,7 +75,10 @@ function fromCommand(command: GameCommand): GameAction | null {
       return command.game === 'cah' ? { type: 'updateSettings', settings: command.settings } : null;
     case 'selectGame':
       return null; // trocar de jogo é com o adaptador da sala (`roomGame`)
-    default:
+    case 'grantCard':
+    case 'stackBlackCard':
+    case 'startGame':
+    case 'resetToLobby':
       return command;
   }
 }

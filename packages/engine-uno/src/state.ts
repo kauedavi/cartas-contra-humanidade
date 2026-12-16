@@ -96,6 +96,12 @@ export function createUnoGame(settings: UnoSettings = DEFAULT_UNO_SETTINGS): Uno
   };
 }
 
+/** Há uma mão em andamento (as cartas estão nas mãos), mesmo que pausada? */
+export function hasHandInProgress(state: UnoGameState): boolean {
+  const { phase } = state;
+  return phase.kind === 'turn' || (phase.kind === 'waitingForPlayers' && phase.paused !== null);
+}
+
 /** Carta do topo do descarte. Durante uma mão ela sempre existe. */
 export function topCard(state: UnoGameState): UnoCard {
   const top = state.pile.discardPile.at(-1);

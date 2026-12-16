@@ -1,0 +1,40 @@
+.empty {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.cah,
+.sun {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cah {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.white {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-card-white);
+  color: var(--color-card-white-text);
+  font-family: var(--font-card);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.sun {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.sunCard {
+  display: block;
+  width: 2.5rem;
+  height: auto;
+  border-radius: var(--radius-sm);
+}

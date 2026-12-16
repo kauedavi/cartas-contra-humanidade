@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { UNO_COLORS, UNO_DECK_SIZE, cardPoints, createUnoDeck, drawAmount, isWild } from './cards';
+import {
+  UNO_COLORS,
+  UNO_DECK_SIZE,
+  cardPoints,
+  createUnoDeck,
+  drawAmount,
+  isSameFace,
+  isWild,
+} from './cards';
 import { isPlayable } from './playable';
 import { card } from './testing/fixtures';
 
@@ -95,5 +103,20 @@ describe('isPlayable', () => {
     expect(isPlayable(card('pink-9-a'), drawTwo, 'pink', 2)).toBe(false);
     expect(isPlayable(card('wild-a'), drawTwo, 'pink', 2)).toBe(false);
     expect(isPlayable(card('deckSwap-a'), drawFour, 'pink', 4)).toBe(false);
+  });
+});
+
+describe('mesma face', () => {
+  it('cópias diferentes da mesma carta têm a mesma face', () => {
+    expect(isSameFace(card('pink-7-a'), card('pink-7-b'))).toBe(true);
+    expect(isSameFace(card('cyan-skip-a'), card('cyan-skip-b'))).toBe(true);
+    expect(isSameFace(card('wild-a'), card('wild-d'))).toBe(true);
+  });
+
+  it('cor, número ou tipo diferentes mudam a face', () => {
+    expect(isSameFace(card('pink-7-a'), card('cyan-7-a'))).toBe(false);
+    expect(isSameFace(card('pink-7-a'), card('pink-8-a'))).toBe(false);
+    expect(isSameFace(card('pink-skip-a'), card('pink-reverse-a'))).toBe(false);
+    expect(isSameFace(card('wild-a'), card('wildDrawFour-a'))).toBe(false);
   });
 });

@@ -260,3 +260,36 @@ describe('proteções', () => {
     expect(offset).toBe(50_000 - Date.now());
   });
 });
+
+describe('ferramentas de teste (sala de admin)', () => {
+  /** Uma carta branca do baralho de teste que não está na mão de ninguém. */
+  const freeCard = (handIds: readonly string[]) =>
+    Array.from({ length: 200 }, (_, i) => `w${i}`).find((id) => !handIds.includes(id))!;
+
+  function startedRoom(devTools: boolean) {
+    const room = setupRoom({ devTools });
+    room.join(identityFor('Ana'));
+    room.join(identityFor('Bia'));
+    room.host.command({ type: 'startGame' });
+    return room;
+  }
+
+  it('numa sala normal, dar carta é ignorado', () => {
+    const { host } = startedRoom(false);
+    const before = viewOf(host).hand;
+    const cardId = freeCard(before.map((c) => c.id));
+    host.command({ type: 'grantCard', playerId: 'host', cardId });
+    expect(viewOf(host).hand).toEqual(before);
+  });
+
+  it('na sala de admin, a carta entra na mão (inclusive na de outro jogador)', () => {
+    const { host, join } = startedRoom(true);
+    const ana = join(identityFor('Ana'));
+    const anaHand = viewOf(ana.session).hand.map((c) => c.id);
+    const hostHand = viewOf(host).hand.map((c) => c.id);
+    const cardId = freeCard([...anaHand, ...hostHand]);
+
+    host.command({ type: 'grantCard', playerId: 'id-Ana', cardId });
+    expect(viewOf(ana.session).hand.map((c) => c.id)).toEqual([...anaHand, cardId]);
+  });
+});

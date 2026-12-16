@@ -37,19 +37,21 @@ Quem chama o motor é o **anfitrião** (`@cah/host`). Os jogadores nunca alteram
 
 ## Ações
 
-| Ação             | Quem envia | O que faz                                                                   |
-| ---------------- | ---------- | --------------------------------------------------------------------------- |
-| `addPlayer`      | anfitrião  | Entra no lobby (ativo) ou no meio da partida (espera a próxima rodada).     |
-| `removePlayer`   | anfitrião  | Saída definitiva. As cartas vão para o descarte.                            |
-| `setConnected`   | anfitrião  | Queda ou volta de conexão. Mão e pontos são mantidos.                       |
-| `updateSettings` | anfitrião  | Altera as configurações (só no lobby).                                      |
-| `startGame`      | anfitrião  | Embaralha, distribui 10 cartas e começa a rodada 1 (mínimo 3 jogadores).    |
-| `playCards`      | jogador    | Joga 1 a 3 cartas, na ordem de leitura.                                     |
-| `revealNext`     | Czar       | Revela a próxima resposta.                                                  |
-| `chooseWinner`   | Czar       | Escolhe a resposta pela **posição** (as respostas são anônimas).            |
-| `timeout`        | anfitrião  | O prazo acabou: joga cartas aleatórias pelos atrasados ou escolhe ao acaso. |
-| `startNextRound` | anfitrião  | Sai da tela de resultado e começa a próxima rodada.                         |
-| `resetToLobby`   | anfitrião  | Nova partida com os mesmos jogadores e configurações.                       |
+| Ação             | Quem envia | O que faz                                                                     |
+| ---------------- | ---------- | ----------------------------------------------------------------------------- |
+| `addPlayer`      | anfitrião  | Entra no lobby (ativo) ou no meio da partida (espera a próxima rodada).       |
+| `removePlayer`   | anfitrião  | Saída definitiva. As cartas vão para o descarte.                              |
+| `setConnected`   | anfitrião  | Queda ou volta de conexão. Mão e pontos são mantidos.                         |
+| `updateSettings` | anfitrião  | Altera as configurações (só no lobby).                                        |
+| `startGame`      | anfitrião  | Embaralha, distribui 10 cartas e começa a rodada 1 (mínimo 3 jogadores).      |
+| `playCards`      | jogador    | Joga 1 a 3 cartas, na ordem de leitura.                                       |
+| `revealNext`     | Czar       | Revela a próxima resposta.                                                    |
+| `chooseWinner`   | Czar       | Escolhe a resposta pela **posição** (as respostas são anônimas).              |
+| `timeout`        | anfitrião  | O prazo acabou: joga cartas aleatórias pelos atrasados ou escolhe ao acaso.   |
+| `startNextRound` | anfitrião  | Sai da tela de resultado e começa a próxima rodada.                           |
+| `resetToLobby`   | anfitrião  | Nova partida com os mesmos jogadores e configurações.                         |
+| `grantCard`      | admin      | Só na sala de testes (`ADM23`): põe uma carta branca livre na mão de alguém.  |
+| `stackBlackCard` | admin      | Só na sala de testes: a carta preta escolhida é a pergunta da próxima rodada. |
 
 ## Arquivos
 
@@ -63,7 +65,8 @@ src/
 ├── players.ts       Player e utilitários
 ├── cards.ts         tipos de carta + fillBlackCard (monta a frase)
 ├── settings.ts      configurações, limites e validação
-├── rules/           uma regra por arquivo: lobby, round, czar, play, judge, connection, timeout
+├── rules/           uma regra por arquivo: lobby, round, czar, play, judge, connection, timeout;
+│                    devTools (ferramentas da sala de admin: dar carta, escolher a próxima pergunta)
 └── testing/         utilitários de teste (não exportados)
 ```
 

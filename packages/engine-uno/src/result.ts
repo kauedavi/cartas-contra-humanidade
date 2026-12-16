@@ -29,6 +29,8 @@ export const UNO_ERRORS = [
   'chain-not-allowed',
   'no-deadline',
   'deadline-not-reached',
+  /** Sala de admin: a carta não existe ou todas as cópias dela estão nas mãos ou no topo. */
+  'card-unavailable',
 ] as const;
 
 export type UnoError = (typeof UNO_ERRORS)[number];

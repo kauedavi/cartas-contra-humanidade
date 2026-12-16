@@ -5,6 +5,7 @@ export {
   hostRoom,
   inviteLink,
   joinRoom,
+  openAdminRoom,
   resumeSession,
   roomCodeFromUrl,
   takeOverRoom,

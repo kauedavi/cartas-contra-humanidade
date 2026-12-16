@@ -8,6 +8,7 @@ import {
   type PeerNetworkOptions,
 } from '@cah/net';
 import type { GameSession, HostSession } from '@cah/protocol';
+import { createAdminRoom, type AdminRoom } from '@/shared/admin';
 import { loadSavedSkin } from '@/shared/skin';
 import { loadIdentity, rememberPlayerId, rememberRoom, resumableRoom } from './identity';
 
@@ -26,6 +27,14 @@ export async function hostRoom(name: string): Promise<HostSession> {
     game: roomGame({ decks: DECKS }),
     host: { playerId: identity.playerId, name: identity.name, skin: loadSavedSkin() },
   });
+}
+
+/**
+ * Abre a sala de admin (código `ADM23`): uma partida de testes só neste navegador, com bots.
+ * Ela não fica guardada para depois de um F5 (os bots só existem nesta aba).
+ */
+export function openAdminRoom(name: string): AdminRoom {
+  return createAdminRoom({ identity: loadIdentity(name), skin: loadSavedSkin() });
 }
 
 /**

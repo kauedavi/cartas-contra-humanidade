@@ -1,15 +1,17 @@
 import {
   isIdenticalCard,
   isPlayable,
-  isWild,
   stackRuleOf,
   type UnoCard,
-  type UnoColor,
   type UnoDirection,
   type UnoPhaseView,
   type UnoPublicPlayer,
 } from '@cah/engine-uno';
 import type { UnoView } from '@cah/protocol';
+import { cardLabel } from '@/shared/text/sunCards';
+
+/** Nomes das cartas e das cores ficam em `shared/text` (a sala de admin também usa). */
+export { COLOR_INFO, cardLabel } from '@/shared/text/sunCards';
 
 /**
  * Funções de apresentação do SUN: leem a visão enviada pelo anfitrião e respondem perguntas
@@ -97,30 +99,6 @@ export function canCallSun(view: UnoView, playing = 1): boolean {
 export function catchTargetId(view: UnoView): string | null {
   const risk = turnOf(view)?.lastCardRisk ?? null;
   return risk === view.playerId ? null : risk;
-}
-
-/** Nome e ícone de cada cor: a cor nunca aparece sozinha (acessibilidade, RUV-6). */
-export const COLOR_INFO: Readonly<Record<UnoColor, { label: string; icon: string }>> = {
-  cyan: { label: 'Ciano', icon: '💧' },
-  pink: { label: 'Rosa', icon: '♥' },
-  yellow: { label: 'Amarelo', icon: '☀' },
-  purple: { label: 'Roxo', icon: '★' },
-};
-
-const KIND_NAME = {
-  skip: 'Pular',
-  reverse: 'Inverter',
-  drawTwo: '+2',
-  wild: 'Coringa',
-  wildDrawFour: 'Coringa +4',
-  deckSwap: 'Troca de Deck',
-} as const;
-
-/** Nome da carta para leitores de tela e dicas (ex.: "7 Rosa", "Pular Ciano", "Coringa +4"). */
-export function cardLabel(card: UnoCard): string {
-  if (isWild(card)) return KIND_NAME[card.kind];
-  const name = card.kind === 'number' ? String(card.value) : KIND_NAME[card.kind];
-  return `${name} ${COLOR_INFO[card.color].label}`;
 }
 
 /** Como uma carta está na mão agora (para o nome do botão, lido por leitores de tela). */

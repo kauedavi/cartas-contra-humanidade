@@ -2,10 +2,12 @@ import { useState, type FormEvent } from 'react';
 import type { Skin } from '@cah/customization';
 import { MAX_NAME_LENGTH } from '@cah/engine';
 import { ROOM_CODE_LENGTH, isValidRoomCode, normalizeRoomCode } from '@cah/net';
+import { isAdminRoomCode } from '@/shared/admin';
 import {
   hostRoom,
   joinRoom,
   lastUsedName,
+  openAdminRoom,
   roomCodeFromUrl,
   useSessionControl,
 } from '@/shared/session';
@@ -56,6 +58,11 @@ export function HomeScreen({ skin, onEditSkin, onShowCredits }: HomeScreenProps)
   function handleJoin(event: FormEvent) {
     event.preventDefault();
     if (!nameIsValid) return setError('Digite seu nome antes de entrar.');
+    if (isAdminRoomCode(code)) {
+      setError(null);
+      const room = openAdminRoom(trimmedName);
+      return start(room.session, room);
+    }
     if (!isValidRoomCode(normalizedCode)) {
       return setError(`O código da sala tem ${ROOM_CODE_LENGTH} letras/números.`);
     }

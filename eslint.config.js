@@ -84,6 +84,19 @@ export default tseslint.config(
     ),
   },
   {
+    // Os bots são jogadores: só conhecem a sessão (GameSession), as visões e as regras públicas.
+    files: ['packages/bots/**'],
+    rules: forbid(
+      ['@cah/web', '@cah/host', '@cah/net', '@cah/client', '@cah/cards', ...UI_AND_IO_LIBS],
+      'bots só decidem jogadas pela visão e as enviam pela sessão, como um jogador.',
+    ),
+  },
+  {
+    // As partidas de teste dos bots montam uma sala de verdade (anfitrião + rede em memória).
+    files: ['packages/bots/**/*.test.ts'],
+    rules: forbid(['@cah/web', 'react', 'react-dom'], 'Testes dos bots não usam a interface.'),
+  },
+  {
     files: ['packages/net/**'],
     rules: forbid(
       ['@cah/*', 'react', 'react-dom', 'three', '@react-three/*'],

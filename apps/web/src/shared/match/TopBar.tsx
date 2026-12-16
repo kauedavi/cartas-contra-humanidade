@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button } from '@/shared/ui';
+import { Button, useToolbarSlot } from '@/shared/ui';
 import { useCountdown } from './useCountdown';
 import { useTimerTicks } from './useTimerTicks';
 import styles from './TopBar.module.css';
@@ -29,6 +29,7 @@ export function TopBar({
   children,
 }: TopBarProps) {
   const secondsLeft = useCountdown(deadline, clockOffsetMs);
+  const extras = useToolbarSlot();
   useTimerTicks(secondsLeft);
 
   function confirmLeave() {
@@ -51,6 +52,7 @@ export function TopBar({
         </span>
       )}
       <span className={styles.actions}>
+        {extras}
         {viewToggle && (
           <Button variant="secondary" className={styles.action} onClick={viewToggle.onToggle}>
             {viewToggle.mode === '3d' ? 'Ver em 2D' : 'Ver em 3D'}

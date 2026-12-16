@@ -112,7 +112,25 @@ export type HostCommand =
   | { readonly type: 'resetToLobby' }
   /** Troca o jogo da sala (só no lobby; os jogadores continuam). */
   | { readonly type: 'selectGame'; readonly game: GameKind }
-  | { readonly type: 'kick'; readonly playerId: PlayerId };
+  | { readonly type: 'kick'; readonly playerId: PlayerId }
+  | DevCommand;
+
+/**
+ * Ferramentas de teste da sala de admin. O anfitrião só as aceita numa sala criada com
+ * `devTools` ligado; numa sala normal, são ignoradas.
+ * - `grantCard`: o jogador "compra" esta carta (CAH: carta branca; SUN: uma cópia com a mesma face);
+ * - `stackBlackCard`: no CAH, esta carta preta é a pergunta da próxima rodada.
+ */
+export type DevCommand =
+  | { readonly type: 'grantCard'; readonly playerId: PlayerId; readonly cardId: string }
+  | { readonly type: 'stackBlackCard'; readonly cardId: string };
+
+const DEV_COMMAND_TYPES: readonly HostCommand['type'][] = ['grantCard', 'stackBlackCard'];
+
+/** O comando é uma ferramenta de teste (só vale na sala de admin)? */
+export function isDevCommand(command: HostCommand): command is DevCommand {
+  return DEV_COMMAND_TYPES.includes(command.type);
+}
 
 export interface HostSession extends GameSession {
   command(command: HostCommand): void;

@@ -3,6 +3,7 @@ import type { PlayerId } from '@cah/engine';
 import { isHostSession, type GameSession, type GameView, type HostSession } from '@cah/protocol';
 import { useSessionControl } from '@/shared/session';
 import { useSocialActivity } from '@/shared/social';
+import { useToolbarSlot } from '@/shared/ui';
 import { DeckPicker } from './DeckPicker';
 import { GamePicker } from './GamePicker';
 import { LobbyPanel } from './LobbyPanel';
@@ -45,6 +46,7 @@ export function LobbyScreen({
   const { end } = useSessionControl();
   const host = isHostSession(session) ? session : null;
   const activity = useSocialActivity(session);
+  const toolbarExtras = useToolbarSlot();
   const limits = PLAYER_LIMITS[view.game];
 
   const connectedCount = view.players.filter((p) => p.connected).length;
@@ -64,6 +66,7 @@ export function LobbyScreen({
   return (
     <main className={styles.screen}>
       <header className={styles.header}>
+        {toolbarExtras && <div className={styles.toolbar}>{toolbarExtras}</div>}
         <RoomBanner roomCode={roomCode} />
         <p className={styles.connected}>
           <span aria-hidden="true">👤</span>{' '}

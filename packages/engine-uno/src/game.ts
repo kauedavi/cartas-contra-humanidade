@@ -5,6 +5,7 @@ import { drawCard, passTurn } from './rules/draw';
 import { startNextHand } from './rules/hand';
 import { callLastCard, catchLastCard } from './rules/lastCard';
 import { challengeDrawFour } from './rules/challenge';
+import { grantCard } from './rules/devTools';
 import { addPlayer, resetToLobby, startGame, updateSettings } from './rules/lobby';
 import { playCard } from './rules/play';
 import { restoreHand } from './rules/restore';
@@ -58,5 +59,7 @@ export function applyUnoAction(
       return startNextHand(state, ctx);
     case 'resetToLobby':
       return resetToLobby(state);
+    case 'grantCard':
+      return grantCard(state, action.playerId, action.cardId);
   }
 }

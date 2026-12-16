@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@cah/bots": "*",
     "@cah/cards": "*",
     "@cah/client": "*",
     "@cah/customization": "*",

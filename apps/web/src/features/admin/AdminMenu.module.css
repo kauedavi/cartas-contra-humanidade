@@ -1,0 +1,29 @@
+.trigger {
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-neon-yellow);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-neon-yellow) 14%, transparent);
+  color: var(--color-neon-yellow);
+  font-weight: 700;
+  box-shadow: var(--glow-yellow);
+  transition: transform var(--transition-fast);
+}
+
+.trigger:hover {
+  transform: translateY(-2px);
+}
+
+.trigger[aria-expanded='true'] {
+  background: var(--color-neon-yellow);
+  color: var(--color-neon-yellow-contrast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger {
+    transition: none;
+  }
+
+  .trigger:hover {
+    transform: none;
+  }
+}

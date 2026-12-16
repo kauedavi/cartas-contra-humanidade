@@ -5,6 +5,7 @@ import type { HostTransport, PeerId } from '@cah/net';
 import {
   createRateLimiter,
   encodeMessage,
+  isDevCommand,
   parseClientMessage,
   WRONG_GAME,
   type ChatMessage,
@@ -33,6 +34,8 @@ export interface GameHostOptions<State, Action> {
   /** Migração (RF-07): começa a partir do que quem assumiu a sala sabia da partida. */
   readonly restore?: RestorePoint;
   readonly timing?: Partial<HostTiming>;
+  /** Sala de admin: aceita as ferramentas de teste (`DevCommand`, como dar cartas). */
+  readonly devTools?: boolean;
   readonly random?: RandomSource;
   readonly now?: () => number;
 }
@@ -368,6 +371,7 @@ export function createGameHost<State, Action>(
       if (!closed) skins.update(hostId, skin);
     },
     command(command: HostCommand) {
+      if (isDevCommand(command) && !options.devTools) return;
       if (command.type === 'kick') {
         const peer = registry.peerOf(command.playerId);
         if (peer) send(peer, { type: 'rejected', reason: 'kicked' });

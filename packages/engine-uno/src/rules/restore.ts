@@ -3,7 +3,13 @@ import { createUnoDeck, type UnoCard, type UnoCardId } from '../cards';
 import { findPlayer, isInHand, type PlayerId, type UnoPlayer } from '../players';
 import { fail, ok, type UnoActionResult } from '../result';
 import { DEFAULT_UNO_SETTINGS, isValidUnoSettings } from '../settings';
-import { createUnoGame, type ActionContext, type UnoGameState, type UnoTurn } from '../state';
+import {
+  createUnoGame,
+  hasHandInProgress,
+  type ActionContext,
+  type UnoGameState,
+  type UnoTurn,
+} from '../state';
 import type { UnoPlayerView } from '../views';
 
 type TurnView = Extract<UnoPlayerView['phase'], { kind: 'turn' }>;
@@ -148,11 +154,6 @@ export function restoreHand(
     pile: { ...state.pile, drawPile: rest },
     placeholderHands: state.placeholderHands.filter((id) => id !== playerId),
   });
-}
-
-function hasHandInProgress(state: UnoGameState): boolean {
-  const { phase } = state;
-  return phase.kind === 'turn' || (phase.kind === 'waitingForPlayers' && phase.paused !== null);
 }
 
 /** As cartas de `pool` com esses ids, sem repetir e na ordem pedida. */
