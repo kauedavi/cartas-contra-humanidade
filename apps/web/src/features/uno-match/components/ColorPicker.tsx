@@ -1,9 +1,16 @@
 import { useRef, type KeyboardEvent } from 'react';
-import { UNO_COLORS, type UnoCard, type UnoColor } from '@cah/engine-uno';
+import { UNO_COLORS, type UnoCard, type UnoCardKind, type UnoColor } from '@cah/engine-uno';
 import { Button, useModalDialog } from '@/shared/ui';
 import { COLOR_INFO, cardLabel } from '../unoMatchView';
 import { SunCard } from './SunCard';
 import styles from './ColorPicker.module.css';
+
+/** Pergunta própria das cartas em que a cor escolhida faz algo a mais (seção 2.7). */
+const COLOR_QUESTION: Partial<Readonly<Record<UnoCardKind, string>>> = {
+  colorLock: 'Trava de Cor: que cor o próximo vai ter que jogar?',
+  risingSun: 'Sol Nascente: que cor entra sobre qualquer carta nesta volta?',
+  solarBlackout: 'Apagão Solar: escolha a cor em segredo (só você vai saber)',
+};
 
 interface ColorPickerProps {
   /** O coringa que vai ser jogado. */
@@ -41,7 +48,7 @@ export function ColorPicker({ card, onChoose, onCancel }: ColorPickerProps) {
     >
       <SunCard card={card} size="small" />
       <h2 id="color-picker-title" className={styles.title}>
-        Escolha a cor do {cardLabel(card)}
+        {COLOR_QUESTION[card.kind] ?? `Escolha a cor: ${cardLabel(card)}`}
       </h2>
       <div className={styles.colors} role="group" aria-label="Cores" onKeyDown={moveFocus}>
         {UNO_COLORS.map((color, index) => (

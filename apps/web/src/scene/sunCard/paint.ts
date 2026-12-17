@@ -1,13 +1,17 @@
 import { paintColorCard, type ColorFace } from './colorFaces';
 import { paintDeckSwapCard } from './deck-swap/paintDeckSwapCard';
 import { CARD_H, CARD_W } from './kit';
+import type { PackFace } from './packs/faces';
+import { isPackFace, paintPackCard } from './packs/paintPackCard';
 import { paintBackCard, paintWildCard, paintWildDrawFourCard } from './specialFaces';
 
 /**
  * Face de uma carta do SUN: o mesmo formato da carta do motor (sem o id), porque a cena não
- * conhece as regras. `deckSwap` (Troca de Deck) é uma carta especial sem cor, como o +4.
+ * conhece as regras. `deckSwap` (Troca de Deck) é uma carta especial sem cor, como o +4; as
+ * cartas dos pacotes (seção 2.7) têm desenho próprio (`packs/`).
  */
-export type SunCardFace = ColorFace | { readonly kind: 'wild' | 'wildDrawFour' | 'deckSwap' };
+export type SunCardFace =
+  ColorFace | PackFace | { readonly kind: 'wild' | 'wildDrawFour' | 'deckSwap' };
 
 export interface CanvasSize {
   readonly w: number;
@@ -32,6 +36,7 @@ export function paintCanvas(
 
 /** Pinta a frente da carta (500 × 700). */
 export function paintSunCardFace(ctx: CanvasRenderingContext2D, face: SunCardFace): void {
+  if (isPackFace(face)) return paintPackCard(ctx, face);
   switch (face.kind) {
     case 'wild':
       return paintWildCard(ctx);

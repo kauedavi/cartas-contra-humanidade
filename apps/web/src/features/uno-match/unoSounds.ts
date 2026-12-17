@@ -12,6 +12,27 @@ const CARD_SOUNDS: Partial<Readonly<Record<UnoCard['kind'], SoundId>>> = {
   drawTwo: 'drawPenalty',
   wildDrawFour: 'drawPenalty',
   deckSwap: 'reverse',
+  // Eclipse: respostas ao acúmulo soam como o Inverter; ataques com alvo, como o Pular.
+  reflect: 'reverse',
+  deflect: 'reverse',
+  nullify: 'slam',
+  heist: 'skip',
+  crosshair: 'skip',
+  colorLock: 'slam',
+  // Supernova: tudo o que faz comprar soa como castigo.
+  drawSix: 'drawPenalty',
+  drawTen: 'drawPenalty',
+  doubler: 'drawPenalty',
+  meteorShower: 'drawPenalty',
+  solarTax: 'drawPenalty',
+  freeze: 'skip',
+  blackHole: 'shuffle',
+  solarFlare: 'slam',
+  duel: 'flip',
+  // Órbita
+  orbitalShield: 'slam',
+  comet: 'skip',
+  solarBlackout: 'flip',
 };
 
 /**

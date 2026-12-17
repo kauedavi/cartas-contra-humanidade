@@ -6,6 +6,7 @@ import { startNextHand } from './rules/hand';
 import { callLastCard, catchLastCard } from './rules/lastCard';
 import { challengeDrawFour } from './rules/challenge';
 import { grantCard } from './rules/devTools';
+import { expireEffects } from './rules/expire';
 import { addPlayer, resetToLobby, startGame, updateSettings } from './rules/lobby';
 import { playCard } from './rules/play';
 import { restoreHand } from './rules/restore';
@@ -38,7 +39,12 @@ export function applyUnoAction(
         state,
         action.playerId,
         action.cardId,
-        { color: action.color, targetId: action.targetId, chainIds: action.chainIds },
+        {
+          color: action.color,
+          targetId: action.targetId,
+          chainIds: action.chainIds,
+          giftIds: action.giftIds,
+        },
         ctx,
       );
     case 'drawCard':
@@ -55,6 +61,8 @@ export function applyUnoAction(
       return restoreHand(state, action.playerId, action.cardIds, ctx);
     case 'timeout':
       return timeout(state, ctx);
+    case 'expireEffects':
+      return expireEffects(state, ctx);
     case 'startNextHand':
       return startNextHand(state, ctx);
     case 'resetToLobby':

@@ -1,5 +1,5 @@
 import { DEFAULT_SKIN } from '@cah/customization';
-import { UNO_DECK_SIZE } from '@cah/engine-uno';
+import { UNO_MAX_DECK_SIZE } from '@cah/engine-uno';
 import {
   DEFAULT_SETTINGS,
   MIN_WHITE_CARDS,
@@ -75,7 +75,7 @@ describe('mensagens do jogador', () => {
         v: PROTOCOL_VERSION,
         type: 'hello',
         identity,
-        hand: Array.from({ length: UNO_DECK_SIZE + 1 }, (_, i) => `w${i}`),
+        hand: Array.from({ length: UNO_MAX_DECK_SIZE + 1 }, (_, i) => `w${i}`),
       },
     ],
     [

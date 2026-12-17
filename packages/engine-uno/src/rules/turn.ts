@@ -2,11 +2,15 @@ import { isInTurnOrder, type PlayerId } from '../players';
 import type { UnoError } from '../result';
 import { deadlineFrom } from '../settings';
 import type { ActionContext, UnoDirection, UnoGameState, UnoTurn } from '../state';
-import { giveCards } from './deck';
 
 /** Quem recebe a vez, na ordem dos lugares (quem está na mão e conectado; RU-21). */
 export function turnOrder(state: UnoGameState): readonly PlayerId[] {
   return state.players.filter(isInTurnOrder).map((player) => player.id);
+}
+
+/** O jogador está na mesa, na mão e conectado (pode receber a vez)? */
+export function canTakeTurn(state: UnoGameState, playerId: PlayerId): boolean {
+  return turnOrder(state).includes(playerId);
 }
 
 /**
@@ -36,6 +40,30 @@ export function playerAfter(
   throw new Error('Nenhum jogador em condições de receber a vez');
 }
 
+/**
+ * Os lugares por onde a vez passa indo de `fromId` até `toId` no sentido `direction`: sem
+ * `fromId`, com `toId`, contando todos os lugares (até de quem caiu). Ir de alguém até ele
+ * mesmo é uma volta inteira.
+ */
+export function seatsWalked(
+  state: UnoGameState,
+  fromId: PlayerId,
+  toId: PlayerId,
+  direction: UnoDirection,
+): readonly PlayerId[] {
+  const seats = state.players;
+  const start = seats.findIndex((player) => player.id === fromId);
+  if (start === -1) return [toId];
+  const walked: PlayerId[] = [];
+  for (let step = 1; step <= seats.length; step++) {
+    const seat = seats[(((start + direction * step) % seats.length) + seats.length) % seats.length];
+    if (!seat) break;
+    walked.push(seat.id);
+    if (seat.id === toId) break;
+  }
+  return walked;
+}
+
 /** A vez atual, se for de `playerId`; senão, o motivo da recusa. */
 export function requireTurn(state: UnoGameState, playerId: PlayerId): UnoTurn | UnoError {
   const { phase } = state;
@@ -44,45 +72,35 @@ export function requireTurn(state: UnoGameState, playerId: PlayerId): UnoTurn | 
   return phase;
 }
 
-/** Dá a vez a `nextId`, com prazo novo e sem carta comprada pendente. */
+/** A vez de `nextId`, com prazo novo, sem carta comprada pendente nem desafio. */
+export function turnFor(
+  state: UnoGameState,
+  turn: UnoTurn,
+  nextId: PlayerId,
+  ctx: ActionContext,
+): UnoTurn {
+  return {
+    ...turn,
+    currentId: nextId,
+    drawnCardId: null,
+    // O desafio do +4 (RUC-5) só vale para quem recebeu o +4, logo em seguida.
+    drawFourChallenge: null,
+    miss: null,
+    deadline: deadlineFrom(ctx.now, state.settings.turnSeconds),
+  };
+}
+
+/**
+ * Dá a vez a `nextId`, sem os efeitos da passagem de vez (é a peça de baixo de `handOff`;
+ * sozinha, serve para retomar a mesma vez depois de uma pausa).
+ */
 export function moveTurn(
   state: UnoGameState,
   turn: UnoTurn,
   nextId: PlayerId,
   ctx: ActionContext,
 ): UnoGameState {
-  return {
-    ...state,
-    phase: {
-      ...turn,
-      currentId: nextId,
-      drawnCardId: null,
-      // O desafio do +4 (RUC-5) só vale para quem recebeu o +4, logo em seguida.
-      drawFourChallenge: null,
-      deadline: deadlineFrom(ctx.now, state.settings.turnSeconds),
-    },
-  };
-}
-
-/** Passa a vez `steps` lugares adiante (2 = pula o próximo). */
-export function advanceTurn(
-  state: UnoGameState,
-  turn: UnoTurn,
-  ctx: ActionContext,
-  steps = 1,
-): UnoGameState {
-  return moveTurn(state, turn, playerAfter(state, turn.currentId, turn.direction, steps), ctx);
-}
-
-/** O jogador da vez compra `count` cartas e perde a vez (acúmulo, prazo estourado ou queda). */
-export function drawAndPass(
-  state: UnoGameState,
-  turn: UnoTurn,
-  count: number,
-  ctx: ActionContext,
-): UnoGameState {
-  const drawn = giveCards(state, turn.currentId, count, ctx.random);
-  return advanceTurn(drawn.state, { ...turn, drawPenalty: 0 }, ctx);
+  return { ...state, phase: turnFor(state, turn, nextId, ctx) };
 }
 
 /**
@@ -91,4 +109,9 @@ export function drawAndPass(
  */
 export function closeLastCardWindow(turn: UnoTurn): UnoTurn {
   return { ...turn, lastCardRisk: null };
+}
+
+/** A vez sem acúmulo pendente (nem o desafio do +4 que dependia dele). */
+export function withoutPenalty(turn: UnoTurn): UnoTurn {
+  return { ...turn, drawPenalty: 0, penaltyFloor: 0, penaltyFrom: null, drawFourChallenge: null };
 }

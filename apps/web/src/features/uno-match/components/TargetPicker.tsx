@@ -1,25 +1,42 @@
-import type { UnoCard, UnoPublicPlayer } from '@cah/engine-uno';
+import type { UnoCard, UnoCardKind, UnoPublicPlayer } from '@cah/engine-uno';
 import { Button, useModalDialog } from '@/shared/ui';
 import { cardLabel } from '../unoMatchView';
 import { SunCard } from './SunCard';
 import styles from './TargetPicker.module.css';
 
+/** A pergunta de cada efeito com alvo (`swap` = troca de mão do 7 e da Troca de Deck). */
+const TARGET_QUESTION: Partial<Readonly<Record<UnoCardKind | 'swap', string>>> = {
+  swap: 'com quem você troca de mão?',
+  heist: 'de quem você rouba 2 cartas?',
+  gift: 'para quem vai o presente?',
+  telescope: 'de quem você espia a mão?',
+  crosshair: 'quem perde a próxima vez?',
+  freeze: 'quem você congela?',
+  duel: 'com quem você duela?',
+  openHand: 'de quem a mão fica aberta?',
+  satellite: 'quem recebe o Satélite?',
+  comet: 'quem fica com o Cometa?',
+};
+
 interface TargetPickerProps {
-  /** A carta que troca de mão (7 ou Troca de Deck). */
+  /** A carta que pede o alvo. */
   card: UnoCard;
-  /** Com quem dá para trocar de mão. */
+  /** O efeito com alvo (o do Eco é o da carta que ele copia). */
+  kind: UnoCardKind | 'swap';
+  /** Quem pode ser o alvo. */
   targets: readonly UnoPublicPlayer[];
   onChoose: (playerId: string) => void;
   onCancel: () => void;
 }
 
 /**
- * Escolha de com quem trocar de mão ao jogar um 7 (regra 7 e 0) ou a Troca de Deck, antes de
- * enviar a jogada.
- * Mostra quantas cartas cada um tem. Esc cancela.
+ * Escolha do alvo antes de enviar a jogada: com quem trocar de mão (7 com a regra 7 e 0, Troca
+ * de Deck) ou o alvo de uma carta de pacote (Assalto, Congelar, Cometa...). Mostra quantas
+ * cartas cada um tem. Esc cancela.
  */
-export function TargetPicker({ card, targets, onChoose, onCancel }: TargetPickerProps) {
+export function TargetPicker({ card, kind, targets, onChoose, onCancel }: TargetPickerProps) {
   const dialog = useModalDialog();
+  const question = TARGET_QUESTION[kind] ?? 'quem é o alvo?';
 
   return (
     <dialog
@@ -33,25 +50,29 @@ export function TargetPicker({ card, targets, onChoose, onCancel }: TargetPicker
     >
       <SunCard card={card} size="small" />
       <h2 id="target-picker-title" className={styles.title}>
-        {cardLabel(card)}: com quem você troca de mão?
+        {cardLabel(card)}: {question}
       </h2>
-      <ul className={styles.targets}>
-        {targets.map((player, index) => (
-          <li key={player.id}>
-            <button
-              type="button"
-              className={styles.target}
-              autoFocus={index === 0}
-              onClick={() => onChoose(player.id)}
-            >
-              <strong>{player.name}</strong>
-              <span>
-                {player.handSize} {player.handSize === 1 ? 'carta' : 'cartas'}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {targets.length === 0 ? (
+        <p role="status">Ninguém pode ser o alvo agora (só vale quem está conectado).</p>
+      ) : (
+        <ul className={styles.targets}>
+          {targets.map((player, index) => (
+            <li key={player.id}>
+              <button
+                type="button"
+                className={styles.target}
+                autoFocus={index === 0}
+                onClick={() => onChoose(player.id)}
+              >
+                <strong>{player.name}</strong>
+                <span>
+                  {player.handSize} {player.handSize === 1 ? 'carta' : 'cartas'}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <Button variant="secondary" onClick={onCancel}>
         Cancelar <kbd>Esc</kbd>
       </Button>

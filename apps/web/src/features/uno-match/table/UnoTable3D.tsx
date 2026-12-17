@@ -48,6 +48,8 @@ const CAMERA = {
 const SUN_FELT = '#2a1f5c';
 const GOLD = '#ffb627';
 const WHITE = '#ffffff';
+/** Luz apagada da mesa enquanto a cor está escondida (Apagão Solar). */
+const BLACKOUT = '#6b7bb0';
 
 interface UnoTable3DProps {
   view: UnoView;
@@ -87,7 +89,7 @@ export function UnoTable3D({
   const turn = phase.kind === 'turn' ? phase : null;
   const winnerId = phase.kind === 'handOver' || phase.kind === 'gameOver' ? phase.winnerId : null;
   const currentSeat = seats.find((seat) => seat.player.id === turn?.currentId);
-  const accent = turn ? sunColorHex(turn.color) : GOLD;
+  const accent = turn ? (turn.color ? sunColorHex(turn.color) : BLACKOUT) : GOLD;
   const lastPlayed = discard.at(-1);
   const burst = lastPlayed?.playedBy && !isMotionReduced ? burstFor(lastPlayed.card) : null;
   const heat = stackHeatOf(view);
@@ -139,7 +141,7 @@ export function UnoTable3D({
           )}
           {turn && (
             <>
-              <ColorBadge3D color={turn.color} position={COLOR_BADGE_POINT} />
+              {turn.color && <ColorBadge3D color={turn.color} position={COLOR_BADGE_POINT} />}
               <DirectionRing3D radius={radius} direction={turn.direction} color={accent} />
             </>
           )}

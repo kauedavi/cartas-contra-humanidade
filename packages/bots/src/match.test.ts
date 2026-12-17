@@ -5,7 +5,7 @@
  */
 import { createRemoteSession } from '@cah/client';
 import type { Deck } from '@cah/engine';
-import { DEFAULT_UNO_SETTINGS } from '@cah/engine-uno';
+import { DEFAULT_UNO_SETTINGS, type UnoSettings } from '@cah/engine-uno';
 import { createSeededRandom } from '@cah/game-kit';
 import { cahGame, createGameHost, unoGame, type GameAdapter } from '@cah/host';
 import { createMemoryNetwork } from '@cah/net';
@@ -75,27 +75,38 @@ function playUntilGameOver(host: GameSession): void {
   }
 }
 
+/** SUN com todas as regras da casa ligadas, sem prazo e numa mão só. */
+const ALL_HOUSE_RULES: UnoSettings = {
+  ...DEFAULT_UNO_SETTINGS,
+  scoring: 'singleHand',
+  turnSeconds: null,
+  houseRules: {
+    stacking: true,
+    drawUntilPlayable: true,
+    jumpIn: true,
+    sevenZero: true,
+    wildDrawFourChallenge: true,
+    mirror: true,
+    drawSequence: true,
+  },
+};
+
 describe('partida só de bots', () => {
   it('SUN com todas as regras da casa: termina, e quase nenhuma jogada é recusada', () => {
-    const settings = {
-      ...DEFAULT_UNO_SETTINGS,
-      scoring: 'singleHand',
-      turnSeconds: null,
-      houseRules: {
-        stacking: true,
-        drawUntilPlayable: true,
-        jumpIn: true,
-        sevenZero: true,
-        wildDrawFourChallenge: true,
-        mirror: true,
-        drawSequence: true,
-      },
-    } as const;
-    const { host, rejections } = botRoom(unoGame({ settings }), 4);
+    const { host, rejections } = botRoom(unoGame({ settings: ALL_HOUSE_RULES }), 4);
     host.command({ type: 'startGame' });
 
     playUntilGameOver(host);
     // Duas recusas são esperadas: dois bots apertando "Pegou!" ao mesmo tempo (vale o primeiro).
+    expect(rejections.filter((error) => error !== 'nothing-to-catch')).toEqual([]);
+  });
+
+  it('SUN com todas as regras e os três pacotes: termina, sem jogadas recusadas', () => {
+    const packs = { eclipse: true, supernova: true, orbit: true };
+    const { host, rejections } = botRoom(unoGame({ settings: { ...ALL_HOUSE_RULES, packs } }), 4);
+    host.command({ type: 'startGame' });
+
+    playUntilGameOver(host);
     expect(rejections.filter((error) => error !== 'nothing-to-catch')).toEqual([]);
   });
 

@@ -63,7 +63,7 @@ export function UnoSettingsPanel({ settings, onChange }: UnoSettingsPanelProps) 
 
         <RuleToggle
           label="Acumular +2 e +4"
-          hint="Quem recebe +2 ou +4 pode responder com outro e passar o total adiante."
+          hint="Quem recebe +2 ou +4 pode responder com outro e passar o total adiante. Com o Supernova, a escada é +2 < +4 < +6 < +10 (teto de 40 cartas)."
           checked={houseRules.stacking}
           onChange={(stacking) => update({ houseRules: { ...houseRules, stacking } })}
         />
@@ -89,7 +89,7 @@ export function UnoSettingsPanel({ settings, onChange }: UnoSettingsPanelProps) 
         />
         <RuleToggle
           label="Desafio do +4"
-          hint="O +4 só vale sem carta da cor da mesa. Quem recebe pode desafiar: se era blefe, quem jogou compra 4; se não era, quem desafiou compra 6."
+          hint="O +4 só vale sem carta da cor da mesa. Quem recebe pode desafiar: se era blefe, quem jogou compra 4; se não era, quem desafiou compra 6. Vale também para o +10 do Supernova."
           checked={houseRules.wildDrawFourChallenge}
           onChange={(wildDrawFourChallenge) =>
             update({ houseRules: { ...houseRules, wildDrawFourChallenge } })

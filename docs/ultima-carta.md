@@ -229,6 +229,32 @@ Decisões tomadas na implementação:
 | Luz do fogo           | A chama fica sempre montada, apagada sem acúmulo: assim a luz dela não entra e sai da cena (o Three.js recompilaria todos os materiais a cada acúmulo).                                                  |
 | Movimento reduzido    | Sem tremor, sem glitch piscando e sem faíscas; a chama, a aura e o número continuam (parados).                                                                                                           |
 
+### 1.11 Depois do plano: pacotes de cartas (16/12/2026) ✅
+
+Os três pacotes da seção 2.7 (**Eclipse** 32, **Supernova** 29, **Órbita** 23) estão no jogo.
+
+| Parte                          | O que mudou                                                                                                                                                                                                    |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine-uno`                   | Cartas dos pacotes (`createUnoDeck(packs)`), escada de compras (+2 → +4 → +6 → +10), respostas (Refletor, Desvio, Anular, Dobro), cartas com alvo, presentes, efeitos que ficam na mesa e o bônus do Cometa.   |
+| `protocol`                     | `packs` nas configurações, `giftIds` no `playCard`, visão da vez com cor escondida, efeitos ativos, mãos reveladas, espiada do Telescópio e notas da última jogada. **`PROTOCOL_VERSION` 15**.                 |
+| `host` / `bots`                | O adaptador manda a cada um só o que ele pode ver (a espiada do Telescópio vai só para quem jogou). Os bots sabem escolher alvo, presentes e cor.                                                              |
+| Cartas (`scene/sunCard/packs`) | Arte nova no mesmo estilo neon: moldura e selo de cada pacote (anel do eclipse, raios da supernova, anel de órbita com luas), símbolos próprios por carta e números gigantes no +6, +10 e ×2.                  |
+| Lobby                          | `SunPackPicker`: na coluna "Escolher jogo", uma caixa por pacote com nome, frase, quantas cartas e quais são; mostra o total do baralho e tem o botão "Só o baralho base".                                     |
+| Partida                        | Escolha de alvo e de presentes (`GiftPicker`), cor das cartas novas, painel `TableEffects` (efeitos na mesa, espiada, mãos abertas), notas na última jogada, cor escondida no Apagão e bônus do Cometa no fim. |
+| Admin                          | A grade de cartas do SUN mostra também as cartas dos pacotes ligados na sala.                                                                                                                                  |
+
+Decisões tomadas na implementação:
+
+| Assunto              | Decisão                                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------- |
+| Dobro                | Responde a acúmulos do Supernova mesmo com o Acumular desligado.                                         |
+| Eco                  | Nunca copia Troca de Deck, Buraco Negro, Apagão Solar nem cartas de resposta.                            |
+| Espelho e Sequência  | Cartas com alvo ou que ficam na mesa não entram numa jogada com várias cartas.                           |
+| Congelado ou marcado | Não pode cortar (RUC-3).                                                                                 |
+| Apagão Solar         | A compra é às cegas; +4 e +10 jogados durante o apagão não podem ser desafiados.                         |
+| Cometa               | O bônus só vale no modo Pontos e quando quem está com o Cometa não é quem venceu a mão.                  |
+| +6 no Corte          | Está na lista do Corte, mas só existe um +6 de cada cor, então na prática o corte com +6 nunca acontece. |
+
 ### Glossário
 
 | Termo                | Significado                                                                                          |
@@ -341,6 +367,230 @@ As outras entraram na etapa U6 (RUC-3 a RUC-5) e depois do plano (RUC-6 e RUC-7)
 - Dos outros: nome, pontos, **quantidade de cartas**, se está conectado e se já avisou "SUN!".
 - A carta do topo, a cor atual, o sentido, de quem é a vez, o prazo e quantas cartas restam no monte.
 - **Nunca** a ordem do monte nem as mãos dos outros. A visão é montada pelo motor (`getPlayerView`), como no CAH.
+
+### 2.7 Pacotes de cartas SUN
+
+> **Implementado (16/12/2026)** ✅ O que foi feito e as decisões tomadas no código estão em 1.11;
+> as respostas às perguntas de 2.7.6 estão lá mesmo.
+
+Os **pacotes** são conjuntos de cartas especiais novas que o anfitrião **soma ao baralho base** (as 110 cartas
+da seção 2.1). Cada pacote tem uma identidade própria:
+
+| Pacote        | Identidade                                     | Frase de efeito                            | Cartas |
+| ------------- | ---------------------------------------------- | ------------------------------------------ | ------ |
+| **Eclipse**   | Estratégia: defesa, roubo e ataque com alvo    | "Ninguém está seguro, nem quem joga o +4." | 32     |
+| **Supernova** | Exagero: compras enormes e efeitos em todos    | "Explodiu. Todo mundo compra."             | 29     |
+| **Órbita**    | Efeitos que **ficam na mesa** por várias vezes | "Algumas cartas não vão embora."           | 23     |
+
+#### 2.7.1 Como os pacotes funcionam
+
+- **Escolha na sala:** nas configurações do anfitrião (seção 2.3) entra a opção **Pacotes**, com uma caixinha
+  por pacote, todas desligadas por padrão. Pode ligar quantos quiser: com os três, o baralho vai de 110 para
+  194 cartas.
+- **Gerados em código:** como o baralho base, as cartas dos pacotes são geradas pelo motor, cada cópia com
+  um **id único** (ex.: `eclipse-reflect-pink`), sem arquivo de dados nem licença de terceiros.
+- **Cartas coloridas e sem cor:** as cartas **coloridas** têm uma cópia por cor (4 no total) e seguem a regra
+  RU-04: entram sobre a mesma cor ou sobre o mesmo símbolo. As cartas **sem cor** funcionam como coringa:
+  entram sobre qualquer carta, e quem joga escolhe a cor na mesma jogada (RU-05).
+- **Alvo:** cartas marcadas com _alvo_ pedem a escolha de outro jogador da mão na hora de jogar, como a Troca
+  de Deck (a interface reaproveita o `TargetPicker`). Jogadores desconectados não podem ser escolhidos.
+- **Pontos:** em _Pontos_ (RU-12), cada carta tem seu valor na tabela do pacote. Cartas fortes valem mais,
+  então guardá-las na mão também é um risco.
+- **"Uma volta":** nesta seção, quer dizer **até a vez voltar para quem jogou a carta**. Se ele sair da mão
+  ou cair antes disso, o efeito acaba quando a vez passaria por ele.
+- **Última carta:** se uma carta de pacote é a última da mão, a mão acaba. Efeitos de compra acontecem mesmo
+  assim (como em RU-11). Os outros efeitos (alvo, efeitos que ficam na mesa) são ignorados.
+
+#### 2.7.2 Pacote Eclipse
+
+**A ideia:** dar ao jogador ferramentas para **reagir**. No baralho base, quem recebe +4 só pode responder com
+outro +4 ou comprar. No Eclipse dá para devolver, desviar ou cancelar o ataque, e também para roubar e espiar.
+É o pacote mais "pensado" dos três.
+
+**Visual:** moldura preta com um anel dourado de eclipse em volta da lente; o símbolo de cada carta fica no
+centro do anel.
+
+| Carta                 | Tipo           | Cópias | Pontos | Efeito                                                                              |
+| --------------------- | -------------- | ------ | ------ | ----------------------------------------------------------------------------------- |
+| **Refletor**          | Colorida       | 4      | 20     | Devolve todo o acúmulo de +2/+4 para quem jogou a **última** carta de compra.       |
+| **Desvio**            | Colorida       | 4      | 20     | Passa o acúmulo para o **próximo** jogador, sem somar nada.                         |
+| **Anular**            | Sem cor        | 2      | 50     | Zera o acúmulo: ninguém compra.                                                     |
+| **Assalto**           | Colorida, alvo | 4      | 20     | Pega **2 cartas aleatórias** da mão do alvo.                                        |
+| **Presente de Grego** | Colorida, alvo | 4      | 20     | Dá **2 cartas suas**, escolhidas por você, para o alvo.                             |
+| **Telescópio**        | Colorida, alvo | 4      | 20     | Você vê a mão inteira do alvo por 10 segundos. Só você.                             |
+| **Mira**              | Colorida, alvo | 4      | 20     | O alvo perde a **próxima vez** dele, não precisa ser o próximo jogador.             |
+| **Eco**               | Colorida       | 4      | 20     | Repete o efeito da carta que estava no topo, como se ela fosse jogada de novo.      |
+| **Trava de Cor**      | Sem cor        | 2      | 50     | Escolha uma cor: o próximo jogador **só** pode jogar essa cor (nem coringas valem). |
+
+**Detalhes de cada carta:**
+
+- **Refletor, Desvio e Anular** são as **respostas ao acúmulo**. Só têm efeito quando há +2/+4 pendente
+  contra você; fora disso, o Refletor e o Desvio são jogados como cartas comuns da cor deles, sem efeito, e o
+  Anular vira um coringa simples.
+  - Com **Acumular (RUC-1) desligada**, o +2/+4 fica pendente só o tempo de responder com uma dessas três
+    cartas, como já acontece com o Desafio do +4 (RUC-5). Quem não tem resposta compra na hora.
+  - **Refletor** devolve o acúmulo para quem jogou a última carta de compra, e a vez vai para ele. Ele pode
+    responder de novo, inclusive com outro Refletor: o "pingue-pongue" é parte da graça.
+  - **Desvio** é mais fraco: o acúmulo segue para o próximo no sentido do jogo, a partir de quem desviou.
+  - **Anular** é sem cor: quem joga escolhe a cor e a vez segue normalmente.
+  - Responder com qualquer uma das três **encerra o Desafio do +4** daquele acúmulo, como já acontece hoje.
+- **Assalto** nunca deixa o alvo sem cartas: pega no máximo `cartas do alvo − 1`. Contra quem tem 1 carta,
+  não pega nada (quem grita "SUN!" fica protegido). As cartas roubadas são sorteadas pelo motor
+  (`RandomSource`), não escolhidas.
+- **Presente de Grego** também não pode zerar a sua mão: você dá no máximo `suas cartas − 1`. Isso impede
+  ganhar a mão "dando" as últimas cartas.
+- **Assalto e Presente** mexem na quantidade de cartas, então vale a mesma regra do 7 e da Troca de Deck:
+  ninguém pode ser pego no "SUN!" por uma mão que mudou sem ele jogar.
+- **Telescópio** é a única carta do Eclipse que abre uma exceção na privacidade (seção 2.6): o anfitrião
+  manda a mão do alvo **só** para quem jogou, por 10 segundos, e os outros veem apenas um aviso
+  ("Ana espiou Bruno").
+- **Mira:** se o alvo for o próximo jogador, funciona como um Pular. Se for outro, a vez segue normalmente e
+  o alvo é pulado quando chegar a vez dele.
+- **Eco** copia o efeito da carta que estava no topo **antes** dele. Sobre um número, não faz nada (vale só
+  pela cor). Sobre um +2, é outro +2; sobre um Inverter, vira o sentido de novo; sobre um Assalto, faz outro
+  Assalto com alvo novo. O Eco **não copia** a Troca de Deck nem o Buraco Negro (Supernova), fortes demais
+  para repetir. Para jogá-lo, vale a regra normal: mesma cor ou outro Eco.
+- **Trava de Cor** só vale para a vez do próximo jogador. Se ele não tiver a cor, compra (com Comprar até
+  poder, até sair uma carta da cor travada).
+
+#### 2.7.3 Pacote Supernova
+
+**A ideia:** um jogo **mais intenso**, com números absurdos e efeitos que atingem a mesa inteira. As
+partidas viram de repente, e o acúmulo pode chegar a valores que a chama da mesa (seção 1.10) já mostra em
+vermelho.
+
+**Visual:** moldura laranja e vermelha com raios saindo da lente, como uma estrela explodindo; as cartas de
+compra têm o número gigante ocupando quase a carta toda.
+
+| Carta                 | Tipo           | Cópias | Pontos | Efeito                                                                          |
+| --------------------- | -------------- | ------ | ------ | ------------------------------------------------------------------------------- |
+| **+10**               | Sem cor        | 2      | 80     | O próximo compra 10 e perde a vez.                                              |
+| **+6**                | Colorida       | 4      | 30     | O próximo compra 6 e perde a vez.                                               |
+| **Congelar**          | Colorida, alvo | 4      | 30     | O alvo perde as **próximas 2 vezes**.                                           |
+| **Chuva de Meteoros** | Sem cor        | 2      | 50     | **Todos os outros** compram 3.                                                  |
+| **Dobro**             | Sem cor        | 2      | 50     | **Dobra** o acúmulo pendente e passa adiante.                                   |
+| **Buraco Negro**      | Sem cor        | 1      | 50     | Junta todas as mãos, embaralha e redistribui em partes iguais.                  |
+| **Erupção Solar**     | Colorida       | 4      | 30     | Descarta junto **todos os números** da mesma cor que estão na sua mão.          |
+| **Duelo**             | Colorida, alvo | 4      | 20     | Você e o alvo viram uma carta do monte; quem tirar o número **menor** compra 5. |
+| **Mão Aberta**        | Colorida, alvo | 4      | 20     | A mão do alvo fica **visível para todos** durante uma volta.                    |
+| **Imposto Solar**     | Sem cor        | 2      | 50     | Todos os outros com **menos de 4 cartas** compram até ficar com 4.              |
+
+**A escada de compras:** com o Supernova ligado, o acúmulo segue a escada **+2 < +4 < +6 < +10**: você
+responde com uma carta **igual ou maior** que a última (amplia a regra atual "nunca +2 sobre +4"). Com
+Sequência (RUC-7), qualquer carta de compra responde qualquer outra, como já acontece com +2 e +4.
+
+**Detalhes de cada carta:**
+
+- **+10** funciona como um coringa +4 maior: escolhe a cor e entra sobre qualquer carta. Com o Desafio do +4
+  (RUC-5) ligado, o +10 também pode ser desafiado, com a mesma regra de cor do +4 (blefe: quem jogou compra
+  10; desafio errado: o desafiante compra 12).
+- **+6** é colorido: entra sobre a mesma cor, sobre outro +6 ou como resposta a um acúmulo de +2/+4/+6. No
+  Espelho (RUC-6), dois +6 iguais somam 12.
+- **Congelar:** na mesa, o alvo aparece coberto de gelo e um contador mostra quantas vezes ainda vai perder.
+  Congelar quem já está congelado **renova** para 2 (não soma). Com 2 jogadores, quem congelou joga três
+  vezes seguidas. Se o alvo recebe um acúmulo enquanto está congelado, o acúmulo espera a vez dele, e ele
+  compra o total sem poder responder.
+- **Chuva de Meteoros** não é acúmulo: ninguém responde com +2/+4. Só o **Escudo Orbital** (Órbita) protege.
+  Quem jogou escolhe a cor, e a vez segue para o próximo normalmente.
+- **Dobro** só pode ser jogado quando há acúmulo pendente contra você: dobra o total (8 vira 16) e passa
+  para o próximo. Para a partida não acabar com o monte, o acúmulo tem **teto de 40 cartas**.
+- **Buraco Negro** é a carta mais rara do baralho (1 cópia). As cartas que sobram na divisão vão para os
+  jogadores **depois** de quem jogou, nunca para ele. Depois da troca, todo mundo precisa gritar "SUN!" de
+  novo, e ninguém pode ser pego antes de jogar (mesma regra do 7). Não entra no Corte, no Espelho nem no Eco.
+- **Erupção Solar** só leva junto **números** da cor dela; cartas de ação e coringas ficam na mão (assim não
+  dispara uma pilha de efeitos de uma vez). Se a sua mão só tinha números dessa cor, **você zera a mão e
+  vence**: é a carta que pode acabar a partida do nada.
+- **Duelo:** as duas cartas viradas aparecem para todos na mesa e vão para baixo do descarte, sem efeito. Se
+  sair uma carta que não é número, vira outra. Empate: ninguém compra.
+- **Mão Aberta** é outra exceção na privacidade (seção 2.6): durante a volta, a visão de todos inclui a mão
+  do alvo. A mão é mostrada como está a cada momento: se ele comprar, a carta nova também aparece.
+- **Imposto Solar** não cobra de quem jogou. Quem tem 4 cartas ou mais não compra nada.
+
+#### 2.7.4 Pacote Órbita
+
+**A ideia:** cartas que **não são esquecidas no descarte**: ficam "em órbita" em cima de um jogador ou
+da mesa e continuam fazendo efeito por algumas vezes. Isso cria bênçãos, maldições e missões, e faz a partida
+ter memória.
+
+**Visual:** moldura azul-escura com um anel orbital atravessando a carta. Na mesa 3D, os efeitos ativos
+aparecem como pequenas luas girando em volta da cabeça do jogador (ou do centro da mesa), com um número
+mostrando quantas vezes ainda faltam.
+
+**A zona de órbita:** quando uma carta da Órbita entra em jogo, ela vai para o descarte normalmente (vira o
+topo), mas o **efeito** fica registrado na mesa e aparece na visão de todos. Cada jogador tem no máximo **um
+efeito de cada tipo** em cima dele; jogar outro do mesmo tipo renova a duração.
+
+| Carta              | Tipo           | Cópias | Pontos | Efeito                                                                                              |
+| ------------------ | -------------- | ------ | ------ | --------------------------------------------------------------------------------------------------- |
+| **Satélite**       | Colorida, alvo | 4      | 20     | Nas próximas 3 vezes do alvo, cada carta de ação que ele jogar faz ele comprar 1.                   |
+| **Escudo Orbital** | Sem cor        | 2      | 50     | Fica com você e bloqueia o **próximo** ataque que te atingir.                                       |
+| **Gravidade**      | Colorida       | 4      | 20     | Durante uma volta, **ninguém** joga coringas nem cartas sem cor.                                    |
+| **Sol Nascente**   | Sem cor        | 2      | 50     | Escolha uma cor: durante uma volta, cartas dessa cor entram sobre **qualquer** carta.               |
+| **Cometa**         | Sem cor, alvo  | 1      | 50     | O alvo compra 1 no começo de cada vez dele, até passar o Cometa adiante.                            |
+| **Lua Cheia**      | Colorida       | 4      | 20     | Durante uma volta, os números se invertem: cada número combina com `9 − ele` (2 com 7, 0 com 9...). |
+| **Constelação**    | Colorida       | 4      | 20     | Missão: jogue a cor da Constelação nas suas 3 próximas vezes e todos os outros compram 2.           |
+| **Apagão Solar**   | Sem cor        | 2      | 50     | Quem joga escolhe a cor **em segredo**; o selo da cor fica apagado até alguém acertar uma jogada.   |
+
+**Detalhes de cada carta:**
+
+- **Satélite:** "carta de ação" é qualquer carta que não seja número. O contador cai a cada vez do alvo,
+  jogue ele ou não. É uma maldição que faz o alvo pensar duas vezes antes de usar os especiais.
+- **Escudo Orbital** fica na frente de quem jogou até ser usado ou até a mão acabar. Bloqueia **uma** destas
+  coisas, a primeira que vier: um acúmulo de compra (o acúmulo inteiro some, como no Anular), Pular, Mira,
+  Congelar, Assalto, Satélite, Cometa, Chuva de Meteoros (só para você), Imposto Solar, Troca de Deck ou a
+  troca do 7. O Buraco Negro **atravessa** o escudo (afeta todos igualmente). É a grande defesa contra o
+  Supernova.
+- **Gravidade** trava a carta que mais salva uma vez ruim, o coringa. Se o próximo jogador só tinha coringas,
+  compra.
+- **Sol Nascente:** a cor escolhida vira "curinga" por uma volta; ao jogar uma carta dessa cor sobre outra
+  cor qualquer, a cor atual passa a ser a da carta jogada. As outras cores seguem a regra normal.
+- **Cometa** é a "batata quente". Para se livrar dele, quem está com o Cometa joga qualquer carta de ação, e
+  ele passa para o **próximo** jogador. Se a mão acaba com o Cometa em alguém, no modo _Pontos_ essa pessoa
+  dá 20 pontos extras para quem venceu a mão. Na mesa 3D, o Cometa voa em volta da cabeça de quem o segura.
+- **Lua Cheia:** durante a volta, um número combina com o topo pela **cor** ou pelo **número invertido**
+  (topo 2: vale qualquer 7; topo 9: vale qualquer 0). Números iguais deixam de combinar. Cartas de ação e
+  coringas seguem a regra normal. A tela mostra a "tabela invertida" enquanto o efeito durar.
+- **Constelação** é uma missão pessoal de quem jogou. Ele precisa jogar uma carta da cor da Constelação em
+  **cada** uma das suas 3 próximas vezes (pode ser número ou ação). Se comprar sem jogar, ou jogar outra cor,
+  a Constelação se apaga sem efeito. Se cumprir, todos os outros compram 2. A mesa mostra as 3 estrelas
+  acendendo uma a uma.
+- **Apagão Solar:** a cor escolhida fica escondida (nem a visão dos outros a recebe). Quem tentar jogar uma
+  carta que não combina **não recebe erro**: a carta volta para a mão, ele compra 2 e passa a vez, e todos
+  veem a tentativa errada. O apagão acaba assim que alguém faz uma jogada válida (a cor dessa carta passa a
+  valer, e o selo acende de novo).
+
+#### 2.7.5 Como os pacotes convivem com as regras da casa
+
+| Regra                     | Com os pacotes                                                                                                                                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Acumular (RUC-1)**      | +6 e +10 entram no acúmulo pela escada (2.7.3). Refletor, Desvio, Anular e Dobro são respostas válidas. Teto de 40 cartas.                                                                                             |
+| **Comprar até poder**     | Igual ao base. Também vale quando a Trava de Cor ou a Gravidade impedem a jogada.                                                                                                                                      |
+| **Corte (RUC-3)**         | Só **+6** corta (como o +2). As outras cartas de pacote **não** entram no Corte, como a Troca de Deck.                                                                                                                 |
+| **7 e 0 (RUC-4)**         | Sem mudança. O Escudo Orbital bloqueia a troca do 7, mas não a passagem do 0 (que é de todos).                                                                                                                         |
+| **Desafio do +4 (RUC-5)** | Vale também para o +10. Responder com Refletor, Desvio ou Anular encerra o desafio.                                                                                                                                    |
+| **Espelho (RUC-6)**       | Só **+6** e **Eco** entram (cada Eco repete o efeito da carta anterior da jogada). Cartas com alvo ou que ficam na mesa não entram.                                                                                    |
+| **Sequência (RUC-7)**     | +6 e +10 entram junto com +2 e +4, em qualquer ordem, e somam.                                                                                                                                                         |
+| **Migração (4.4)**        | Os efeitos em órbita, a Trava, o Congelar, o Apagão e o Cometa fazem parte do estado e precisam ser remontados. Efeitos com tempo (Telescópio) que estavam rolando são cancelados, como o +4 pendente perde o desafio. |
+
+#### 2.7.6 Decisões (respondidas na implementação)
+
+As perguntas abaixo ficaram assim (16/12/2026): **1.** sem limite: os três pacotes somam, e o anfitrião
+liga cada um na tela "Escolher jogo" (o baralho vai de 110 a 194). **2.** Pingue-pongue do Refletor sem
+limite. **3.** Teto de 40 cartas no acúmulo. **4.** A Erupção Solar **pode** vencer a mão. **5.** O Cometa
+vale +20 só no modo Pontos; na Mão única não tem punição extra. **6.** Os três foram feitos juntos.
+
+Texto original das perguntas:
+
+1. **Pacotes e quantidade:** com 10 jogadores e os três pacotes, o baralho tem 194 cartas e cerca de 40%
+   delas são especiais. Vale ter um limite, ou uma opção "pacote substitui parte das cartas de ação base"?
+2. **Pingue-pongue do Refletor:** fica liberado sem limite, ou cada acúmulo só pode ser refletido uma vez?
+3. **Teto do acúmulo:** 40 é bom, ou o grupo prefere sem teto (com o monte reembaralhado, RU-10)?
+4. **Erupção Solar vencendo a mão:** é divertido demais ou forte demais? Alternativa: ela não pode zerar a
+   mão, sempre deixa 1 carta.
+5. **Cometa no modo Mão única:** a compra de 1 por vez basta, ou falta uma punição no fim da partida?
+6. **Ordem de implementação:** a sugestão é **Eclipse → Supernova → Órbita**, porque o Eclipse aproveita o
+   que já existe (acúmulo, alvo, desafio), o Supernova amplia a escada de compras e a Órbita precisa de uma
+   peça nova no estado (a zona de efeitos ativos).
 
 ---
 
@@ -513,7 +763,7 @@ as skins, a presença, o limite de frequência e a remoção no lobby ficam **ig
 - Schemas do Uno em `protocol/src/schemas/uno.ts`, com `satisfies z.ZodType<...>` contra os tipos do motor, e testes
   do que é aceito e recusado (cor inválida, coringa sem cor, mão gigante, `value` fora de 0–9...).
 - `SessionSnapshot.view` e `lastError` passam a usar a união dos dois jogos.
-- **Aumentar `PROTOCOL_VERSION`**: foi para 9 na U1 (campo `game`), 10 com a regra "Trocar cartas" do CAH, 11 na U3 (mensagens do SUN), 12 na U6 (regras da casa novas e desafio do +4) e **13** com o Espelho, a Sequência e a última jogada na visão. Todos precisam recarregar depois de publicar.
+- **Aumentar `PROTOCOL_VERSION`**: foi para 9 na U1 (campo `game`), 10 com a regra "Trocar cartas" do CAH, 11 na U3 (mensagens do SUN), 12 na U6 (regras da casa novas e desafio do +4), 13 com o Espelho, a Sequência e a última jogada na visão, e **15** com os pacotes de cartas (1.11). Todos precisam recarregar depois de publicar.
 
 ### 4.7 Interface (`apps/web`)
 
@@ -575,13 +825,13 @@ sessão, reconexão e lobby já existem. Não há equivalente às etapas 5 a 7 (
 
 ## 7. Riscos e cuidados
 
-| Risco                                                        | Cuidado                                                                                                        |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| A refatoração da U1 quebrar o CAH                            | Fazer a U1 sozinha, sem nada do Uno, e só seguir com todos os testes e fluxos E2E da etapa 9 passando.         |
-| Jogo de vez única trava se alguém some                       | RU-21/RU-22 (pular desconectado) + prazo por vez ligado por padrão.                                            |
-| Corrida no "Pegou!" e no "SUN!"                              | O anfitrião decide pela ordem de chegada; o motor fecha a janela na primeira ação válida.                      |
-| Mãos muito grandes (20+ cartas)                              | Leque comprimido, rolagem no 2D, `hello.hand` até 110, schemas sem limite de 10.                               |
-| Mesa com 2 jogadores                                         | Arranjo próprio em `seating.ts` (frente a frente) e câmera ajustada.                                           |
-| Daltonismo                                                   | Cada cor com ícone/padrão próprio, não só a cor.                                                               |
-| Versões diferentes do site entre amigos                      | `PROTOCOL_VERSION` (9 na U1, 11 na U3, 12 na U6, 13 depois) avisa "versão diferente"; pedir Ctrl + F5 a todos. |
-| Nome do repositório e da página ("cartas-contra-humanidade") | Pode continuar; se quiser, renomear depois para algo como "mesa-de-cartas" (muda a URL do Pages).              |
+| Risco                                                        | Cuidado                                                                                                                           |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| A refatoração da U1 quebrar o CAH                            | Fazer a U1 sozinha, sem nada do Uno, e só seguir com todos os testes e fluxos E2E da etapa 9 passando.                            |
+| Jogo de vez única trava se alguém some                       | RU-21/RU-22 (pular desconectado) + prazo por vez ligado por padrão.                                                               |
+| Corrida no "Pegou!" e no "SUN!"                              | O anfitrião decide pela ordem de chegada; o motor fecha a janela na primeira ação válida.                                         |
+| Mãos muito grandes (20+ cartas)                              | Leque comprimido, rolagem no 2D, `hello.hand` até 110, schemas sem limite de 10.                                                  |
+| Mesa com 2 jogadores                                         | Arranjo próprio em `seating.ts` (frente a frente) e câmera ajustada.                                                              |
+| Daltonismo                                                   | Cada cor com ícone/padrão próprio, não só a cor.                                                                                  |
+| Versões diferentes do site entre amigos                      | `PROTOCOL_VERSION` (9 na U1, 11 na U3, 12 na U6, 13 depois, 15 com os pacotes) avisa "versão diferente"; pedir Ctrl + F5 a todos. |
+| Nome do repositório e da página ("cartas-contra-humanidade") | Pode continuar; se quiser, renomear depois para algo como "mesa-de-cartas" (muda a URL do Pages).                                 |

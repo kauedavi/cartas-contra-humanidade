@@ -8,7 +8,7 @@ import {
   catchTargetId,
   handCardLabel,
   playableCardIds,
-  swapTargets,
+  targetsFor,
   turnActions,
 } from './unoMatchView';
 
@@ -53,6 +53,13 @@ function view(
       lastCardRisk: null,
       drawFourBy: null,
       drawnCardId: null,
+      penaltyFloor: 0,
+      penaltyFrom: null,
+      topEffect: null,
+      effects: [],
+      revealedHands: [],
+      peek: null,
+      miss: null,
       lastPlay: null,
       ...turn,
     },
@@ -121,7 +128,58 @@ describe('regras da casa', () => {
       ...base,
       players: [...base.players, { ...player('caio', 0), status: 'waiting' as const }],
     };
-    expect(swapTargets(withWaiting).map((p) => p.id)).toEqual(['bia']);
+    expect(targetsFor(withWaiting, 'swap').map((p) => p.id)).toEqual(['bia']);
+  });
+
+  it('cartas de pacote com alvo só miram quem está conectado; a troca de mão vale para quem caiu', () => {
+    const base = view([pink7]);
+    const offline = {
+      ...base,
+      players: [...base.players, { ...player('caio', 4), connected: false }],
+    };
+    expect(targetsFor(offline, 'pack').map((p) => p.id)).toEqual(['bia']);
+    expect(targetsFor(offline, 'swap').map((p) => p.id)).toEqual(['bia', 'caio']);
+    expect(targetsFor(offline, 'none')).toEqual([]);
+  });
+});
+
+describe('efeitos dos pacotes na mão (seção 2.7)', () => {
+  const pinkSix: UnoCard = { id: 'supernova-drawSix-pink', kind: 'drawSix', color: 'pink' };
+
+  it('Trava de Cor: só a cor travada acende (nem coringas)', () => {
+    const locked = view([cyan7, pink7, wild], {
+      effects: [{ kind: 'colorLock', playerId: 'ana', color: 'cyan' }],
+    });
+    expect([...playableCardIds(locked)]).toEqual([cyan7.id]);
+  });
+
+  it('Gravidade: coringas e cartas sem cor apagam', () => {
+    const heavy = view([pink7, wild, drawFour], { effects: [{ kind: 'gravity', ownerId: 'bia' }] });
+    expect([...playableCardIds(heavy)]).toEqual([pink7.id]);
+  });
+
+  it('Apagão Solar: sem saber a cor, as coloridas ficam acesas', () => {
+    const blind = view([cyan2, wild], {
+      color: null,
+      effects: [{ kind: 'blackout', ownerId: 'bia' }],
+    });
+    expect(playableCardIds(blind)).toEqual(new Set([cyan2.id, wild.id]));
+  });
+
+  it('a escada do acúmulo: sobre +6, o +2 não responde', () => {
+    const stacked = view([pinkDrawTwo, pinkSix], { drawPenalty: 6, penaltyFloor: 6 });
+    expect([...playableCardIds(stacked)]).toEqual([pinkSix.id]);
+  });
+
+  it('quem está congelado não corta', () => {
+    const rules = { ...DEFAULT_UNO_SETTINGS.houseRules, jumpIn: true };
+    const twin: UnoCard = { id: 'pink-7-b', kind: 'number', color: 'pink', value: 7 };
+    const offTurn = (effects: Extract<UnoView['phase'], { kind: 'turn' }>['effects']) => ({
+      ...view([twin], { currentId: 'bia', effects }),
+      settings: { ...DEFAULT_UNO_SETTINGS, houseRules: rules },
+    });
+    expect([...playableCardIds(offTurn([]))]).toEqual([twin.id]);
+    expect(playableCardIds(offTurn([{ kind: 'frozen', playerId: 'ana', turns: 2 }])).size).toBe(0);
   });
 });
 
@@ -165,6 +223,9 @@ describe('textos das cartas', () => {
     [wild, 'Coringa'],
     [drawFour, 'Coringa +4'],
     [{ id: 'deckSwap-a', kind: 'deckSwap' }, 'Troca de Deck'],
+    [{ id: 'eclipse-heist-cyan', kind: 'heist', color: 'cyan' }, 'Assalto Ciano'],
+    [{ id: 'supernova-drawTen-a', kind: 'drawTen' }, '+10'],
+    [{ id: 'orbit-solarBlackout-a', kind: 'solarBlackout' }, 'Apagão Solar'],
   ])('%o', (card, label) => {
     expect(cardLabel(card)).toBe(label);
   });

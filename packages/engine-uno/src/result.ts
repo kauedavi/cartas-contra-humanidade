@@ -29,6 +29,12 @@ export const UNO_ERRORS = [
   'chain-not-allowed',
   'no-deadline',
   'deadline-not-reached',
+  /** Presente de Grego: as cartas dadas não valem (quantidade ou cartas fora da mão). */
+  'invalid-gift',
+  /** Trava de Cor: só vale a cor travada (nem coringas). */
+  'color-locked',
+  /** Gravidade: ninguém joga cartas sem cor. */
+  'gravity-active',
   /** Sala de admin: a carta não existe ou todas as cópias dela estão nas mãos ou no topo. */
   'card-unavailable',
 ] as const;

@@ -1,39 +1,41 @@
 import { useMemo, useState } from 'react';
-import {
-  exchangeCardOf,
-  isWild,
-  needsSwapTarget,
-  type UnoCard,
-  type UnoColor,
-} from '@cah/engine-uno';
+import type { UnoCard, UnoColor } from '@cah/engine-uno';
 import type { GameSession, UnoView } from '@cah/protocol';
 import { isTypingTarget, useWindowKeys } from '@/shared/ui';
 import { canStartChain, draftCards, followerIds } from './playDraft';
+import {
+  giftCountOf,
+  nextPlayStep,
+  remainingAfter,
+  targetCardOf,
+  targetNeedFor,
+  type PlayChoices,
+} from './playSteps';
 import {
   canCallSun,
   canChallenge,
   catchTargetId,
   playableCardIds,
+  targetsFor,
   turnActions,
 } from './unoMatchView';
 
 /**
- * Jogada sendo montada: as cartas escolhidas e o que falta decidir. `chain` = escolhendo as
- * cartas que vão junto (Espelho/Sequência); `color` = cor do coringa; `target` = alvo da troca
- * de mão (7 ou Troca de Deck). A Troca de Deck passa pelas duas: primeiro a cor, depois o alvo.
+ * Jogada sendo montada: as cartas escolhidas, o que já foi decidido e o passo atual. `chain` =
+ * escolhendo as cartas que vão junto (Espelho/Sequência); `color` = cor do coringa; `target` =
+ * alvo (troca de mão ou carta de pacote com alvo); `gift` = cartas do Presente de Grego.
  */
 interface Draft {
   readonly ids: readonly string[];
-  readonly step: 'chain' | 'color' | 'target';
-  /** Cor já escolhida, guardada enquanto falta o alvo. */
-  readonly color?: UnoColor;
+  readonly step: 'chain' | 'color' | 'target' | 'gift';
+  readonly choices: PlayChoices;
 }
 
 /**
- * Jogadas do jogador local no SUN: jogar (com a escolha de cor dos coringas, do alvo da troca e das
- * cartas que vão junto), comprar, passar, gritar "SUN!", "Pegou!" e desafiar o +4. Cada ação
- * só existe (não é `undefined`) quando faz sentido agora.
- * Atalhos: C compra, P passa, S grita "SUN!", D desafia o +4, Esc desiste da jogada (RUV-7).
+ * Jogadas do jogador local no SUN: jogar (com a escolha de cor dos coringas, do alvo, dos
+ * presentes e das cartas que vão junto), comprar, passar, gritar "SUN!", "Pegou!" e desafiar o
+ * +4/+10. Cada ação só existe (não é `undefined`) quando faz sentido agora.
+ * Atalhos: C compra, P passa, S grita "SUN!", D desafia, Esc desiste da jogada (RUV-7).
  */
 export function useUnoPlay(session: GameSession, view: UnoView) {
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -44,9 +46,8 @@ export function useUnoPlay(session: GameSession, view: UnoView) {
   const chain = step === 'chain' ? cards : null;
   const { canDraw, canPass } = turnActions(view);
   const targetId = catchTargetId(view);
-  const rules = view.settings.houseRules;
 
-  function send(played: readonly UnoCard[], extra: { color?: UnoColor; targetId?: string } = {}) {
+  function send(played: readonly UnoCard[], choices: PlayChoices) {
     const [lead, ...rest] = played;
     setDraft(null);
     if (!lead) return;
@@ -55,27 +56,29 @@ export function useUnoPlay(session: GameSession, view: UnoView) {
       type: 'playCard',
       cardId: lead.id,
       ...(rest.length > 0 ? { chainIds: rest.map((card) => card.id) } : {}),
-      ...extra,
+      ...(choices.color ? { color: choices.color } : {}),
+      ...(choices.targetId ? { targetId: choices.targetId } : {}),
+      ...(choices.giftIds && choices.giftIds.length > 0 ? { giftIds: [...choices.giftIds] } : {}),
     });
   }
 
-  /** Abre a escolha que falta (cor ou alvo) ou envia a jogada. */
-  function submit(played: readonly UnoCard[], color?: UnoColor) {
-    const last = played.at(-1);
-    const exchange = exchangeCardOf(rules, played);
-    const ids = played.map((card) => card.id);
-    if (color === undefined && last && isWild(last)) return setDraft({ ids, step: 'color' });
-    if (exchange && needsSwapTarget(rules, exchange)) {
-      return setDraft({ ids, step: 'target', ...(color ? { color } : {}) });
-    }
-    send(played, color ? { color } : {});
+  /** Abre a escolha que falta (cor, alvo ou presentes) ou envia a jogada. */
+  function submit(played: readonly UnoCard[], choices: PlayChoices = {}) {
+    const next = nextPlayStep(view, played, choices);
+    if (next === 'ready') return send(played, choices);
+    setDraft({ ids: played.map((card) => card.id), step: next, choices });
+  }
+
+  /** Junta uma escolha às já feitas e segue para o próximo passo. */
+  function choose(extra: PlayChoices) {
+    if (cards && draft) submit(cards, { ...draft.choices, ...extra });
   }
 
   /** Clique numa carta da mão: joga, começa uma jogada de várias cartas ou mexe nela. */
   function play(card: UnoCard) {
     if (chain) return toggleInChain(chain, card);
     if (!playableIds.has(card.id)) return;
-    if (canStartChain(view, card)) return setDraft({ ids: [card.id], step: 'chain' });
+    if (canStartChain(view, card)) return setDraft({ ids: [card.id], step: 'chain', choices: {} });
     submit([card]);
   }
 
@@ -84,9 +87,9 @@ export function useUnoPlay(session: GameSession, view: UnoView) {
     const ids = current.map((c) => c.id);
     const index = ids.indexOf(card.id);
     if (index === 0) return setDraft(null);
-    if (index > 0) return setDraft({ ids: ids.slice(0, index), step: 'chain' });
+    if (index > 0) return setDraft({ ids: ids.slice(0, index), step: 'chain', choices: {} });
     if (followerIds(view, current).has(card.id)) {
-      setDraft({ ids: [...ids, card.id], step: 'chain' });
+      setDraft({ ids: [...ids, card.id], step: 'chain', choices: {} });
     }
   }
 
@@ -108,7 +111,7 @@ export function useUnoPlay(session: GameSession, view: UnoView) {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       if (isTypingTarget(event.target)) return;
       if (chain && event.key === 'Escape') return cancel();
-      if (step === 'color' || step === 'target') return;
+      if (step !== undefined && step !== 'chain') return;
       const shortcuts: Record<string, (() => void) | undefined> = {
         c: draw,
         p: pass,
@@ -130,17 +133,17 @@ export function useUnoPlay(session: GameSession, view: UnoView) {
     chain: chain ? { cards: chain, onConfirm: () => submit(chain), onCancel: cancel } : null,
     /** O coringa (a última carta da jogada) esperando a cor. */
     wildCard: step === 'color' ? (cards?.at(-1) ?? null) : null,
-    chooseColor: (color: UnoColor) => {
-      if (cards) submit(cards, color);
-    },
-    cancelColor: cancel,
-    /** O 7 ou a Troca de Deck (a carta da jogada que troca de mão) esperando o alvo da troca. */
-    swapCard: step === 'target' && cards ? exchangeCardOf(rules, cards) : null,
-    chooseTarget: (swapWithId: string) => {
-      const color = draft?.color;
-      if (cards) send(cards, { targetId: swapWithId, ...(color ? { color } : {}) });
-    },
-    cancelTarget: cancel,
+    chooseColor: (color: UnoColor) => choose({ color }),
+    /** A carta que pede um alvo (troca de mão ou carta de pacote), o efeito e quem pode ser. */
+    targetRequest: step === 'target' && cards ? targetRequestOf(view, cards) : null,
+    chooseTarget: (chosenId: string) => choose({ targetId: chosenId }),
+    /** Presente de Grego: quantas cartas dar e de quais dá para escolher. */
+    giftRequest:
+      step === 'gift' && cards
+        ? { count: giftCountOf(view, cards), options: remainingAfter(view, cards) }
+        : null,
+    chooseGifts: (giftIds: readonly string[]) => choose({ giftIds }),
+    cancel,
     draw,
     pass,
     callSun,
@@ -151,4 +154,9 @@ export function useUnoPlay(session: GameSession, view: UnoView) {
 
 function chainCardIds(view: UnoView, chain: readonly UnoCard[]): ReadonlySet<string> {
   return new Set([...chain.map((card) => card.id), ...followerIds(view, chain)]);
+}
+
+function targetRequestOf(view: UnoView, cards: readonly UnoCard[]) {
+  const target = targetCardOf(view, cards);
+  return target ? { ...target, targets: targetsFor(view, targetNeedFor(view, cards)) } : null;
 }

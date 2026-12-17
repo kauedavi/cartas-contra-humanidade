@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UNO_DECK_SIZE } from '../cards';
+import { UNO_DECK_SIZE } from '../packs';
 import type { UnoGameState } from '../state';
 import {
   act,

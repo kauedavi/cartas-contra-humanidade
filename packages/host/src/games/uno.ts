@@ -3,6 +3,7 @@ import {
   applyUnoAction,
   createUnoGame,
   getUnoPlayerView,
+  nextEffectExpiry,
   restoreUnoGame,
   type UnoAction,
   type UnoGameState,
@@ -50,21 +51,16 @@ export function unoGame({ settings = DEFAULT_UNO_SETTINGS }: UnoGameOptions = {}
   };
 }
 
-/** Estouro do prazo da vez (`timeout`) e próxima mão depois do resultado (`startNextHand`). */
+/**
+ * O próximo evento automático: o fim do Telescópio (`expireEffects`) ou o estouro do prazo da vez
+ * (`timeout`), o que vier antes; e a próxima mão depois do resultado (`startNextHand`).
+ */
 function nextTimer(
   state: UnoGameState,
   timing: HostTiming,
   now: number,
 ): TimerPlan<UnoAction> | null {
   const { phase } = state;
-  if (phase.kind === 'turn' && phase.deadline !== null) {
-    return {
-      // A vez muda de dono (ou o prazo muda) a cada jogada: a chave muda junto.
-      key: `turn:${state.handNumber}:${phase.currentId}:${phase.deadline}`,
-      at: phase.deadline,
-      action: { type: 'timeout' },
-    };
-  }
   if (phase.kind === 'handOver') {
     return {
       key: `handOver:${state.handNumber}`,
@@ -72,7 +68,23 @@ function nextTimer(
       action: { type: 'startNextHand' },
     };
   }
-  return null;
+  if (phase.kind !== 'turn') return null;
+
+  const expiry = nextEffectExpiry(state);
+  if (expiry !== null && (phase.deadline === null || expiry <= phase.deadline)) {
+    return {
+      key: `effect:${state.handNumber}:${expiry}`,
+      at: expiry,
+      action: { type: 'expireEffects' },
+    };
+  }
+  if (phase.deadline === null) return null;
+  return {
+    // A vez muda de dono (ou o prazo muda) a cada jogada: a chave muda junto.
+    key: `turn:${state.handNumber}:${phase.currentId}:${phase.deadline}`,
+    at: phase.deadline,
+    action: { type: 'timeout' },
+  };
 }
 
 function fromIntent(playerId: PlayerId, intent: PlayerIntent): UnoAction | null {
@@ -86,6 +98,7 @@ function fromIntent(playerId: PlayerId, intent: PlayerIntent): UnoAction | null 
         color: intent.color,
         targetId: intent.targetId,
         chainIds: intent.chainIds,
+        giftIds: intent.giftIds,
       };
     case 'drawCard':
       return { type: 'drawCard', playerId };

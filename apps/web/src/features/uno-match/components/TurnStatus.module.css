@@ -28,6 +28,12 @@
   --chip-color: var(--color-sun-purple);
 }
 
+.hidden {
+  --chip-color: var(--color-text-muted);
+
+  border-style: dashed;
+}
+
 .clockwise,
 .counter {
   color: var(--color-text-muted);

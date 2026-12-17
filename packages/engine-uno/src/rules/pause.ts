@@ -2,7 +2,8 @@ import { findPlayer, isInHand, isInTurnOrder } from '../players';
 import { UNO_MIN_PLAYERS } from '../settings';
 import type { ActionContext, UnoGameState, UnoTurn } from '../state';
 import { beginHand } from './hand';
-import { drawAndPass, moveTurn, turnOrder } from './turn';
+import { drawAndPass } from './handoff';
+import { moveTurn, turnOrder, withoutPenalty } from './turn';
 
 /**
  * Ajusta a partida depois de alguém entrar, cair, voltar ou sair (RU-23):
@@ -26,9 +27,11 @@ function canHandGoOn(state: UnoGameState): boolean {
   return state.players.filter(isInHand).length >= UNO_MIN_PLAYERS;
 }
 
+/** Pausa a vez. O tempo do Telescópio não espera a pausa: a espiada acaba aqui. */
 function pause(state: UnoGameState, turn: UnoTurn, ctx: ActionContext): UnoGameState {
   if (!canHandGoOn(state)) return beginHand(state, ctx);
-  return { ...state, phase: { kind: 'waitingForPlayers', paused: turn } };
+  const paused = { ...turn, effects: turn.effects.filter((effect) => effect.kind !== 'peek') };
+  return { ...state, phase: { kind: 'waitingForPlayers', paused } };
 }
 
 function tryResume(state: UnoGameState, paused: UnoTurn | null, ctx: ActionContext): UnoGameState {
@@ -49,5 +52,5 @@ function resumeTurn(state: UnoGameState, paused: UnoTurn, ctx: ActionContext): U
   // Quem tinha a vez saiu da sala: ela vai para o primeiro da mesa, sem o acúmulo.
   const [first] = turnOrder(state);
   if (first === undefined) throw new Error('Nenhum jogador para retomar a mão');
-  return moveTurn(state, { ...paused, drawPenalty: 0 }, first, ctx);
+  return moveTurn(state, withoutPenalty(paused), first, ctx);
 }

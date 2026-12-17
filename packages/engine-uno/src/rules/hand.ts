@@ -1,10 +1,12 @@
 import { emptyPile, shuffle, type RandomSource } from '@cah/game-kit';
-import { cardPoints, createUnoDeck, type UnoNumberCard } from '../cards';
+import { cardPoints, type UnoNumberCard } from '../cards';
+import { findEffect } from '../effects';
+import { COMET_BONUS } from '../packRules';
+import { createUnoDeck } from '../packs';
 import { findPlayer, isInTurnOrder, updatePlayer, type PlayerId, type UnoPlayer } from '../players';
 import { fail, ok, type UnoActionResult } from '../result';
 import { UNO_HAND_SIZE, UNO_MIN_PLAYERS, deadlineFrom } from '../settings';
 import { CLOCKWISE, type ActionContext, type UnoGameState, type UnoTurn } from '../state';
-import { giveCards } from './deck';
 import { playerAfter, turnOrder } from './turn';
 
 /**
@@ -30,7 +32,7 @@ export function beginHand(state: UnoGameState, ctx: ActionContext): UnoGameState
     };
   }
 
-  const deck = shuffle(createUnoDeck(), ctx.random);
+  const deck = shuffle(createUnoDeck(state.settings.packs), ctx.random);
   const hands = new Map(
     seated.map((player, i) => [player.id, deck.slice(i * UNO_HAND_SIZE, (i + 1) * UNO_HAND_SIZE)]),
   );
@@ -57,9 +59,14 @@ export function beginHand(state: UnoGameState, ctx: ActionContext): UnoGameState
       deadline: deadlineFrom(ctx.now, state.settings.turnSeconds),
       drawnCardId: null,
       drawPenalty: 0,
+      penaltyFloor: 0,
+      penaltyFrom: null,
       lastCardRisk: null,
       drawFourChallenge: null,
       lastPlay: null,
+      topEffect: null,
+      effects: [],
+      miss: null,
     },
   };
 }
@@ -77,39 +84,38 @@ function chooseStarter(state: UnoGameState, random: RandomSource): PlayerId {
 }
 
 /**
- * O jogador da vez descartou a última carta (RU-11). Se a jogada tinha +2/+4 (`drawn` cartas),
- * o próximo compra mesmo assim (somando o acúmulo, sem poder responder). O vencedor soma os
- * pontos das cartas que sobraram com os outros (RU-12).
+ * O jogador da vez descartou a última carta (RU-11); as compras da jogada já foram feitas. O
+ * vencedor soma os pontos das cartas que sobraram com os outros (RU-12). No modo Pontos, quem
+ * ficou com o Cometa (Órbita) dá 20 pontos extras ao vencedor.
  */
-export function finishHand(
-  state: UnoGameState,
-  turn: UnoTurn,
-  drawn: number,
-  ctx: ActionContext,
-): UnoGameState {
+export function finishHand(state: UnoGameState, turn: UnoTurn): UnoGameState {
   const winnerId = turn.currentId;
-  const penalty = turn.drawPenalty + drawn;
-  const charged =
-    penalty > 0
-      ? giveCards(state, playerAfter(state, winnerId, turn.direction), penalty, ctx.random).state
-      : state;
-
-  const points = charged.players
-    .flatMap((player) => player.hand)
-    .reduce((sum, card) => sum + cardPoints(card), 0);
-  const players = updatePlayer(charged.players, winnerId, (p) => ({
+  const { scoring, targetScore } = state.settings;
+  const comet = findEffect(turn.effects, 'comet');
+  const cometHolderId =
+    scoring === 'points' &&
+    comet !== undefined &&
+    comet.playerId !== winnerId &&
+    findPlayer(state.players, comet.playerId)
+      ? comet.playerId
+      : null;
+  const points =
+    state.players
+      .flatMap((player) => player.hand)
+      .reduce((sum, card) => sum + cardPoints(card), 0) +
+    (cometHolderId === null ? 0 : COMET_BONUS);
+  const players = updatePlayer(state.players, winnerId, (p) => ({
     ...p,
     score: p.score + points,
   }));
   const winnerScore = findPlayer(players, winnerId)?.score ?? 0;
-  const { scoring, targetScore } = state.settings;
   const isGameOver = scoring === 'singleHand' || winnerScore >= targetScore;
 
   return {
-    ...charged,
+    ...state,
     players,
     lastHandWinnerId: winnerId,
-    phase: { kind: isGameOver ? 'gameOver' : 'handOver', winnerId, points },
+    phase: { kind: isGameOver ? 'gameOver' : 'handOver', winnerId, points, cometHolderId },
   };
 }
 

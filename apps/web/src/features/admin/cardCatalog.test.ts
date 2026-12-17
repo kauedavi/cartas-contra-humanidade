@@ -1,5 +1,5 @@
 import type { Deck } from '@cah/engine';
-import { UNO_COLORS, UNO_WILD_KINDS } from '@cah/engine-uno';
+import { UNO_BASE_WILD_KINDS, UNO_COLORS, UNO_WILD_KINDS } from '@cah/engine-uno';
 import { describe, expect, it } from 'vitest';
 import { buildCahCatalog, normalizeSearch, searchCards, sunFaces } from './cardCatalog';
 
@@ -57,7 +57,18 @@ describe('catálogo de cartas do CAH', () => {
 describe('faces do SUN', () => {
   it('tem uma carta de cada face: 13 por cor e os coringas', () => {
     const faces = sunFaces();
-    expect(faces).toHaveLength(UNO_COLORS.length * 13 + UNO_WILD_KINDS.length);
+    expect(faces).toHaveLength(UNO_COLORS.length * 13 + UNO_BASE_WILD_KINDS.length);
     expect(new Set(faces.map((card) => card.id)).size).toBe(faces.length);
+  });
+
+  it('com os pacotes ligados, as cartas deles também aparecem (uma de cada face)', () => {
+    const all = { eclipse: true, supernova: true, orbit: true };
+    const faces = sunFaces(all);
+    // 16 cartas coloridas dos pacotes em cada cor e 11 coringas novos.
+    const baseFaces = UNO_COLORS.length * 13 + UNO_BASE_WILD_KINDS.length;
+    expect(faces).toHaveLength(
+      baseFaces + 16 * UNO_COLORS.length + UNO_WILD_KINDS.length - UNO_BASE_WILD_KINDS.length,
+    );
+    expect(faces.some((card) => card.kind === 'blackHole')).toBe(true);
   });
 });

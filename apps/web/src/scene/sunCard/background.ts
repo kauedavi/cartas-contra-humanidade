@@ -17,7 +17,8 @@ import type { Palette } from './palette';
 
 /** Fundo das cartas: moldura, painel, brilho com raios, lente diagonal, céu estrelado. */
 
-const FRAME_RADIUS = 40;
+/** Raio dos cantos da moldura (também usado pelas molduras dos pacotes). */
+export const FRAME_RADIUS = 40;
 const PANEL = { x: 18, y: 18, w: CARD_W - 36, h: CARD_H - 36, radius: 28 } as const;
 
 /* ---------- Lente diagonal ---------- */

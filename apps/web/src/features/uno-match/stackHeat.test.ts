@@ -36,6 +36,13 @@ function viewWith(drawPenalty: number): UnoView {
       lastCardRisk: null,
       drawFourBy: null,
       drawnCardId: null,
+      penaltyFloor: 0,
+      penaltyFrom: null,
+      topEffect: null,
+      effects: [],
+      revealedHands: [],
+      peek: null,
+      miss: null,
       lastPlay: null,
     },
   };

@@ -1,3 +1,4 @@
+import { hasAnyPack } from '../packs';
 import { findPlayer, isInHand, updatePlayer, type PlayerId } from '../players';
 import { fail, ok, type UnoActionResult } from '../result';
 import { LAST_CARD_PENALTY } from '../settings';
@@ -10,8 +11,9 @@ const CALL_ON_TURN_HAND_SIZE = 2;
 /**
  * Grita "SUN!" (RU-08): com 2 cartas na própria vez (vai jogar a penúltima) ou com 1 carta
  * a qualquer momento (inclusive para se salvar antes que alguém aperte "Pegou!"). Com o
- * Espelho ou a Sequência (RUC-6, RUC-7), uma jogada pode levar várias cartas: na própria vez
- * vale gritar com mais de 2, mas o grito só fica se a jogada deixar 1 carta (ver `playCard`).
+ * Espelho ou a Sequência (RUC-6, RUC-7), ou com pacotes (a Erupção Solar e o Presente de Grego
+ * tiram várias cartas de uma vez), na própria vez vale gritar com mais de 2, mas o grito só
+ * fica se a jogada deixar 1 carta (ver `playCard`).
  */
 export function callLastCard(state: UnoGameState, playerId: PlayerId): UnoActionResult {
   const { phase } = state;
@@ -38,7 +40,8 @@ export function callLastCard(state: UnoGameState, playerId: PlayerId): UnoAction
 function canCallOnTurn(state: UnoGameState, handSize: number): boolean {
   if (handSize === CALL_ON_TURN_HAND_SIZE) return true;
   const { mirror, drawSequence } = state.settings.houseRules;
-  return (mirror || drawSequence) && handSize > CALL_ON_TURN_HAND_SIZE;
+  const canDropMany = mirror || drawSequence || hasAnyPack(state.settings.packs);
+  return canDropMany && handSize > CALL_ON_TURN_HAND_SIZE;
 }
 
 /**

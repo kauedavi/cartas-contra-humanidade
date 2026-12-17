@@ -62,7 +62,7 @@ export function CardsTab({ view, run }: CardsTabProps) {
           }
         />
       ) : (
-        <SunCardGrid isEnabled={isEnabled} onGrant={grant} />
+        <SunCardGrid packs={view.settings.packs} isEnabled={isEnabled} onGrant={grant} />
       )}
     </div>
   );

@@ -1,4 +1,5 @@
-import { createUnoDeck, isSameFace, type UnoCard, type UnoCardId } from '../cards';
+import { isSameFace, type UnoCard, type UnoCardId } from '../cards';
+import { createUnoDeck } from '../packs';
 import { findPlayer, isInHand, updatePlayer, type PlayerId } from '../players';
 import { fail, ok, type UnoActionResult } from '../result';
 import { hasHandInProgress, type UnoGameState } from '../state';
@@ -17,7 +18,7 @@ export function grantCard(
   if (!hasHandInProgress(state)) return fail('wrong-phase');
   const player = findPlayer(state.players, playerId);
   if (!player || !isInHand(player)) return fail('player-not-found');
-  const wanted = createUnoDeck().find((c) => c.id === cardId);
+  const wanted = createUnoDeck(state.settings.packs).find((c) => c.id === cardId);
   if (!wanted) return fail('card-unavailable');
 
   const { drawPile, discardPile } = state.pile;

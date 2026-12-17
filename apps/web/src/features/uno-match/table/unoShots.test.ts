@@ -28,7 +28,7 @@ function view(phase: UnoView['phase']): UnoView {
 }
 
 const over = (kind: 'handOver' | 'gameOver') =>
-  view({ kind, winnerId: 'bia', points: 30, topCard: pink7, hands: [] });
+  view({ kind, winnerId: 'bia', points: 30, cometHolderId: null, topCard: pink7, hands: [] });
 
 function shotOf(target: UnoView, isMotionReduced = false) {
   return unoShotFor(
@@ -67,6 +67,15 @@ describe('efeitos das cartas especiais', () => {
     expect(drawFour?.color).toBe('gold');
     expect(drawFour?.size).toBeGreaterThan(skip?.size ?? Infinity);
     expect(skip?.color).toBe('cyan');
+  });
+
+  it('cartas de pacote: as coloridas na cor delas; o +10 é maior que o +4', () => {
+    expect(burstFor({ id: 'f', kind: 'freeze', color: 'pink' })?.color).toBe('pink');
+    const drawTen = burstFor({ id: 'd10', kind: 'drawTen' });
+    const drawFour = burstFor({ id: 'w4', kind: 'wildDrawFour' });
+    expect(drawTen?.color).toBe('gold');
+    expect(drawTen?.size).toBeGreaterThan(drawFour?.size ?? Infinity);
+    expect(burstFor({ id: 'o', kind: 'orbitalShield' })?.color).toBe('white');
   });
 
   it('a Troca de Deck tem a onda grande e roxa, como a arte dela', () => {

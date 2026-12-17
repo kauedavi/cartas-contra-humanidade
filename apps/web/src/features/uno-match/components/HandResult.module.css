@@ -73,3 +73,8 @@
     animation: none;
   }
 }
+
+/* Bônus do Cometa (seção 2.7.4): quem ficou com ele dá pontos extras a quem venceu. */
+.comet {
+  color: var(--color-warning);
+}

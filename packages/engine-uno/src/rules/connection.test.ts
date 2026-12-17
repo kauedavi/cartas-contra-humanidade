@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UNO_DECK_SIZE } from '../cards';
+import { UNO_DECK_SIZE } from '../packs';
 import { DISCONNECTED_TURN_GRACE_MS, UNO_HAND_SIZE } from '../settings';
 import {
   act,

@@ -1,10 +1,16 @@
-import { DRAW_FOUR_AMOUNT, isWild, type UnoCard, type UnoColor } from '../cards';
+import { isWild, type UnoCard, type UnoColor } from '../cards';
 import { findPlayer, type PlayerId } from '../players';
 import { fail, ok, type UnoActionResult } from '../result';
 import { CHALLENGE_FAIL_PENALTY, deadlineFrom } from '../settings';
 import type { ActionContext, UnoGameState } from '../state';
 import { giveCards } from './deck';
-import { closeLastCardWindow, drawAndPass, requireTurn } from './turn';
+import { drawAndPass } from './handoff';
+import { closeLastCardWindow, requireTurn, withoutPenalty } from './turn';
+
+/** Cartas que o alvo pode desafiar (RUC-5): o +4 e, no Supernova, o +10. */
+export function isChallengeableDraw(card: UnoCard): boolean {
+  return card.kind === 'wildDrawFour' || card.kind === 'drawTen';
+}
 
 /**
  * RUC-5: o +4 é legal se, ao jogá-lo, quem jogou não tinha nenhuma carta da cor que valia
@@ -15,10 +21,11 @@ export function isLegalDrawFour(handAfter: readonly UnoCard[], color: UnoColor):
 }
 
 /**
- * O alvo do +4 desafia (RUC-5). Desafiar encerra o acúmulo:
+ * O alvo do +4 (ou do +10) desafia (RUC-5). Desafiar encerra o acúmulo:
  *
- * - +4 ilegal: quem jogou compra 4, o resto do acúmulo é perdoado e o desafiante joga normalmente;
- * - +4 legal: o desafiante compra o acúmulo mais 2 e perde a vez.
+ * - ilegal (blefe): quem jogou compra 4 (10 no +10), o resto do acúmulo é perdoado e o
+ *   desafiante joga normalmente;
+ * - legal: o desafiante compra o acúmulo mais 2 e perde a vez.
  */
 export function challengeDrawFour(
   state: UnoGameState,
@@ -37,13 +44,12 @@ export function challengeDrawFour(
 
   // Quem jogou pode ter saído da sala: aí só o acúmulo é perdoado.
   const charged = findPlayer(state.players, challenge.playedBy)
-    ? giveCards(state, challenge.playedBy, DRAW_FOUR_AMOUNT, ctx.random).state
+    ? giveCards(state, challenge.playedBy, challenge.amount, ctx.random).state
     : state;
   return ok({
     ...charged,
     phase: {
-      ...turn,
-      drawPenalty: 0,
+      ...withoutPenalty(turn),
       deadline: deadlineFrom(ctx.now, state.settings.turnSeconds),
     },
   });

@@ -36,6 +36,13 @@ function view(changes: Partial<UnoView> = {}, topCard = top): UnoView {
       lastCardRisk: null,
       drawFourBy: null,
       drawnCardId: null,
+      penaltyFloor: 0,
+      penaltyFrom: null,
+      topEffect: null,
+      effects: [],
+      revealedHands: [],
+      peek: null,
+      miss: null,
       lastPlay: null,
     },
     ...changes,
@@ -87,6 +94,13 @@ describe('sons do SUN', () => {
         lastCardRisk: 'ana',
         drawFourBy: null,
         drawnCardId: null,
+        penaltyFloor: 0,
+        penaltyFrom: null,
+        topEffect: null,
+        effects: [],
+        revealedHands: [],
+        peek: null,
+        miss: null,
         lastPlay: null,
       },
     });
@@ -96,7 +110,9 @@ describe('sons do SUN', () => {
 
   it('fim da mão e fim da partida', () => {
     const over = (kind: 'handOver' | 'gameOver'): UnoView =>
-      view({ phase: { kind, winnerId: 'ana', points: 10, topCard: top, hands: [] } });
+      view({
+        phase: { kind, winnerId: 'ana', points: 10, cometHolderId: null, topCard: top, hands: [] },
+      });
     expect(unoSoundsBetween(view(), over('handOver'))).toEqual(['handWin']);
     expect(unoSoundsBetween(view(), over('gameOver'))).toEqual(['victory']);
   });

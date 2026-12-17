@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { UNO_DECK_SIZE } from '../cards';
-import { isPlayable } from '../playable';
+import { UNO_DECK_SIZE } from '../packs';
+import { canPlayCard, type StackRule } from '../playable';
 import { CHALLENGE_FAIL_PENALTY } from '../settings';
 import {
   act,
@@ -9,6 +9,7 @@ import {
   expectError,
   handIds,
   handOf,
+  playContext,
   rigged,
   topId,
   turnOf,
@@ -330,10 +331,12 @@ describe('Sequência (RUC-7)', () => {
   it('a regra de descarte com acúmulo: desligado, clássico e misturado', () => {
     const drawFour = card('wildDrawFour-a');
     const drawTwo = card('cyan-drawTwo-a');
-    expect(isPlayable(drawTwo, drawFour, 'pink', 4, 'off')).toBe(false);
-    expect(isPlayable(drawTwo, drawFour, 'pink', 4, 'classic')).toBe(false);
-    expect(isPlayable(drawTwo, drawFour, 'pink', 4, 'mixed')).toBe(true);
-    expect(isPlayable(card('pink-9-a'), drawFour, 'pink', 4, 'mixed')).toBe(false);
+    const withStack = (stack: StackRule) =>
+      playContext(drawFour, 'pink', { drawPenalty: 4, stack });
+    expect(canPlayCard(drawTwo, withStack('off'))).toBe(false);
+    expect(canPlayCard(drawTwo, withStack('classic'))).toBe(false);
+    expect(canPlayCard(drawTwo, withStack('mixed'))).toBe(true);
+    expect(canPlayCard(card('pink-9-a'), withStack('mixed'))).toBe(false);
   });
 
   describe('com o Desafio do +4 (RUC-5)', () => {

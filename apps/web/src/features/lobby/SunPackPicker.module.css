@@ -1,0 +1,137 @@
+/* Os pacotes do SUN: uma caixinha por pacote, com a cor da identidade de cada um. */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text-muted) 35%, transparent);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--pack-color) 45%, transparent);
+  border-left: 4px solid var(--pack-color);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--pack-color) 10%, transparent);
+  cursor: pointer;
+}
+
+.option:hover {
+  background: color-mix(in srgb, var(--pack-color) 20%, transparent);
+}
+
+.option:has(input:disabled) {
+  cursor: default;
+}
+
+.option input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: var(--space-1);
+  flex-shrink: 0;
+  accent-color: var(--pack-color);
+}
+
+.option input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.eclipse {
+  --pack-color: var(--color-sun-yellow);
+}
+
+.supernova {
+  --pack-color: var(--color-sun-pink);
+}
+
+.orbit {
+  --pack-color: var(--color-sun-cyan);
+}
+
+.icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.body {
+  flex: 1;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.name {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.identity {
+  font-size: 0.85rem;
+}
+
+.tagline {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.total {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.total strong {
+  color: var(--color-text);
+}
+
+.shortcut {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  font-size: 0.75rem;
+}
+
+.shortcut:hover {
+  border-color: var(--color-accent);
+}
+
+.shortcut:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

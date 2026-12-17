@@ -22,8 +22,8 @@ export interface UnoPlayer {
 
 export const MAX_NAME_LENGTH = 20;
 
-/** Está na mão atual (mesmo se caiu)? */
-export function isInHand(player: UnoPlayer): boolean {
+/** Está na mão atual (mesmo se caiu)? Vale para o jogador do estado e o da visão. */
+export function isInHand(player: Pick<UnoPlayer, 'status'>): boolean {
   return player.status === 'active';
 }
 

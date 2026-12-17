@@ -1,0 +1,80 @@
+/* Escolha das cartas do Presente de Grego: a mesma caixa das outras escolhas da jogada. */
+.dialog {
+  margin: auto;
+  width: min(40rem, 100dvw - 2rem);
+  padding: var(--space-6);
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-card);
+}
+
+.dialog[open] {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.title {
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-height: 50dvh;
+  overflow-y: auto;
+  padding: var(--space-2);
+  list-style: none;
+}
+
+.option,
+.chosen {
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.chosen {
+  border-color: var(--color-sun-pink);
+  transform: translateY(-0.4rem);
+  box-shadow: 0 0 1rem color-mix(in srgb, var(--color-sun-pink) 60%, transparent);
+}
+
+.option:focus-visible,
+.chosen:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.count {
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option,
+  .chosen {
+    transition: none;
+  }
+
+  .chosen {
+    transform: none;
+  }
+}

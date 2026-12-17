@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { cardPoints } from '@cah/engine-uno';
+import { COMET_BONUS, cardPoints } from '@cah/engine-uno';
 import type { UnoView } from '@cah/protocol';
 import { nameOf } from '@/shared/match';
 import { Button } from '@/shared/ui';
@@ -17,7 +17,10 @@ interface HandResultProps {
   onBackToLobby?: () => void;
 }
 
-/** Fim da mão ou da partida: quem zerou, os pontos e as cartas que sobraram com cada um. */
+/**
+ * Fim da mão ou da partida: quem zerou, os pontos (com o bônus do Cometa, seção 2.7.4) e as
+ * cartas que sobraram com cada um.
+ */
 export function HandResult({ view, result, onBackToLobby }: HandResultProps) {
   const winner = result.winnerId === view.playerId ? 'Você' : nameOf(view.players, result.winnerId);
   const isGameOver = result.kind === 'gameOver';
@@ -31,6 +34,12 @@ export function HandResult({ view, result, onBackToLobby }: HandResultProps) {
       {view.settings.scoring === 'points' && (
         <p className={styles.points}>
           +{result.points} pontos para {winner === 'Você' ? 'você' : winner}
+        </p>
+      )}
+      {result.cometHolderId && (
+        <p className={styles.comet}>
+          ☄ {nameOf(view.players, result.cometHolderId)} ficou com o Cometa: +{COMET_BONUS} pontos
+          extras para quem venceu
         </p>
       )}
 

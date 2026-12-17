@@ -1,6 +1,5 @@
 import { ROTATE_HANDS_VALUE, SWAP_HANDS_VALUE, type UnoCard } from '../cards';
 import { findPlayer, isInHand, type PlayerId, type UnoPlayer } from '../players';
-import type { UnoError } from '../result';
 import type { UnoHouseRules } from '../settings';
 import type { UnoDirection, UnoGameState } from '../state';
 
@@ -27,26 +26,6 @@ export function exchangeCardOf(rules: UnoHouseRules, cards: readonly UnoCard[]):
   return (
     cards.findLast((card) => needsSwapTarget(rules, card) || isRotationCard(rules, card)) ?? null
   );
-}
-
-/**
- * Confere o alvo da troca: obrigatório quando a carta que troca (`exchangeCardOf`) é a Troca
- * de Deck ou o 7 (com a regra ligada) e proibido nas outras jogadas.
- * O alvo precisa estar na mão atual e não pode ser quem jogou.
- */
-export function resolveSwapTarget(
-  state: UnoGameState,
-  card: UnoCard | null,
-  playerId: PlayerId,
-  targetId: PlayerId | undefined,
-): { readonly targetId: PlayerId | null } | { readonly error: UnoError } {
-  if (!card || !needsSwapTarget(state.settings.houseRules, card)) {
-    return targetId === undefined ? { targetId: null } : { error: 'target-not-allowed' };
-  }
-  if (targetId === undefined) return { error: 'target-required' };
-  const target = findPlayer(state.players, targetId);
-  if (!target || targetId === playerId || !isInHand(target)) return { error: 'invalid-target' };
-  return { targetId };
 }
 
 /**

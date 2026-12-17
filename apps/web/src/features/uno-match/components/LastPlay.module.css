@@ -41,3 +41,14 @@
   color: var(--color-text);
   font-weight: 700;
 }
+
+/* O que a jogada causou (cartas de pacote). */
+.note {
+  color: var(--color-text);
+}
+
+/* Tentativa errada no Apagão Solar. */
+.miss {
+  color: var(--color-warning);
+  font-weight: 700;
+}

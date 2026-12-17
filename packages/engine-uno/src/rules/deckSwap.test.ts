@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UNO_DECK_SIZE } from '../cards';
+import { UNO_DECK_SIZE } from '../packs';
 import { act, countCards, expectError, handIds, rigged, turnOf } from '../testing/fixtures';
 
 /** Três jogadores sobre um 5 rosa; p1 tem a Troca de Deck. */

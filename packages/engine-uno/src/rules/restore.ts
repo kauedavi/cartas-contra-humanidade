@@ -1,5 +1,7 @@
 import { shuffle, type RandomSource } from '@cah/game-kit';
-import { createUnoDeck, type UnoCard, type UnoCardId } from '../cards';
+import { UNO_COLORS, type UnoCard, type UnoCardId, type UnoColor } from '../cards';
+import { playersOf, type UnoEffect } from '../effects';
+import { createUnoDeck } from '../packs';
 import { findPlayer, isInHand, type PlayerId, type UnoPlayer } from '../players';
 import { fail, ok, type UnoActionResult } from '../result';
 import { DEFAULT_UNO_SETTINGS, isValidUnoSettings } from '../settings';
@@ -24,6 +26,8 @@ type TurnView = Extract<UnoPlayerView['phase'], { kind: 'turn' }>;
  * - Quem não voltou ainda recebe do monte a mesma quantidade de cartas que tinha (uma mão
  *   provisória); quando voltar, troca pela mão verdadeira (`restoreHand`).
  * - A mão fica pausada e a vez recomeça do zero quando houver 2 jogadores conectados.
+ * - Os efeitos dos pacotes na mesa (seção 2.7.5) são remontados; o Telescópio, que tem tempo,
+ *   se perde. A cor escondida do Apagão Solar, se quem assumiu não a conhecia, é sorteada.
  * - Fim de mão ou pausa: a próxima mão começa quando a turma voltar. Partida encerrada: lobby.
  */
 export function restoreUnoGame(view: UnoPlayerView, random: RandomSource): UnoGameState {
@@ -61,7 +65,7 @@ function restoreTurn(
   phase: TurnView,
   random: RandomSource,
 ): UnoGameState | null {
-  const deck = createUnoDeck();
+  const deck = createUnoDeck(state.settings.packs);
   const top = deck.find((card) => card.id === phase.topCard.id);
   if (!top) return null;
 
@@ -88,15 +92,20 @@ function restoreTurn(
     kind: 'turn',
     currentId: phase.currentId,
     direction: phase.direction,
-    color: phase.color,
+    color: phase.color ?? pickColor(random),
     deadline: null,
     drawnCardId: null,
     drawPenalty: phase.drawPenalty,
+    penaltyFloor: phase.penaltyFloor,
+    penaltyFrom: phase.penaltyFrom,
     lastCardRisk: null,
     // Ninguém sabe se o +4 era legal: o desafio pendente se perde.
     drawFourChallenge: null,
     // O descarte antigo se perde: da última jogada, sobra só o topo.
     lastPlay: phase.lastPlay ? { playedBy: phase.lastPlay.playedBy, cards: [top] } : null,
+    topEffect: phase.topEffect,
+    effects: restoreEffects(phase, state.players),
+    miss: null,
   };
   return {
     ...state,
@@ -105,6 +114,25 @@ function restoreTurn(
     phase: { kind: 'waitingForPlayers', paused },
     placeholderHands: players.filter((p) => p.id !== view.playerId && isInHand(p)).map((p) => p.id),
   };
+}
+
+function pickColor(random: RandomSource): UnoColor {
+  return UNO_COLORS[Math.floor(random() * UNO_COLORS.length)] ?? 'cyan';
+}
+
+/**
+ * Os efeitos públicos voltam para a mesa, se quem eles mencionam ainda está nela (o Apagão
+ * continua mesmo sem quem o jogou). A Constelação de quem tem a vez conta a vez que recomeça.
+ */
+function restoreEffects(phase: TurnView, players: readonly UnoPlayer[]): readonly UnoEffect[] {
+  const seated = new Set(players.map((p) => p.id));
+  const isGone = (effect: UnoEffect) =>
+    effect.kind !== 'blackout' && playersOf(effect).some((id) => !seated.has(id));
+  return phase.effects.flatMap((effect): UnoEffect[] => {
+    if (isGone(effect)) return [];
+    if (effect.kind !== 'constellation') return [effect];
+    return [{ ...effect, isAwaiting: effect.playerId === phase.currentId }];
+  });
 }
 
 /**

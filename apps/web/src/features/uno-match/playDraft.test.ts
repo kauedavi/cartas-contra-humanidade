@@ -35,6 +35,13 @@ function view(rules: Partial<UnoHouseRules>, drawnCardId: string | null = null):
       lastCardRisk: null,
       drawFourBy: null,
       drawnCardId,
+      penaltyFloor: 0,
+      penaltyFrom: null,
+      topEffect: null,
+      effects: [],
+      revealedHands: [],
+      peek: null,
+      miss: null,
       lastPlay: null,
     },
   };

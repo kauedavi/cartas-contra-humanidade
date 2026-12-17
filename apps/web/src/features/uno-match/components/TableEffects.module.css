@@ -1,0 +1,52 @@
+/* Efeitos dos pacotes na mesa: uma lista curta e as mãos que estão à vista. */
+.effects {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 24rem;
+  font-size: 0.9rem;
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--color-sun-purple);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-sun-purple) 14%, transparent);
+}
+
+.icon {
+  flex: none;
+}
+
+.hand {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.title {
+  color: var(--color-text-muted);
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  width: 2.75rem;
+}

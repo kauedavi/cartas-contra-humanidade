@@ -2,7 +2,7 @@ import { DEFAULT_UNO_SETTINGS, type UnoCard } from '@cah/engine-uno';
 import type { UnoView } from '@cah/protocol';
 import { describe, expect, it } from 'vitest';
 import {
-  BLUFF_SHOUT,
+  bluffShout,
   CAUGHT_SHOUT,
   SUN_SHOUT,
   challengeFailedShout,
@@ -13,6 +13,7 @@ import {
 import { VISIBLE_DISCARDS } from './unoTableLayout';
 
 const card = (id: string, value = 7): UnoCard => ({ id, kind: 'number', color: 'pink', value });
+const drawFour: UnoCard = { id: 'wildDrawFour-a', kind: 'wildDrawFour' };
 
 const player = (id: string, handSize: number, calledLastCard = false) => ({
   id,
@@ -67,6 +68,13 @@ function view({
       lastCardRisk,
       drawFourBy,
       drawnCardId: null,
+      penaltyFloor: 0,
+      penaltyFrom: null,
+      topEffect: null,
+      effects: [],
+      revealedHands: [],
+      peek: null,
+      miss: null,
       lastPlay,
     },
   };
@@ -180,22 +188,29 @@ describe('gritos', () => {
   });
 
   it('desafio do +4: quem blefou compra 4 e reclama', () => {
-    const before = view({ currentId: 'bia', drawFourBy: 'ana', drawPenalty: 4 });
-    const after = view({ currentId: 'bia', sizes: { ana: 9 } });
-    expect(shoutsBetween(before, after)).toEqual([{ playerId: 'ana', text: BLUFF_SHOUT }]);
+    const before = view({ top: drawFour, currentId: 'bia', drawFourBy: 'ana', drawPenalty: 4 });
+    const after = view({ top: drawFour, currentId: 'bia', sizes: { ana: 9 } });
+    expect(shoutsBetween(before, after)).toEqual([{ playerId: 'ana', text: bluffShout(4) }]);
   });
 
   it('desafio do +4: quem desafiou um +4 legal compra o acúmulo mais 2', () => {
-    const before = view({ currentId: 'bia', drawFourBy: 'ana', drawPenalty: 4 });
-    const after = view({ currentId: 'caio', sizes: { bia: 11 } });
+    const before = view({ top: drawFour, currentId: 'bia', drawFourBy: 'ana', drawPenalty: 4 });
+    const after = view({ top: drawFour, currentId: 'caio', sizes: { bia: 11 } });
     expect(shoutsBetween(before, after)).toEqual([
       { playerId: 'bia', text: challengeFailedShout(6) },
     ]);
   });
 
+  it('desafio do +10: quem blefou compra 10', () => {
+    const drawTen: UnoCard = { id: 'supernova-drawTen-a', kind: 'drawTen' };
+    const before = view({ top: drawTen, currentId: 'bia', drawFourBy: 'ana', drawPenalty: 10 });
+    const after = view({ top: drawTen, currentId: 'bia', sizes: { ana: 15 } });
+    expect(shoutsBetween(before, after)).toEqual([{ playerId: 'ana', text: bluffShout(10) }]);
+  });
+
   it('pagar o +4 sem desafiar não é desafio', () => {
-    const before = view({ currentId: 'bia', drawFourBy: 'ana', drawPenalty: 4 });
-    const after = view({ currentId: 'caio', sizes: { bia: 9 } });
+    const before = view({ top: drawFour, currentId: 'bia', drawFourBy: 'ana', drawPenalty: 4 });
+    const after = view({ top: drawFour, currentId: 'caio', sizes: { bia: 9 } });
     expect(shoutsBetween(before, after)).toEqual([]);
   });
 });

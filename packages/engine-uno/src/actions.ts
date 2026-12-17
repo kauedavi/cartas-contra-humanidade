@@ -16,10 +16,11 @@ export type UnoAction =
   | { readonly type: 'updateSettings'; readonly settings: UnoSettings }
   | { readonly type: 'startGame' }
   /**
-   * Descarta uma carta. `color` é obrigatório nos coringas e proibido nas outras (RU-05);
-   * `targetId` é obrigatório no 7 com a regra 7 e 0 (RUC-4) e proibido nas outras.
-   * Com o Corte (RUC-3), pode vir de quem não tem a vez. `chainIds` são as cartas que vão
-   * junto, na ordem (Espelho e Sequência, RUC-6 e RUC-7); a cor vale para a última.
+   * Descarta uma carta. `color` é obrigatório nas cartas sem cor e proibido nas outras (RU-05);
+   * `targetId` é obrigatório no 7 com a regra 7 e 0 (RUC-4), na Troca de Deck e nas cartas de
+   * pacote com alvo, e proibido nas outras. Com o Corte (RUC-3), pode vir de quem não tem a vez.
+   * `chainIds` são as cartas que vão junto, na ordem (Espelho e Sequência, RUC-6 e RUC-7); a cor
+   * vale para a última. `giftIds` são as cartas dadas no Presente de Grego (Eclipse).
    */
   | {
       readonly type: 'playCard';
@@ -28,6 +29,7 @@ export type UnoAction =
       readonly color?: UnoColor;
       readonly targetId?: PlayerId;
       readonly chainIds?: readonly UnoCardId[];
+      readonly giftIds?: readonly UnoCardId[];
     }
   /** Compra 1 carta (ou até poder jogar, com RUC-2), ou paga o acúmulo de +2/+4 (RUC-1). */
   | { readonly type: 'drawCard'; readonly playerId: PlayerId }
@@ -41,6 +43,8 @@ export type UnoAction =
   | { readonly type: 'challengeDrawFour'; readonly playerId: PlayerId }
   /** O anfitrião avisa que o prazo da vez acabou. */
   | { readonly type: 'timeout' }
+  /** O anfitrião avisa que acabou o tempo de um efeito (Telescópio). */
+  | { readonly type: 'expireEffects' }
   | { readonly type: 'startNextHand' }
   /** Migração (seção 4.4): a mão que o jogador diz que tinha com o anfitrião anterior. */
   | {

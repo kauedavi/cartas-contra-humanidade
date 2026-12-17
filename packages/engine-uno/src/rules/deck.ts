@@ -1,8 +1,8 @@
 import { drawCards, type Pile, type RandomSource } from '@cah/game-kit';
-import type { UnoCard, UnoColor } from '../cards';
-import { isPlayable } from '../playable';
+import type { UnoCard } from '../cards';
+import { canPlayCard, type PlayContext } from '../playable';
 import { updatePlayer, type PlayerId } from '../players';
-import { topCard, type UnoGameState } from '../state';
+import type { UnoGameState } from '../state';
 
 /** Estado depois de uma compra e as cartas que saíram (podem ser menos que o pedido). */
 export interface Drawn {
@@ -51,14 +51,16 @@ export function giveCards(
   return { state: { ...state, pile, players }, cards };
 }
 
-/** RUC-2: compra uma a uma até sair uma carta que dá para jogar (ou as cartas acabarem). */
+/**
+ * RUC-2: compra uma a uma até sair uma carta que dá para jogar (ou as cartas acabarem). Vale a
+ * regra de descarte de `context`: com a Trava de Cor, só para numa carta da cor travada.
+ */
 export function drawUntilPlayable(
   state: UnoGameState,
   playerId: PlayerId,
-  color: UnoColor,
+  context: PlayContext,
   random: RandomSource,
 ): Drawn {
-  const top = topCard(state);
   const cards: UnoCard[] = [];
   let current = state;
   let last: UnoCard | undefined;
@@ -70,7 +72,7 @@ export function drawUntilPlayable(
       current = drawn.state;
       cards.push(last);
     }
-  } while (last !== undefined && !isPlayable(last, top, color));
+  } while (last !== undefined && !canPlayCard(last, context));
 
   return { state: current, cards };
 }

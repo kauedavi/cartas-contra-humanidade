@@ -1,9 +1,20 @@
 import { createSeededRandom } from '@cah/game-kit';
 import { describe, expect, it } from 'vitest';
-import { UNO_DECK_SIZE } from '../cards';
+import { UNO_COLORS } from '../cards';
+import { UNO_DECK_SIZE, UNO_MAX_DECK_SIZE } from '../packs';
+import type { UnoGameState, UnoTurn } from '../state';
 import { getUnoPlayerView } from '../views';
 import { restoreUnoGame } from './restore';
-import { act, countCards, handIds, handOf, lobbyWith, rigged, turnOf } from '../testing/fixtures';
+import {
+  ALL_PACKS,
+  act,
+  countCards,
+  handIds,
+  handOf,
+  lobbyWith,
+  rigged,
+  turnOf,
+} from '../testing/fixtures';
 
 const random = () => createSeededRandom(3);
 
@@ -163,5 +174,52 @@ describe('migração de anfitrião no SUN (seção 4.4)', () => {
     const state = act(restored, { type: 'setConnected', playerId: 'p1', connected: true });
     expect(state.handNumber).toBe(2);
     expect(turnOf(state).currentId).toBe('p3');
+  });
+});
+
+describe('migração com os pacotes (seção 2.7.5)', () => {
+  /** Apagão de p3 (cor amarela), p3 congelado, Cometa em p1 e p1 espiando p2 pelo Telescópio. */
+  const withPacks = () =>
+    rigged({
+      hands: [
+        ['pink-1-a', 'cyan-2-a', 'yellow-3-a'],
+        ['purple-4-a', 'pink-drawTwo-b'],
+        ['cyan-9-a', 'cyan-8-a', 'wild-a'],
+      ],
+      top: 'orbit-solarBlackout-a',
+      color: 'yellow',
+      current: 'p2',
+      effects: [
+        { kind: 'blackout', ownerId: 'p3' },
+        { kind: 'frozen', playerId: 'p3', turns: 2 },
+        { kind: 'comet', playerId: 'p1' },
+        { kind: 'peek', viewerId: 'p1', playerId: 'p2', until: 5000 },
+        { kind: 'constellation', playerId: 'p2', color: 'cyan', progress: 1, isAwaiting: false },
+      ],
+      settings: { packs: ALL_PACKS },
+    });
+  const pausedOf = (state: UnoGameState): UnoTurn => {
+    const { phase } = state;
+    if (phase.kind !== 'waitingForPlayers' || !phase.paused) throw new Error('sem mão pausada');
+    return phase.paused;
+  };
+
+  it('remonta os efeitos da mesa e o baralho com os pacotes; o Telescópio, que tem tempo, se perde', () => {
+    const state = restoreUnoGame(getUnoPlayerView(withPacks(), 'p1'), random());
+    expect(pausedOf(state).effects).toEqual([
+      { kind: 'blackout', ownerId: 'p3' },
+      { kind: 'frozen', playerId: 'p3', turns: 2 },
+      { kind: 'comet', playerId: 'p1' },
+      // A vez recomeça com p2: a Constelação dele passa a contar essa vez.
+      { kind: 'constellation', playerId: 'p2', color: 'cyan', progress: 1, isAwaiting: true },
+    ]);
+    expect(countCards(state)).toBe(UNO_MAX_DECK_SIZE);
+  });
+
+  it('a cor escondida pelo Apagão continua a mesma se quem assumiu a conhecia; senão, é sorteada', () => {
+    const byOwner = restoreUnoGame(getUnoPlayerView(withPacks(), 'p3'), random());
+    expect(pausedOf(byOwner).color).toBe('yellow');
+    const byOther = restoreUnoGame(getUnoPlayerView(withPacks(), 'p1'), random());
+    expect(UNO_COLORS).toContain(pausedOf(byOther).color);
   });
 });

@@ -13,6 +13,11 @@ describe('faceKey', () => {
     expect(faceKey({ kind: 'deckSwap' })).toBe('deckSwap');
   });
 
+  it('cartas dos pacotes: as coloridas com a cor, as sem cor só com o tipo', () => {
+    expect(faceKey({ kind: 'satellite', color: 'purple' })).toBe('purple-satellite');
+    expect(faceKey({ kind: 'blackHole' })).toBe('blackHole');
+  });
+
   it('cartas diferentes têm chaves diferentes', () => {
     const keys = new Set([
       faceKey({ kind: 'number', color: 'pink', value: 6 }),

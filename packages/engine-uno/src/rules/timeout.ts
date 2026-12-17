@@ -1,8 +1,9 @@
 import { findPlayer } from '../players';
 import { fail, ok, type UnoActionResult } from '../result';
 import type { ActionContext, UnoGameState } from '../state';
-import { drawUntilPlayable, giveCards } from './deck';
-import { advanceTurn, closeLastCardWindow, drawAndPass } from './turn';
+import { drawOnTurn } from './draw';
+import { drawAndPass, passToNext } from './handoff';
+import { closeLastCardWindow } from './turn';
 
 /**
  * O anfitrião avisa que o prazo da vez acabou (RU-09). O motor confere o horário
@@ -23,10 +24,6 @@ export function timeout(state: UnoGameState, ctx: ActionContext): UnoActionResul
   if (turn.drawPenalty > 0) return ok(drawAndPass(state, turn, turn.drawPenalty, ctx));
 
   const isConnected = findPlayer(state.players, turn.currentId)?.connected === true;
-  if (!isConnected || turn.drawnCardId !== null) return ok(advanceTurn(state, turn, ctx));
-
-  const drawn = state.settings.houseRules.drawUntilPlayable
-    ? drawUntilPlayable(state, turn.currentId, turn.color, ctx.random)
-    : giveCards(state, turn.currentId, 1, ctx.random);
-  return ok(advanceTurn(drawn.state, turn, ctx));
+  if (!isConnected || turn.drawnCardId !== null) return ok(passToNext(state, turn, ctx));
+  return ok(passToNext(drawOnTurn(state, turn, ctx).state, turn, ctx));
 }

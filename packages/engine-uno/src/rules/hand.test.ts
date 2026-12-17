@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UNO_DECK_SIZE } from '../cards';
+import { UNO_DECK_SIZE } from '../packs';
 import { UNO_HAND_SIZE } from '../settings';
 import type { UnoGameState } from '../state';
 import { act, countCards, expectError, handIds, rigged, turnOf } from '../testing/fixtures';
@@ -23,7 +23,12 @@ const win = (state: UnoGameState, cardId = 'pink-7-a', color?: 'cyan') =>
 describe('fim da mão (RU-11, RU-12)', () => {
   it('quem zera a mão vence e soma as cartas dos outros', () => {
     const state = win(table());
-    expect(state.phase).toEqual({ kind: 'handOver', winnerId: 'p1', points: 73 });
+    expect(state.phase).toEqual({
+      kind: 'handOver',
+      winnerId: 'p1',
+      points: 73,
+      cometHolderId: null,
+    });
     expect(state.players.find((p) => p.id === 'p1')?.score).toBe(73);
     expect(state.lastHandWinnerId).toBe('p1');
     expect(countCards(state)).toBe(UNO_DECK_SIZE);

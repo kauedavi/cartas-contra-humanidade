@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UNO_DECK_SIZE } from '../cards';
+import { UNO_DECK_SIZE } from '../packs';
 import { act, countCards, expectError, handIds, rigged, topId, turnOf } from '../testing/fixtures';
 
 const jumpIn = { houseRules: { jumpIn: true } };

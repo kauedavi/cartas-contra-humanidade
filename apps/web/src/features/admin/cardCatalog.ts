@@ -1,5 +1,5 @@
 import type { Deck } from '@cah/engine';
-import { createUnoDeck, isSameFace, type UnoCard } from '@cah/engine-uno';
+import { NO_PACKS, createUnoDeck, isSameFace, type UnoCard, type UnoPacks } from '@cah/engine-uno';
 import type { GameView } from '@cah/protocol';
 
 /** Cor da carta do CAH: brancas são respostas (vão para a mão), pretas são perguntas. */
@@ -67,9 +67,13 @@ export function searchCards(
   return { cards: found.slice(0, limit), total: found.length };
 }
 
-/** Uma carta de cada face do SUN (55 no total), na ordem do baralho: cor por cor, depois os coringas. */
-export function sunFaces(): readonly UnoCard[] {
-  return createUnoDeck().reduce<UnoCard[]>(
+/**
+ * Uma carta de cada face do SUN, na ordem do baralho: cor por cor, os coringas e depois as
+ * cartas dos pacotes ligados na sala (55 faces no baralho base; só dá para dar cartas que
+ * existem no baralho da partida).
+ */
+export function sunFaces(packs: UnoPacks = NO_PACKS): readonly UnoCard[] {
+  return createUnoDeck(packs).reduce<UnoCard[]>(
     (faces, card) => (faces.some((face) => isSameFace(face, card)) ? faces : [...faces, card]),
     [],
   );

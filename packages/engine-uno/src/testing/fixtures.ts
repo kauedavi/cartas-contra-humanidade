@@ -4,10 +4,14 @@
 import { createSeededRandom } from '@cah/game-kit';
 import { expect } from 'vitest';
 import type { UnoAction } from '../actions';
-import { createUnoDeck, isWild, type UnoCard, type UnoColor } from '../cards';
+import { drawAmount, isWild, type UnoCard, type UnoCardKind, type UnoColor } from '../cards';
+import type { UnoEffect } from '../effects';
 import { applyUnoAction } from '../game';
+import { NO_PACKS, createUnoDeck, type UnoPacks } from '../packs';
+import type { PlayContext } from '../playable';
 import { createPlayer, type PlayerId } from '../players';
 import type { UnoError } from '../result';
+import { echoableKind } from '../rules/echo';
 import {
   DEFAULT_UNO_SETTINGS,
   deadlineFrom,
@@ -22,7 +26,22 @@ import {
   type UnoTurn,
 } from '../state';
 
-const DECK = createUnoDeck();
+/** Os três pacotes ligados (seção 2.7). */
+export const ALL_PACKS: UnoPacks = { eclipse: true, supernova: true, orbit: true };
+
+/**
+ * Cartas sem efeito para completar as mãos de p1 a p4, diferentes para cada jogador (nenhuma
+ * combina com o topo rosa dos testes nem repete carta de outra mão).
+ */
+export const FILLER_HANDS = [
+  ['yellow-1-a', 'yellow-2-a', 'yellow-3-a'],
+  ['purple-1-a', 'purple-2-a', 'purple-3-a'],
+  ['purple-6-b', 'purple-7-b', 'purple-8-b'],
+  ['yellow-6-b', 'yellow-7-b', 'yellow-8-b'],
+] as const;
+
+/** Todas as cartas possíveis (base e pacotes), para achar qualquer carta pelo id. */
+const ALL_CARDS = createUnoDeck(ALL_PACKS);
 
 export function ctx(now = 0, seed = 1): ActionContext {
   return { now, random: createSeededRandom(seed) };
@@ -45,16 +64,20 @@ export function expectError(
   expect(applyUnoAction(state, action, context)).toEqual({ ok: false, error });
 }
 
-/** A carta do baralho com este id (ex.: `pink-7-a`). */
+/** A carta com este id (ex.: `pink-7-a`, `eclipse-reflect-pink`). */
 export function card(id: string): UnoCard {
-  const found = DECK.find((c) => c.id === id);
+  const found = ALL_CARDS.find((c) => c.id === id);
   if (!found) throw new Error(`Carta ${id} não existe`);
   return found;
 }
 
-/** Regras para um teste: as que faltarem (inclusive nas regras da casa) ficam com o padrão. */
-export type SettingsOverrides = Omit<Partial<UnoSettings>, 'houseRules'> & {
+/**
+ * Regras para um teste: as que faltarem (inclusive nas regras da casa e nos pacotes) ficam com
+ * o padrão (pacotes desligados).
+ */
+export type SettingsOverrides = Omit<Partial<UnoSettings>, 'houseRules' | 'packs'> & {
   readonly houseRules?: Partial<UnoHouseRules>;
+  readonly packs?: Partial<UnoPacks>;
 };
 
 export function settingsWith(overrides: SettingsOverrides = {}): UnoSettings {
@@ -62,6 +85,7 @@ export function settingsWith(overrides: SettingsOverrides = {}): UnoSettings {
     ...DEFAULT_UNO_SETTINGS,
     ...overrides,
     houseRules: { ...DEFAULT_UNO_SETTINGS.houseRules, ...overrides.houseRules },
+    packs: { ...NO_PACKS, ...overrides.packs },
   };
 }
 
@@ -93,6 +117,14 @@ export interface RigOptions {
   readonly current?: PlayerId;
   readonly direction?: UnoDirection;
   readonly drawPenalty?: number;
+  /** Escada do acúmulo; o padrão é o valor da carta de compra do topo. */
+  readonly penaltyFloor?: number;
+  /** Quem mandou o acúmulo (o Refletor devolve para ele). */
+  readonly penaltyFrom?: PlayerId;
+  /** O que um Eco repetiria; o padrão é o efeito da carta do topo. */
+  readonly topEffect?: UnoCardKind | null;
+  /** Efeitos dos pacotes já na mesa. */
+  readonly effects?: readonly UnoEffect[];
   /** Primeiras cartas do monte, na ordem em que serão compradas. */
   readonly drawPile?: readonly string[];
   readonly settings?: SettingsOverrides;
@@ -100,16 +132,17 @@ export interface RigOptions {
 
 /**
  * Monta uma mão em andamento com as cartas escolhidas, para testar uma regra de forma
- * previsível. O resto do baralho vai para o fim do monte (as 110 cartas continuam lá).
+ * previsível. O resto do baralho (com os pacotes ligados em `settings`) vai para o fim do monte.
  */
 export function rigged(options: RigOptions): UnoGameState {
   const drawPile = options.drawPile ?? [];
   const used = new Set([...options.hands.flat(), options.top, ...drawPile]);
-  const rest = DECK.filter((c) => !used.has(c.id));
+  const settings = settingsWith(options.settings);
+  const rest = createUnoDeck(settings.packs).filter((c) => !used.has(c.id));
   const top = card(options.top);
   const color = options.color ?? (isWild(top) ? undefined : top.color);
   if (color === undefined) throw new Error('Topo coringa exige a cor atual');
-  const settings = settingsWith(options.settings);
+  const drawPenalty = options.drawPenalty ?? 0;
 
   return {
     ...createUnoGame(settings),
@@ -126,13 +159,45 @@ export function rigged(options: RigOptions): UnoGameState {
       color,
       deadline: deadlineFrom(0, settings.turnSeconds),
       drawnCardId: null,
-      drawPenalty: options.drawPenalty ?? 0,
+      drawPenalty,
+      penaltyFloor: options.penaltyFloor ?? (drawPenalty > 0 ? drawAmount(top) : 0),
+      penaltyFrom: options.penaltyFrom ?? null,
       lastCardRisk: null,
       drawFourChallenge: null,
       lastPlay: null,
+      topEffect: options.topEffect === undefined ? echoableKind(top.kind) : options.topEffect,
+      effects: options.effects ?? [],
+      miss: null,
     },
   };
 }
+
+/**
+ * Uma regra de descarte para testes: só o topo e a cor; o resto (acúmulo, efeitos) vem de
+ * `overrides`. Com acúmulo, a escada começa na carta de compra do topo.
+ */
+export function playContext(
+  top: UnoCard,
+  color: UnoColor | null,
+  overrides: Partial<PlayContext> = {},
+): PlayContext {
+  const drawPenalty = overrides.drawPenalty ?? 0;
+  return {
+    top,
+    color,
+    drawPenalty,
+    penaltyFloor: drawPenalty > 0 ? drawAmount(top) : 0,
+    stack: 'classic',
+    lockedColor: null,
+    isGravity: false,
+    risingColor: null,
+    isFullMoon: false,
+    ...overrides,
+  };
+}
+
+/** Os efeitos dos pacotes na mesa (falha se a partida não estiver numa vez). */
+export const effectsOf = (state: UnoGameState): readonly UnoEffect[] => turnOf(state).effects;
 
 /** A vez atual (falha se a partida não estiver numa vez). */
 export function turnOf(state: UnoGameState): UnoTurn {

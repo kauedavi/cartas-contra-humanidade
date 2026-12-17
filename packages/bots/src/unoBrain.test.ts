@@ -9,7 +9,8 @@ import type { UnoView } from '@cah/protocol';
 import { describe, expect, it } from 'vitest';
 import { chooseUnoMove, fallbackUnoMove } from './unoBrain';
 
-const DECK = createUnoDeck();
+/** Todas as cartas, com os três pacotes, para achar qualquer uma pelo id. */
+const DECK = createUnoDeck({ eclipse: true, supernova: true, orbit: true });
 const card = (id: string): UnoCard => {
   const found = DECK.find((c) => c.id === id);
   if (!found) throw new Error(`Carta ${id} não existe`);
@@ -26,6 +27,8 @@ interface TableOptions {
   readonly top?: string;
   readonly current?: string;
   readonly otherHands?: readonly number[];
+  /** Quem dos outros está desconectado. */
+  readonly offline?: readonly string[];
   readonly calledLastCard?: boolean;
   readonly phase?: Partial<Extract<UnoView['phase'], { kind: 'turn' }>>;
   readonly rules?: Partial<UnoHouseRules>;
@@ -42,7 +45,13 @@ function table(options: TableOptions): UnoView {
     players: [
       { id: 'me', handSize: options.hand.length, calledLastCard: options.calledLastCard ?? false },
       ...otherHands.map((handSize, i) => ({ id: `p${i + 1}`, handSize, calledLastCard: false })),
-    ].map((p) => ({ ...p, name: p.id, score: 0, status: 'active', connected: true })),
+    ].map((p) => ({
+      ...p,
+      name: p.id,
+      score: 0,
+      status: 'active',
+      connected: !options.offline?.includes(p.id),
+    })),
     settings: {
       ...DEFAULT_UNO_SETTINGS,
       houseRules: { ...DEFAULT_UNO_SETTINGS.houseRules, ...options.rules },
@@ -57,10 +66,17 @@ function table(options: TableOptions): UnoView {
       topCard: top,
       deadline: null,
       drawPenalty: 0,
+      penaltyFloor: 0,
+      penaltyFrom: null,
       lastCardRisk: null,
       drawFourBy: null,
       drawnCardId: null,
       lastPlay: null,
+      topEffect: null,
+      effects: [],
+      revealedHands: [],
+      peek: null,
+      miss: null,
       ...options.phase,
     },
   };
@@ -180,5 +196,86 @@ describe('bot do SUN', () => {
   it('não joga fora de uma mão', () => {
     const view: UnoView = { ...table({ hand: [] }), phase: { kind: 'lobby' } };
     expect(chooseUnoMove(view, createSeededRandom(1))).toBeNull();
+  });
+});
+
+describe('bot do SUN com os pacotes', () => {
+  it('ataca quem tem menos cartas; no Assalto, pega de quem tem mais', () => {
+    const freeze = table({
+      hand: ['supernova-freeze-pink', 'cyan-1-a', 'cyan-2-a'],
+      otherHands: [5, 2],
+    });
+    expect(chooseUnoMove(freeze, never)).toMatchObject({
+      cardId: 'supernova-freeze-pink',
+      targetId: 'p2',
+    });
+    const heist = table({
+      hand: ['eclipse-heist-pink', 'cyan-1-a', 'cyan-2-a'],
+      otherHands: [5, 2],
+    });
+    expect(chooseUnoMove(heist, never)).toMatchObject({ targetId: 'p1' });
+  });
+
+  it('carta de pacote com alvo só mira quem está conectado', () => {
+    const view = table({
+      hand: ['supernova-freeze-pink', 'cyan-1-a', 'cyan-2-a'],
+      otherHands: [5, 2],
+      offline: ['p2'],
+    });
+    expect(chooseUnoMove(view, never)).toMatchObject({ targetId: 'p1' });
+  });
+
+  it('no Presente de Grego, dá as cartas das cores que menos tem (coringas por último)', () => {
+    const view = table({
+      hand: ['eclipse-gift-pink', 'wild-a', 'cyan-1-a', 'yellow-1-a', 'cyan-2-a', 'cyan-3-a'],
+    });
+    expect(chooseUnoMove(view, never)).toMatchObject({
+      cardId: 'eclipse-gift-pink',
+      targetId: 'p1',
+      giftIds: ['yellow-1-a', 'cyan-1-a'],
+    });
+  });
+
+  it('não junta no Espelho um Eco que repetiria um alvo', () => {
+    const view = table({
+      hand: ['eclipse-echo-pink', 'pink-3-a', 'cyan-9-a', 'cyan-8-a'],
+      top: 'supernova-freeze-pink',
+      rules: { mirror: true },
+      phase: { topEffect: 'freeze' },
+    });
+    // `always` escolhe a primeira carta das empatadas: o Eco.
+    const move = chooseUnoMove(view, always);
+    expect(move).toMatchObject({ cardId: 'eclipse-echo-pink', targetId: 'p1' });
+    expect(move).not.toHaveProperty('chainIds', expect.anything());
+  });
+
+  it('no Apagão Solar, sem saber a cor, prefere o coringa', () => {
+    const view = table({
+      hand: ['pink-3-a', 'wild-a', 'cyan-1-a'],
+      top: 'orbit-solarBlackout-a',
+      phase: { color: null, effects: [{ kind: 'blackout', ownerId: 'p1' }] },
+    });
+    expect(chooseUnoMove(view, never)).toMatchObject({ cardId: 'wild-a' });
+  });
+
+  it('só joga o Dobro com acúmulo pendente', () => {
+    const hand = ['supernova-doubler-a', 'cyan-3-a', 'cyan-4-a'];
+    expect(chooseUnoMove(table({ hand }), never)).toEqual({ game: 'uno', type: 'drawCard' });
+    const pending = table({
+      hand,
+      top: 'pink-drawTwo-a',
+      phase: { drawPenalty: 2, penaltyFloor: 2 },
+    });
+    expect(chooseUnoMove(pending, never)).toMatchObject({ cardId: 'supernova-doubler-a' });
+  });
+
+  it('congelado, não corta fora da vez', () => {
+    const view = table({
+      hand: ['pink-5-b', 'cyan-3-a'],
+      current: 'p1',
+      rules: { jumpIn: true },
+      phase: { effects: [{ kind: 'frozen', playerId: 'me', turns: 2 }] },
+    });
+    expect(chooseUnoMove(view, always)).toBeNull();
   });
 });

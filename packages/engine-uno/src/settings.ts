@@ -1,3 +1,5 @@
+import { NO_PACKS, type UnoPacks } from './packs';
+
 export const UNO_MIN_PLAYERS = 2;
 export const UNO_MAX_PLAYERS = 10;
 export const UNO_HAND_SIZE = 7;
@@ -56,6 +58,8 @@ export interface UnoSettings {
   /** Tempo por vez, em segundos (`null` = sem limite). */
   readonly turnSeconds: number | null;
   readonly houseRules: UnoHouseRules;
+  /** Pacotes de cartas somados ao baralho base (seção 2.7). */
+  readonly packs: UnoPacks;
 }
 
 /** Limites aceitos para cada configuração (a interface usa os mesmos valores nos controles). */
@@ -78,6 +82,7 @@ export const DEFAULT_UNO_SETTINGS: UnoSettings = {
     mirror: false,
     drawSequence: false,
   },
+  packs: NO_PACKS,
 };
 
 const isIntegerBetween = (value: number, range: { min: number; max: number }) =>

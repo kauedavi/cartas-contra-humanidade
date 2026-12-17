@@ -18,12 +18,14 @@ import { UNO_ERROR_TEXT } from '@/shared/text/messages';
 import { usePrefersReducedMotion } from '@/shared/ui';
 import { ChainPrompt } from './components/ChainPrompt';
 import { ColorPicker } from './components/ColorPicker';
+import { GiftPicker } from './components/GiftPicker';
 import { DeckSwapGhost } from './components/DeckSwapGhost';
 import { HandResult } from './components/HandResult';
 import { LastPlay } from './components/LastPlay';
 import { SunFanHand } from './components/SunFanHand';
 import { SunHand } from './components/SunHand';
 import { TableCenter } from './components/TableCenter';
+import { TableEffects } from './components/TableEffects';
 import { TargetPicker } from './components/TargetPicker';
 import { TurnActions } from './components/TurnActions';
 import { TurnGlow } from './components/TurnGlow';
@@ -31,7 +33,7 @@ import { TurnInfo } from './components/TurnInfo';
 import { TurnStatus } from './components/TurnStatus';
 import { UnoBadge } from './components/UnoBadge';
 import { desperateIdOf, stackHeatOf, type QuakeLevel } from './stackHeat';
-import { swapTargets, turnOf } from './unoMatchView';
+import { turnOf } from './unoMatchView';
 import { unoSoundsBetween } from './unoSounds';
 import { useDeckSwapCutscene } from './useDeckSwapCutscene';
 import { useUnoPlay } from './useUnoPlay';
@@ -161,8 +163,9 @@ export function UnoMatchScreen({
         <section className={styles.panel} aria-label="Mesa">
           {turn ? (
             <div className={styles.panelTurn}>
-              <LastPlay turn={turn} players={view.players} size="compact" />
+              <LastPlay view={view} turn={turn} size="compact" />
               <TurnStatus turn={turn} />
+              <TableEffects view={view} turn={turn} />
             </div>
           ) : (
             <Stage view={view} onBackToLobby={onBackToLobby} />
@@ -216,14 +219,23 @@ export function UnoMatchScreen({
       )}
 
       {play.wildCard && (
-        <ColorPicker card={play.wildCard} onChoose={play.chooseColor} onCancel={play.cancelColor} />
+        <ColorPicker card={play.wildCard} onChoose={play.chooseColor} onCancel={play.cancel} />
       )}
-      {play.swapCard && (
+      {play.targetRequest && (
         <TargetPicker
-          card={play.swapCard}
-          targets={swapTargets(view)}
+          card={play.targetRequest.card}
+          kind={play.targetRequest.kind}
+          targets={play.targetRequest.targets}
           onChoose={play.chooseTarget}
-          onCancel={play.cancelTarget}
+          onCancel={play.cancel}
+        />
+      )}
+      {play.giftRequest && (
+        <GiftPicker
+          count={play.giftRequest.count}
+          options={play.giftRequest.options}
+          onChoose={play.chooseGifts}
+          onCancel={play.cancel}
         />
       )}
       {ghost.appearance !== null && <DeckSwapGhost key={ghost.appearance} onEnd={ghost.dismiss} />}

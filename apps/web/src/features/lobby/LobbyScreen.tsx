@@ -5,6 +5,7 @@ import { useSessionControl } from '@/shared/session';
 import { useSocialActivity } from '@/shared/social';
 import { useToolbarSlot } from '@/shared/ui';
 import { DeckPicker } from './DeckPicker';
+import { SunPackPicker } from './SunPackPicker';
 import { GamePicker } from './GamePicker';
 import { LobbyPanel } from './LobbyPanel';
 import { PLAYER_LIMITS } from './playerLimits';
@@ -93,6 +94,21 @@ export function LobbyScreen({
                         type: 'updateSettings',
                         game: 'cah',
                         settings: { ...view.settings, excludedDeckIds },
+                      })
+                  : undefined
+              }
+            />
+          )}
+          {view.game === 'uno' && (
+            <SunPackPicker
+              packs={view.settings.packs}
+              onChange={
+                host
+                  ? (packs) =>
+                      host.command({
+                        type: 'updateSettings',
+                        game: 'uno',
+                        settings: { ...view.settings, packs },
                       })
                   : undefined
               }

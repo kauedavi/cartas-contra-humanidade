@@ -87,6 +87,19 @@ const GLYPHS: Readonly<Record<string, readonly Stroke[]>> = {
     ),
   ],
   '+': [open([-0.17, 0], [0.17, 0]), open([0, -0.17], [0, 0.17])],
+  '×': [open([-0.15, -0.15], [0.15, 0.15]), open([-0.15, 0.15], [0.15, -0.15])],
+  '?': [
+    open(
+      [GL, GT + 0.12],
+      [GL + GC, GT],
+      [GR - GC, GT],
+      [GR, GT + GC],
+      [GR, -0.1],
+      [0.02, 0],
+      [0.02, 0.08],
+    ),
+    open([0.02, GB - 0.055], [0.02, GB]),
+  ],
   S: [
     open(
       [GR, GT + 0.12],
@@ -141,7 +154,7 @@ export function numberShape(value: number): Shape {
   return { ...shape, strokes: [...shape.strokes, underline] };
 }
 
-function mergeShapes(...shapes: Shape[]): Shape {
+export function mergeShapes(...shapes: Shape[]): Shape {
   return {
     strokes: shapes.flatMap((shape) => shape.strokes),
     fills: shapes.flatMap((shape) => shape.fills),

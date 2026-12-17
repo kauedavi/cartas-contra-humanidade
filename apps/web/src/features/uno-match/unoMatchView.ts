@@ -1,7 +1,10 @@
 import {
+  canBeTarget,
+  canPlayCard,
+  findEffect,
   isIdenticalCard,
-  isPlayable,
-  stackRuleOf,
+  playContextOfView,
+  type TargetNeed,
   type UnoCard,
   type UnoDirection,
   type UnoPhaseView,
@@ -11,12 +14,12 @@ import type { UnoView } from '@cah/protocol';
 import { cardLabel } from '@/shared/text/sunCards';
 
 /** Nomes das cartas e das cores ficam em `shared/text` (a sala de admin também usa). */
-export { COLOR_INFO, cardLabel } from '@/shared/text/sunCards';
+export { COLOR_INFO, cardHint, cardLabel } from '@/shared/text/sunCards';
 
 /**
  * Funções de apresentação do SUN: leem a visão enviada pelo anfitrião e respondem perguntas
  * da interface ("é a minha vez?", "que cartas posso jogar?"). Não decidem regra nenhuma:
- * a regra de descarte é a mesma função do motor (`isPlayable`) e o anfitrião confere tudo.
+ * a regra de descarte é a mesma função do motor (`canPlayCard`) e o anfitrião confere tudo.
  */
 
 export type TurnPhase = Extract<UnoPhaseView, { kind: 'turn' }>;
@@ -37,21 +40,26 @@ export function isMyTurn(view: UnoView): boolean {
 
 /**
  * Cartas que posso jogar agora (RUV-2): na minha vez, as que combinam (depois de comprar, só a
- * comprada; com acúmulo pendente, só as respostas de +2/+4). Fora da vez, com o Corte (RUC-3),
- * as idênticas à do topo.
+ * comprada; com acúmulo pendente, só as respostas), com os efeitos dos pacotes na mesa (Trava
+ * de Cor, Gravidade, Sol Nascente, Lua Cheia). No Apagão Solar, sem saber a cor, as coloridas
+ * ficam acesas: errar faz comprar 2. Fora da vez, com o Corte (RUC-3), as idênticas à do topo.
  */
 export function playableCardIds(view: UnoView): ReadonlySet<string> {
   const turn = turnOf(view);
-  if (!turn) return new Set();
+  const context = playContextOfView(view);
+  if (!turn || !context) return new Set();
   if (turn.currentId !== view.playerId) return jumpInCardIds(view, turn);
   const options = turn.drawnCardId
     ? view.hand.filter((card) => card.id === turn.drawnCardId)
     : view.hand;
-  const stack = stackRuleOf(view.settings.houseRules);
-  return new Set(
-    options
-      .filter((card) => isPlayable(card, turn.topCard, turn.color, turn.drawPenalty, stack))
-      .map((card) => card.id),
+  return new Set(options.filter((card) => canPlayCard(card, context)).map((card) => card.id));
+}
+
+/** Estou perdendo vezes (Congelar ou Mira)? Então também não corto. */
+function isLosingTurns(view: UnoView, turn: TurnPhase): boolean {
+  return (
+    findEffect(turn.effects, 'frozen', view.playerId) !== undefined ||
+    findEffect(turn.effects, 'marked', view.playerId) !== undefined
   );
 }
 
@@ -59,20 +67,25 @@ export function playableCardIds(view: UnoView): ReadonlySet<string> {
 function jumpInCardIds(view: UnoView, turn: TurnPhase): ReadonlySet<string> {
   const me = findMe(view);
   if (!view.settings.houseRules.jumpIn || me?.status !== 'active') return new Set();
+  if (isLosingTurns(view, turn)) return new Set();
   return new Set(
     view.hand.filter((card) => isIdenticalCard(card, turn.topCard)).map((card) => card.id),
   );
 }
 
-/** Desafio do +4 (RUC-5): o +4 que acabei de receber pode ser desafiado? */
+/** Desafio do +4 (RUC-5): o +4 (ou +10) que acabei de receber pode ser desafiado? */
 export function canChallenge(view: UnoView): boolean {
   const turn = turnOf(view);
   return turn?.currentId === view.playerId && turn.drawFourBy !== null;
 }
 
-/** Com quem dá para trocar de mão ao jogar um 7 (RUC-4): os outros jogadores da mão. */
-export function swapTargets(view: UnoView): readonly UnoPublicPlayer[] {
-  return view.players.filter((player) => player.id !== view.playerId && player.status === 'active');
+/**
+ * Quem pode ser o alvo da jogada: na troca de mãos (7, Troca de Deck), os outros jogadores da
+ * mão; nas cartas de pacote com alvo, só os conectados (seção 2.7.1). A regra é a do motor.
+ */
+export function targetsFor(view: UnoView, need: TargetNeed): readonly UnoPublicPlayer[] {
+  if (need === 'none') return [];
+  return view.players.filter((player) => canBeTarget(view.players, need, view.playerId, player.id));
 }
 
 /** O que os botões da vez permitem: comprar (uma vez por vez) e passar (só depois de comprar). */

@@ -2,10 +2,13 @@ import { DEFAULT_SETTINGS } from '@cah/engine';
 import {
   DEFAULT_UNO_SETTINGS,
   LAST_CARD_PENALTY,
+  NO_PACKS,
+  TELESCOPE_MS,
   UNO_HAND_SIZE,
-  isPlayable,
+  canPlayCard,
   isWild,
   needsSwapTarget,
+  playContextOfView,
   type UnoSettings,
 } from '@cah/engine-uno';
 import { createSeededRandom } from '@cah/game-kit';
@@ -56,7 +59,8 @@ function playSimpleTurn(session: GameSession): void {
   const options = turn.drawnCardId
     ? view.hand.filter((card) => card.id === turn.drawnCardId)
     : view.hand;
-  const card = options.find((c) => isPlayable(c, turn.topCard, turn.color, turn.drawPenalty));
+  const context = playContextOfView(view);
+  const card = context ? options.find((c) => canPlayCard(c, context)) : undefined;
   if (card) {
     const needsTarget = needsSwapTarget(view.settings.houseRules, card);
     const target = view.players.find((p) => p.id !== view.playerId && p.status === 'active');
@@ -300,5 +304,56 @@ describe('regras e comandos do SUN', () => {
     expect(after).toMatchObject({ color: before.color, topCard: before.topCard });
     expect(after.currentId).not.toBe('host');
     newHost.leave();
+  });
+});
+
+describe('pacotes do SUN pela rede', () => {
+  /** Sala de admin com o Eclipse ligado: o anfitrião dá a carta de pacote para quem tem a vez. */
+  function eclipseRoom() {
+    const packs = { ...NO_PACKS, eclipse: true };
+    const room = setupRoomWith(unoGame({ settings: { ...DEFAULT_UNO_SETTINGS, packs } }), {
+      random: createSeededRandom(7),
+      devTools: true,
+    });
+    const bia = room.join(identityFor('Bia'));
+    room.host.command({ type: 'startGame' });
+    const sessions = [room.host, bia.session];
+    const { currentId, color } = turnOf(room.host);
+    if (color === null) throw new Error('A cor da mesa deveria estar à vista');
+    const player = sessions.find((s) => s.getSnapshot().playerId === currentId);
+    const other = sessions.find((s) => s !== player);
+    if (!player || !other) throw new Error('Sessões não encontradas');
+    const give = (kind: string) => {
+      const cardId = `eclipse-${kind}-${color}`;
+      room.host.command({ type: 'grantCard', playerId: currentId, cardId });
+      return cardId;
+    };
+    return { player, other, otherId: unoView(other).playerId, give };
+  }
+
+  it('o Telescópio mostra a mão só para quem espiou e some sozinho depois de 10 s', () => {
+    const { player, other, otherId, give } = eclipseRoom();
+    player.send({ game: 'uno', type: 'playCard', cardId: give('telescope'), targetId: otherId });
+
+    expect(turnOf(player).peek).toMatchObject({ playerId: otherId, cards: unoView(other).hand });
+    expect(turnOf(other).peek).toBeNull();
+    vi.advanceTimersByTime(TELESCOPE_MS + MARGIN_MS);
+    expect(turnOf(player).peek).toBeNull();
+    // O prazo da vez continua valendo depois do Telescópio.
+    expect(turnOf(other).currentId).toBe(otherId);
+  });
+
+  it('o Presente de Grego leva pela rede as cartas escolhidas', () => {
+    const { player, other, otherId, give } = eclipseRoom();
+    const cardId = give('gift');
+    const gifts = unoView(player)
+      .hand.filter((card) => card.id !== cardId)
+      .slice(0, 2)
+      .map((card) => card.id);
+    player.send({ game: 'uno', type: 'playCard', cardId, targetId: otherId, giftIds: gifts });
+
+    expect(unoView(player).hand).toHaveLength(UNO_HAND_SIZE - 2);
+    expect(unoView(other).hand.map((card) => card.id)).toEqual(expect.arrayContaining(gifts));
+    expect(turnOf(other).lastPlay?.notes).toEqual([{ kind: 'gave', count: 2 }]);
   });
 });

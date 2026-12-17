@@ -1,4 +1,4 @@
-import type { UnoCard } from '@cah/engine-uno';
+import { drawAmount, isWild, type UnoCard, type UnoWildKind } from '@cah/engine-uno';
 import type { UnoView } from '@cah/protocol';
 import {
   SEAT_GAP,
@@ -59,20 +59,27 @@ export interface Burst {
   readonly size: number;
 }
 
+/** Onda das cartas sem cor que atingem a mesa toda (dourada e maior). */
+const BIG_WILDS: ReadonlySet<UnoWildKind> = new Set([
+  'wildDrawFour',
+  'drawTen',
+  'meteorShower',
+  'doubler',
+  'blackHole',
+  'solarTax',
+]);
+/** Cada carta a mais na compra deixa a onda um pouco maior. */
+const SIZE_PER_DRAWN_CARD = 0.08;
+const COLORED_BURST = 0.7;
+const WILD_BURST = 0.9;
+const BIG_BURST = 1.4;
+
 /** Efeito curto de cada carta especial; números não têm efeito. */
 export function burstFor(card: UnoCard): Burst | null {
-  switch (card.kind) {
-    case 'number':
-      return null;
-    case 'skip':
-    case 'reverse':
-    case 'drawTwo':
-      return { color: card.color, size: card.kind === 'drawTwo' ? 0.9 : 0.7 };
-    case 'wild':
-      return { color: 'white', size: 0.9 };
-    case 'wildDrawFour':
-      return { color: 'gold', size: 1.4 };
-    case 'deckSwap':
-      return { color: 'purple', size: 1.4 };
-  }
+  if (card.kind === 'number') return null;
+  const extra = drawAmount(card) * SIZE_PER_DRAWN_CARD;
+  if (!isWild(card)) return { color: card.color, size: COLORED_BURST + extra };
+  if (card.kind === 'deckSwap') return { color: 'purple', size: BIG_BURST };
+  if (BIG_WILDS.has(card.kind)) return { color: 'gold', size: BIG_BURST + extra * 0.5 };
+  return { color: 'white', size: WILD_BURST };
 }

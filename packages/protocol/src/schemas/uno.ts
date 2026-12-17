@@ -1,18 +1,29 @@
 import {
-  MAX_CARD_VALUE,
-  UNO_ACTION_KINDS,
-  UNO_COLORS,
-  UNO_DECK_SIZE,
+  GIFT_SIZE,
+  MAX_DRAW_PENALTY,
   UNO_ERRORS,
+  UNO_MAX_DECK_SIZE,
   UNO_MAX_PLAYERS,
   UNO_SCORING_MODES,
-  UNO_WILD_KINDS,
-  type UnoCard,
   type UnoPlayerView,
   type UnoSettings,
 } from '@cah/engine-uno';
 import { z } from 'zod';
 import { idSchema, playerNameSchema, timestampSchema } from './common';
+import {
+  unoCardCountSchema,
+  unoCardKindSchema,
+  unoCardSchema,
+  unoCardsSchema,
+  unoColorSchema,
+} from './unoCards';
+import {
+  unoEffectsSchema,
+  unoMissSchema,
+  unoPacksSchema,
+  unoPlayNotesSchema,
+  unoRevealedHandSchema,
+} from './unoPacks';
 
 /**
  * Schemas zod do SUN, espelhando os tipos do motor (`@cah/engine-uno`).
@@ -23,19 +34,6 @@ import { idSchema, playerNameSchema, timestampSchema } from './common';
 export type UnoView = UnoPlayerView & { readonly game: 'uno' };
 
 export const unoErrorSchema = z.enum(UNO_ERRORS);
-
-export const unoColorSchema = z.enum(UNO_COLORS);
-
-export const unoCardSchema = z.discriminatedUnion('kind', [
-  z.object({
-    id: idSchema,
-    kind: z.literal('number'),
-    color: unoColorSchema,
-    value: z.number().int().min(0).max(MAX_CARD_VALUE),
-  }),
-  z.object({ id: idSchema, kind: z.enum(UNO_ACTION_KINDS), color: unoColorSchema }),
-  z.object({ id: idSchema, kind: z.enum(UNO_WILD_KINDS) }),
-]) satisfies z.ZodType<UnoCard>;
 
 /**
  * Regras da partida. Os limites finos (meta de 50 em 50, tempo de 10 a 120 s) ficam no motor
@@ -54,6 +52,7 @@ export const unoSettingsSchema = z.object({
     mirror: z.boolean(),
     drawSequence: z.boolean(),
   }),
+  packs: unoPacksSchema,
 }) satisfies z.ZodType<UnoSettings>;
 
 // ─── Intenções (jogador → anfitrião) ────────────────────────────────────────
@@ -65,16 +64,18 @@ const unoIntent = <Shape extends z.ZodRawShape>(shape: Shape) =>
 /** O que um jogador do SUN pode pedir. O autor é sempre deduzido da conexão, nunca enviado. */
 export const unoIntentSchema = z.discriminatedUnion('type', [
   /**
-   * Descarta uma carta (também fora da vez, no Corte). `color` só nos coringas e `targetId`
-   * só no 7 com a regra 7 e 0; `chainIds` são as cartas que vão junto (Espelho e Sequência):
-   * o motor confere.
+   * Descarta uma carta (também fora da vez, no Corte). `color` só nas cartas sem cor;
+   * `targetId` no 7 (regra 7 e 0), na Troca de Deck e nas cartas de pacote com alvo;
+   * `chainIds` são as cartas que vão junto (Espelho e Sequência) e `giftIds`, as dadas no
+   * Presente de Grego: o motor confere tudo.
    */
   unoIntent({
     type: z.literal('playCard'),
     cardId: idSchema,
     color: unoColorSchema.optional(),
     targetId: idSchema.optional(),
-    chainIds: z.array(idSchema).max(UNO_DECK_SIZE).optional(),
+    chainIds: z.array(idSchema).max(UNO_MAX_DECK_SIZE).optional(),
+    giftIds: z.array(idSchema).max(GIFT_SIZE).optional(),
   }),
   unoIntent({ type: z.literal('drawCard') }),
   unoIntent({ type: z.literal('passTurn') }),
@@ -82,18 +83,23 @@ export const unoIntentSchema = z.discriminatedUnion('type', [
   unoIntent({ type: z.literal('callLastCard') }),
   /** "Pegou!": aponta quem ficou com 1 carta sem avisar. */
   unoIntent({ type: z.literal('catchLastCard'), targetId: idSchema }),
-  /** Desafia o +4 recebido. */
+  /** Desafia o +4 (ou +10) recebido. */
   unoIntent({ type: z.literal('challengeDrawFour') }),
 ]);
 export type UnoIntent = z.infer<typeof unoIntentSchema>;
 
 // ─── Visão (anfitrião → jogador) ────────────────────────────────────────────
 
-/** Uma mão pode crescer muito (acúmulos, "comprar até poder"), mas nunca passa do baralho. */
-const unoCards = z.array(unoCardSchema).max(UNO_DECK_SIZE);
-const cardCount = z.number().int().nonnegative().max(UNO_DECK_SIZE);
 const directionSchema = z.union([z.literal(1), z.literal(-1)]);
 const pointsSchema = z.number().int().nonnegative();
+const penaltySchema = z.number().int().nonnegative().max(MAX_DRAW_PENALTY);
+
+const unoLastPlaySchema = z.object({
+  playedBy: idSchema,
+  cards: unoCardsSchema.min(1),
+  targetId: idSchema.optional(),
+  notes: unoPlayNotesSchema.optional(),
+});
 
 const unoPhaseViewSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('lobby') }),
@@ -102,21 +108,30 @@ const unoPhaseViewSchema = z.discriminatedUnion('kind', [
     kind: z.literal('turn'),
     currentId: idSchema,
     direction: directionSchema,
-    color: unoColorSchema,
+    /** `null` durante o Apagão Solar, para quem não escolheu a cor. */
+    color: unoColorSchema.nullable(),
     topCard: unoCardSchema,
     deadline: timestampSchema.nullable(),
-    drawPenalty: cardCount,
+    drawPenalty: penaltySchema,
+    penaltyFloor: penaltySchema,
+    penaltyFrom: idSchema.nullable(),
     lastCardRisk: idSchema.nullable(),
     drawFourBy: idSchema.nullable(),
     drawnCardId: idSchema.nullable(),
-    lastPlay: z.object({ playedBy: idSchema, cards: unoCards.min(1) }).nullable(),
+    lastPlay: unoLastPlaySchema.nullable(),
+    topEffect: unoCardKindSchema.nullable(),
+    effects: unoEffectsSchema,
+    revealedHands: z.array(unoRevealedHandSchema).max(UNO_MAX_PLAYERS),
+    peek: unoRevealedHandSchema.extend({ until: timestampSchema }).nullable(),
+    miss: unoMissSchema.nullable(),
   }),
   z.object({
     kind: z.enum(['handOver', 'gameOver']),
     winnerId: idSchema,
     points: pointsSchema,
+    cometHolderId: idSchema.nullable(),
     topCard: unoCardSchema,
-    hands: z.array(z.object({ playerId: idSchema, cards: unoCards })).max(UNO_MAX_PLAYERS),
+    hands: z.array(unoRevealedHandSchema).max(UNO_MAX_PLAYERS),
   }),
 ]);
 
@@ -124,7 +139,7 @@ const unoPhaseViewSchema = z.discriminatedUnion('kind', [
 export const unoViewSchema: z.ZodType<UnoView> = z.object({
   game: z.literal('uno'),
   playerId: idSchema,
-  hand: unoCards,
+  hand: unoCardsSchema,
   players: z
     .array(
       z.object({
@@ -133,13 +148,13 @@ export const unoViewSchema: z.ZodType<UnoView> = z.object({
         score: pointsSchema,
         status: z.enum(['active', 'waiting']),
         connected: z.boolean(),
-        handSize: cardCount,
+        handSize: unoCardCountSchema,
         calledLastCard: z.boolean(),
       }),
     )
     .max(UNO_MAX_PLAYERS),
   settings: unoSettingsSchema,
   handNumber: z.number().int().nonnegative(),
-  drawPileSize: cardCount,
+  drawPileSize: unoCardCountSchema,
   phase: unoPhaseViewSchema,
 });
